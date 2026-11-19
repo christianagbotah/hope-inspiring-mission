@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Hope Mission form rate-limit housekeeping
+
+[Timer]
+OnCalendar=*-*-* 03:50:00 UTC
+Persistent=true
+RandomizedDelaySec=10m
+Unit=lightworld-hope-wagtail-throttle-prune.service
+
+[Install]
+WantedBy=timers.target

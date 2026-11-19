@@ -5,6 +5,9 @@ from .models import Enquiry, NewsletterSubscriber, SubmissionAttempt
 from .views import _throttle
 from django.test.client import RequestFactory
 from django.core import signing
+from django.core.management import call_command
+from django.utils import timezone
+from datetime import timedelta
 from urllib.parse import urlparse
 from .mail_config import unsubscribe_link
 
@@ -138,6 +141,24 @@ class PublicFormTests(TestCase):
         self.assertTrue(NewsletterSubscriber.objects.get(
             email="subscribed@example.invalid"
         ).active)
+
+    def test_retention_prunes_expired_throttle_attempts_only(self):
+        expired=SubmissionAttempt.objects.create(key="expired")
+        recent=SubmissionAttempt.objects.create(key="recent")
+        SubmissionAttempt.objects.filter(pk=expired.pk).update(
+            created_at=timezone.now()-timedelta(days=3)
+        )
+        call_command("prune_submission_attempts",days=2,verbosity=0)
+        self.assertFalse(SubmissionAttempt.objects.filter(pk=expired.pk).exists())
+        self.assertTrue(SubmissionAttempt.objects.filter(pk=recent.pk).exists())
+
+    def test_retention_dry_run_keeps_all_records(self):
+        expired=SubmissionAttempt.objects.create(key="expired")
+        SubmissionAttempt.objects.filter(pk=expired.pk).update(
+            created_at=timezone.now()-timedelta(days=3)
+        )
+        call_command("prune_submission_attempts",days=2,dry_run=True,verbosity=0)
+        self.assertTrue(SubmissionAttempt.objects.filter(pk=expired.pk).exists())
 
     def test_proxy_ip_is_not_global(self):
         rf=RequestFactory()

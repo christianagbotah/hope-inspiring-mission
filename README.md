@@ -183,3 +183,28 @@ No email provider has been activated or paid for.
 Wagtail superuser onboarding must be completed interactively in a private
 VPS session using python manage.py createsuperuser. Do not record login
 passwords in Git, chat, deployment scripts or application logs.
+
+## Daily form-protection housekeeping
+
+A dedicated systemd timer, lightworld-hope-wagtail-throttle-prune.timer,
+runs daily around 03:50 UTC with a small randomized delay. The corresponding
+lightworld-hope-wagtail-throttle-prune.service executes the management command:
+
+    python manage.py prune_submission_attempts --days 2
+
+The job removes only hashed per-IP rate-limit attempt records older than
+48 hours. It never deletes volunteer/contact enquiries or newsletter
+subscribers. To preview the number of records affected without deleting them,
+run the same command with --dry-run under the production environment.
+The service runs as lightworld using the restricted environment file.
+
+## Quality checks, 19 November 2026
+
+- Fourteen isolated form and privacy tests passed, including unsubscribe
+  confirmation and expiry of anti-spam attempt logs.
+- Existing WordPress permalink audit: 44 / 44 imported public paths resolved
+  successfully with the expected heading and canonical metadata.
+- Database recovery drill verified current content counts against a restored
+  temporary database; media backup integrity was also confirmed.
+- SMTP is NOT active: no real newsletter confirmation email is delivered
+  until the client supplies credentials and a tested provider is enabled.
