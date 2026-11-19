@@ -1,0 +1,73 @@
+# Hope Inspiring Mission — Wagtail CMS
+
+A separate, modern nonprofit website on the Lightworld VPS, built with Wagtail 8.1, Django 5.2.19, PostgreSQL 18, Gunicorn, Nginx, and HTTPS.
+
+## Staging
+
+- Preview: https://hope-staging.163.245.212.15.sslip.io/
+- CMS sign-in page: https://hope-staging.163.245.212.15.sslip.io/admin/login/
+- App: `/home/lightworld/webapps/hope-wagtail`
+- Source WordPress (unchanged): `/home/lightworld/websites/hopeinspiringmission`
+- Private runtime configuration: `/home/lightworld/private/hope-wagtail/production.env`
+- PostgreSQL is isolated on 127.0.0.1:55458, with data in `var/pgdata`; Gunicorn listens only on 127.0.0.1:3089.
+- Staging has HTTPS, `noindex` and `robots.txt` disallowing indexing. It is NOT production.
+
+## CMS publishing
+
+Wagtail admins can use **Pages** → **Hope Inspiring Mission** → **Edit** to edit the homepage, three-image carousel, slide order, headlines, CTA buttons, about text, statistics and volunteer sections.
+
+Use **Pages** to maintain Projects, Causes, Team profiles, News, Events, Gallery albums, About, Contact, Volunteer, Donation, Newsletter and Privacy. Use **Images** for the restored original photos, **Snippets** for partners, testimonials and private enquiry records, and **Settings** for the mission's contact details, addresses and external giving links. The editor supports previews, revisions, scheduling and publishing permissions.
+
+**Administrator onboarding is intentionally pending.** No hardcoded or shared password is included. An authorized VPS administrator should run the following interactive command in a secure shell, selecting their own password:
+
+```bash
+cd /home/lightworld/webapps/hope-wagtail
+set -a
+source /home/lightworld/private/hope-wagtail/production.env
+set +a
+DJANGO_SETTINGS_MODULE=himsite.settings.production .venv/bin/python manage.py createsuperuser
+```
+
+Do not share admin passwords in chat. Configure MFA and distinct editor accounts before production launch.
+
+## Import, SEO and security
+
+The initial migration brought in 35 editorial pages, three carousel slides, eight team entries and historical projects and campaigns. The archive enrichment imported 86 more historical images (114 total), eight photographs into two Wagtail galleries, two published testimonials and an additional privacy page. It also created 21 redirects from older WordPress URLs to Wagtail pages. The imported images and content remain editable; archival claims and financial metrics must be reviewed before publishing as current.
+
+The source WordPress database and files were not modified by this Wagtail deployment. Do not retire WordPress until content parity, SEO redirects, forms, analytics and live donation links have been approved.
+
+- HTTPS is enforced by Nginx for staging; Django cookies are marked Secure.
+- Wagtail's authentication, CSRF protection, page revisions and staff roles are enabled.
+- Newsletter uses double opt-in, but actual email transport is **not configured** in staging; Django sends email to its console backend.
+- Donations continue to external channels; no card details are collected.
+- Staging blocks search indexing via robots meta tag, response header and robots.txt.
+- Missing pages return HTTP 404, historic redirects return HTTP 301.
+
+## Services and backup
+
+```bash
+systemctl status lightworld-hope-wagtail.service
+systemctl status lightworld-hope-wagtail-pg.service
+systemctl status lightworld-hope-wagtail-backup.timer
+journalctl -u lightworld-hope-wagtail.service -n 50 --no-pager
+```
+
+A scheduled backup runs daily at 03:15 UTC to `/home/lightworld/backups/hope-wagtail-daily/` with PostgreSQL SQL and Wagtail media archives, hashes and 30-day scoped retention. An initial backup completed successfully. Offsite replication and a restoration drill remain recommended before production.
+
+To deploy a reviewed code change: back up, run `manage.py migrate`, `manage.py collectstatic --noinput`, `manage.py check` and restart the Gunicorn service. Use the production settings module and the private environment file. Do not commit secrets, exported databases or uploaded media.
+
+## Production promotion checklist
+
+1. Review every historical project, mission statistic, gallery attribution and public contact detail.
+2. Set up administrator authentication, staff roles, MFA and approved email/SMTP transport.
+3. Verify official donation channels, receipts and all forms; no real payment tests have been made on this staging.
+4. Complete mobile/browser/accessibility and Core Web Vitals checks.
+5. Register the intended permanent hostname in Cloudflare DNS and install its valid TLS certificate.
+6. Update Django allowed hosts, CSRF origins, Wagtail Site hostname, canonical URLs and production robots policy.
+7. Recheck every existing WordPress permalink and ensure 301 redirects preserve SEO value.
+8. Perform a fresh database/media backup and test recovery.
+9. Switch only the approved domain, monitor health and keep rollback ready.
+
+## Version control
+
+This directory may be initialized as a private local Git repository. `.gitignore` excludes virtualenvs, secrets, databases, media and temporary job logs. Do not publicly publish the source or private credentials.

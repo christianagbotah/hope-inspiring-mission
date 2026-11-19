@@ -1,0 +1,16 @@
+from django.conf import settings as django_settings
+from wagtail.models import Site
+
+
+def site_navigation(request):
+    """A single site-aware navigation tree for every Django template."""
+    try:
+        site = getattr(request, "site", None) or Site.objects.filter(is_default_site=True).first()
+        root = site.root_page.specific if site else None
+        nav = list(root.get_children().live().specific()) if root else []
+        include = {"about-us", "projects", "causes", "team", "news", "gallery", "events", "contact"}
+        nav = [p for p in nav if p.slug in include]
+        nav.sort(key=lambda p: (["about-us", "projects", "causes", "team", "news", "gallery", "events", "contact"].index(p.slug)))
+        return {"navigation_pages": nav, "site_home": root, "him_staging":django_settings.HIM_STAGING}
+    except (AttributeError, ValueError):
+        return {"navigation_pages": [], "site_home": None, "him_staging":django_settings.HIM_STAGING}

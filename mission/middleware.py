@@ -1,0 +1,25 @@
+from django.conf import settings
+
+
+class PublicSecurityHeaders:
+    """Defence-in-depth for the public staging website, not Wagtail admin."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if settings.HIM_STAGING:
+            response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        if request.path.startswith(("/admin/", "/django-admin/")):
+            response["Cache-Control"] = "private, no-store"
+        else:
+            response["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+            response["Content-Security-Policy"] = (
+                "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
+                "base-uri 'self'; form-action 'self'; "
+                "img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; "
+                "script-src 'self'; font-src 'self' data:; "
+                "connect-src 'self'"
+            )
+        return response

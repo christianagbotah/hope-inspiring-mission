@@ -1,0 +1,78 @@
+{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags %}
+{% get_settings %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12313b">
+{% if him_staging %}<meta name="robots" content="noindex,nofollow,noarchive">{% endif %}
+<title>{% block title %}{% if page.seo_title %}{{ page.seo_title }}{% elif page.title %}{{ page.title }}{% else %}Hope Inspiring Mission{% endif %} | Hope Inspiring Mission{% endblock %}</title>
+<meta name="description" content="{% if page.search_description %}{{ page.search_description }}{% elif page.summary %}{{ page.summary|striptags|truncatechars:155 }}{% else %}Hope Inspiring Mission empowers individuals and communities through education, discipleship and compassionate support.{% endif %}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{% if page %}{{ page.seo_title|default:page.title }}{% else %}Hope Inspiring Mission{% endif %}">
+<meta property="og:description" content="{{ page.search_description|default:'Hope Inspiring Mission helps communities through education, discipleship and empowerment.'|truncatechars:155 }}">
+<meta property="og:site_name" content="Hope Inspiring Mission">
+<link rel="canonical" href="{{ page.full_url|default:request.build_absolute_uri }}">
+<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+<link rel="stylesheet" href="{% static 'css/slider.css' %}">
+<link rel="stylesheet" href="{% static 'css/mission.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="top-strip"><div class="container strip-inner">
+<span><span class="dot" aria-hidden="true"></span> A veteran-owned nonprofit making a difference</span>
+<div class="strip-contact">
+{% if settings.mission.SiteIdentity.email %}<a href="mailto:{{ settings.mission.SiteIdentity.email }}">{{ settings.mission.SiteIdentity.email }}</a>{% endif %}
+<span class="strip-sep">|</span><a href="tel:+17604577287">{{ settings.mission.SiteIdentity.phone_us|default:"+1 (760) 457-7287" }}</a>
+</div></div></div>
+<header class="site-header" id="site-header">
+<div class="container header-inner">
+<a class="site-brand" href="/" aria-label="Hope Inspiring Mission homepage">
+<span class="brand-symbol" aria-hidden="true"><span class="brand-sun"></span><span class="brand-hill"></span></span>
+<span class="brand-name"><strong>HOPE</strong><span>INSPIRING MISSION</span></span>
+</a>
+<button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
+<nav class="main-nav" id="main-navigation" aria-label="Main navigation">
+<ul class="nav-list">
+<li><a href="/">Home</a></li>
+{% for item in navigation_pages %}
+<li><a href="{% pageurl item %}"{% if page.pk == item.pk %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+{% endfor %}
+</ul>
+<a class="button button-primary nav-donate" href="/donate/">Donate now <span aria-hidden="true">↗</span></a>
+</nav>
+</div>
+</header>
+{% block main %}{% endblock %}
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-about"><a class="footer-brand" href="/">HOPE <span>INSPIRING MISSION</span></a>
+<p>{{ settings.mission.SiteIdentity.footer_text|default:"Supporting education, discipleship and community empowerment in Ghana and beyond." }}</p>
+<div class="footer-social">
+{% if settings.mission.SiteIdentity.facebook_url %}<a href="{{ settings.mission.SiteIdentity.facebook_url }}" rel="noopener noreferrer" target="_blank">Facebook</a>{% endif %}
+{% if settings.mission.SiteIdentity.instagram_url %}<a href="{{ settings.mission.SiteIdentity.instagram_url }}" rel="noopener noreferrer" target="_blank">Instagram</a>{% endif %}
+{% if settings.mission.SiteIdentity.youtube_url %}<a href="{{ settings.mission.SiteIdentity.youtube_url }}" rel="noopener noreferrer" target="_blank">YouTube</a>{% endif %}
+</div>
+</div>
+<div><h3>Explore</h3><ul class="footer-links">
+<li><a href="/about-us/">Our story</a></li><li><a href="/projects/">Our projects</a></li><li><a href="/causes/">Donation causes</a></li>
+<li><a href="/news/">Latest news</a></li><li><a href="/events/">Events</a></li><li><a href="/gallery/">Photo gallery</a></li>
+</ul></div>
+<div><h3>Get involved</h3><ul class="footer-links">
+<li><a href="/volunteer/">Volunteer</a></li><li><a href="/donate/">Make a donation</a></li>
+<li><a href="/contact/">Partner with us</a></li><li><a href="/newsletter/">Newsletter</a></li>
+</ul></div>
+<div><h3>Reach us</h3>
+<p class="footer-detail"><strong>United States</strong>{{ settings.mission.SiteIdentity.us_address|linebreaksbr }}</p>
+<p class="footer-detail"><strong>Ghana</strong>{{ settings.mission.SiteIdentity.gh_address|linebreaksbr }}</p>
+<a class="footer-email" href="mailto:{{ settings.mission.SiteIdentity.email|default:'hopeinspiringmission@gmail.com' }}">{{ settings.mission.SiteIdentity.email|default:"hopeinspiringmission@gmail.com" }}</a>
+</div></div>
+<div class="container footer-bottom"><span>© {% now "Y" %} Hope Inspiring Mission. All rights reserved.</span><span>Do not just motivate. Empower.</span><a href="/privacy-policy/">Privacy</a></div>
+</footer>
+<script src="{% static 'js/site.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

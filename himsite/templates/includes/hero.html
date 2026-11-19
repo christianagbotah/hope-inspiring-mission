@@ -1,0 +1,47 @@
+{% load wagtailimages_tags %}
+<section class="hero hero-carousel" aria-label="Featured mission stories" aria-roledescription="carousel"
+ data-him-hero data-autoplay="{% if page.autoplay_slider %}true{% else %}false{% endif %}"
+ data-interval="{% widthratio page.slide_interval 1 1000 %}">
+<div class="hero-stage">
+{% for slide in page.hero_slides.all %}
+<div class="hero-slide{% if forloop.first %} is-active{% endif %}" role="group" aria-roledescription="slide"
+ aria-label="{{ forloop.counter }} of {{ page.hero_slides.count }}: {{ slide.heading }}"
+ aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}" {% if not forloop.first %}inert{% endif %}
+ data-slide-index="{{ forloop.counter0 }}">
+{% image slide.image fill-1800x1000 as background %}
+<div class="hero-photo" role="img" aria-label="{{ slide.image_alt|default:slide.heading }}" style="background-image:linear-gradient(90deg,rgba(11,40,50,.94) 0%,rgba(11,40,50,.80) 45%,rgba(11,40,50,.20) 100%),url('{{ background.url }}')"></div>
+<div class="container hero-layout"><div class="hero-copy">
+{% if slide.eyebrow %}<span class="hero-kicker"><span class="kicker-line"></span> {{ slide.eyebrow }}</span>{% endif %}
+{% if forloop.first %}<h1>{{ slide.heading }}</h1>{% else %}<h2>{{ slide.heading }}</h2>{% endif %}
+{% if slide.description %}<p>{{ slide.description }}</p>{% endif %}
+<div class="hero-actions">
+{% if slide.primary_label and slide.primary_url %}<a class="button button-primary" href="{{ slide.primary_url }}">{{ slide.primary_label }} <span aria-hidden="true">↗</span></a>{% endif %}
+{% if slide.secondary_label and slide.secondary_url %}<a class="button button-outline-light" href="{{ slide.secondary_url }}">{{ slide.secondary_label }} <span aria-hidden="true">↗</span></a>{% endif %}
+</div>
+<div class="hero-note"><span class="note-circle" aria-hidden="true">♥</span><span>Hope is more than a feeling.<br><strong>It's something we put into action.</strong></span></div>
+</div>
+<div class="hero-stamp" aria-hidden="true"><span>COMMUNITY</span><strong>HOPE<br>IN<br>ACTION</strong><small>GHANA &amp; BEYOND</small></div>
+</div></div>
+{% empty %}
+<div class="hero-slide is-active" data-slide-index="0">
+<div class="hero-photo" style="background:linear-gradient(100deg,#0b2934,#166c62)"></div>
+<div class="container hero-layout"><div class="hero-copy"><span class="hero-kicker">HOPE IN ACTION</span><h1>{{ page.title }}</h1><p>{{ page.hero_intro }}</p><div class="hero-actions"><a class="button button-primary" href="/projects/">Explore our work ↗</a></div></div></div>
+</div>
+{% endfor %}
+{% if page.hero_slides.count > 1 %}
+<div class="hero-slider-controls" aria-label="Slideshow controls">
+<div class="hero-pagination" role="group" aria-label="Select a slide">
+{% for slide in page.hero_slides.all %}
+<button class="hero-dot{% if forloop.first %} is-current{% endif %}" type="button" data-him-dot="{{ forloop.counter0 }}" aria-label="Show slide {{ forloop.counter }}: {{ slide.heading }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"><span></span></button>
+{% endfor %}
+</div>
+<span class="hero-slide-count" aria-hidden="true">01 / {{ page.hero_slides.count|stringformat:"02d" }}</span>
+<button class="hero-control hero-prev" type="button" data-him-prev aria-label="Previous slide">←</button>
+<button class="hero-control hero-next" type="button" data-him-next aria-label="Next slide">→</button>
+<button class="hero-control hero-play-pause" type="button" data-him-toggle aria-label="{% if page.autoplay_slider %}Pause slideshow{% else %}Play slideshow{% endif %}" aria-pressed="{% if page.autoplay_slider %}false{% else %}true{% endif %}">{% if page.autoplay_slider %}Ⅱ{% else %}▶{% endif %}</button>
+</div>
+<span class="visually-hidden" role="status" data-him-status aria-live="polite" aria-atomic="true"></span>
+{% endif %}
+</div>
+<div class="hero-bottom"><div class="container hero-bottom-inner"><span>EDUCATION</span><i></i><span>EMPOWERMENT</span><i></i><span>DISCIPLESHIP</span><i></i><span>COMPASSION</span></div></div>
+</section>

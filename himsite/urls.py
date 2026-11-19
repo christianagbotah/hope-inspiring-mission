@@ -1,0 +1,28 @@
+from django.conf import settings
+from django.contrib import admin
+from django.urls import include, path
+from django.views.static import serve as static_serve
+from wagtail.admin import urls as wagtailadmin_urls
+from wagtail import urls as wagtail_urls
+from wagtail.documents import urls as wagtaildocs_urls
+from wagtail.contrib.sitemaps.views import sitemap
+from mission import views as mission_views
+from search import views as search_views
+
+urlpatterns = [
+    path("healthz/", mission_views.healthcheck, name="healthcheck"),
+    path("robots.txt", mission_views.robots, name="robots"),
+    path("sitemap.xml", sitemap, name="sitemap"),
+    path("api/contact/", mission_views.submit_enquiry, name="submit_enquiry"),
+    path("api/newsletter/", mission_views.subscribe_newsletter, name="subscribe_newsletter"),
+    path("api/newsletter/confirm/<str:token>/", mission_views.confirm_newsletter, name="confirm_newsletter"),
+    path("django-admin/", admin.site.urls),
+    path("admin/", include(wagtailadmin_urls)),
+    path("documents/", include(wagtaildocs_urls)),
+    path("search/", search_views.search, name="search"),
+]
+if settings.HIM_SERVE_MEDIA:
+    urlpatterns += [
+        path("media/<path:path>", static_serve, {"document_root": settings.MEDIA_ROOT}),
+    ]
+urlpatterns += [path("", include(wagtail_urls))]

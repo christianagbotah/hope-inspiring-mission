@@ -1,0 +1,21 @@
+[Unit]
+Description=Hope Inspiring Mission Wagtail Staging
+After=network-online.target lightworld-hope-wagtail-pg.service
+Requires=lightworld-hope-wagtail-pg.service
+[Service]
+Type=simple
+User=lightworld
+Group=lightworld
+WorkingDirectory=/home/lightworld/webapps/hope-wagtail
+Environment=DJANGO_SETTINGS_MODULE=himsite.settings.production
+EnvironmentFile=/home/lightworld/private/hope-wagtail/production.env
+ExecStart=/home/lightworld/webapps/hope-wagtail/.venv/bin/gunicorn himsite.wsgi:application --bind 127.0.0.1:3089 --workers 2 --threads 2 --timeout 60 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=35
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily Hope Mission Wagtail backup schedule
+[Timer]
+OnCalendar=*-*-* 03:15:00 UTC
+Persistent=true
+RandomizedDelaySec=5m
+Unit=lightworld-hope-wagtail-backup.service
+[Install]
+WantedBy=timers.target

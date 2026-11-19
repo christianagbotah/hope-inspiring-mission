@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% block main %}<main id="main"><section class="page-hero"><div class="container page-hero-inner"><div class="breadcrumb"><a href="/">HOME</a><span>/</span><a href="/gallery/">GALLERY</a></div><h1>{{ page.title }}</h1><p>{{ page.summary }}</p></div></section>
+<section class="inner-section"><div class="container"><div class="photo-grid">
+{% for photo in page.photos.all %}<figure>{% image photo.image fill-660x510 as picture %}<img src="{{ picture.url }}" width="{{ picture.width }}" height="{{ picture.height }}" alt="{{ photo.caption|default:photo.image.title }}" loading="lazy"><figcaption>{{ photo.caption }}</figcaption></figure>
+{% empty %}{% if page.cover_image %}{% image page.cover_image width-1100 as cover %}<img src="{{ cover.url }}" alt="{{ page.cover_image.title }}">{% else %}<p class="empty-note">Photographs will be published by the mission team.</p>{% endif %}{% endfor %}
+</div></div></section></main>{% endblock %}

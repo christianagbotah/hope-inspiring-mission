@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily isolated Hope Inspiring Mission Wagtail backup
+After=lightworld-hope-wagtail-pg.service
+Requires=lightworld-hope-wagtail-pg.service
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/bin/bash /home/lightworld/webapps/hope-wagtail/scripts/backup.sh
+Nice=10
+IOSchedulingClass=best-effort

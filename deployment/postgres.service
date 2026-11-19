@@ -1,0 +1,15 @@
+[Unit]
+Description=Hope Mission dedicated PostgreSQL 18
+After=network.target
+[Service]
+Type=simple
+User=lightworld
+Group=lightworld
+ExecStart=/usr/local/apps/pgsql18/bin/postgres -D /home/lightworld/webapps/hope-wagtail/var/pgdata -h 127.0.0.1 -p 55458 -k /home/lightworld/webapps/hope-wagtail/var/pgsocket
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=60
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

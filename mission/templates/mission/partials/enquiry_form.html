@@ -1,0 +1,12 @@
+{% if request.GET.sent == "1" %}<div class="form-feedback success" role="status">Thank you. Your enquiry was received.</div>{% endif %}
+<form class="him-form" method="post" action="/api/contact/">
+ {% csrf_token %}<input type="hidden" name="kind" value="{{ form_kind }}">
+ <div class="honeypot" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+ <div class="form-row"><label>Full name <span>*</span><input name="name" type="text" required maxlength="120" autocomplete="name"></label>
+ <label>Email <span>*</span><input name="email" type="email" required maxlength="180" autocomplete="email"></label></div>
+ <div class="form-row"><label>Phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+ <label>{% if form_kind == "volunteer" %}Area of interest{% else %}Subject{% endif %}<input name="subject" type="text" maxlength="180"></label></div>
+ <label>Message <span>*</span><textarea name="message" minlength="10" maxlength="4500" rows="5" required></textarea></label>
+ <label class="check-label"><input name="consent" type="checkbox" required><span>I agree to be contacted about this enquiry. Information will only be used to respond.</span></label>
+ <button class="button button-primary" type="submit">Send enquiry ↗</button>
+</form>

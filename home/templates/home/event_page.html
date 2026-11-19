@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% block content %}
+<section class="page-head"><div class="shell"><span class="eyebrow"><a href="/">HOME</a> / {{ page.title }}</span><h1>{{ page.title }}</h1><p>{{ page.summary }}</p></div></section>
+<main class="shell article-body">{% if page.cover %}{% image page.cover width-1100 as cover %}<img class="article-cover" src="{{ cover.url }}" alt="{{ page.cover.title }}" width="{{ cover.width }}" height="{{ cover.height }}">{% endif %}<div class="article-text">{{ page.body|richtext }}</div><p><a class="btn dark" href="/contact/">Get in touch ↗</a></p></main>
+{% endblock %}
