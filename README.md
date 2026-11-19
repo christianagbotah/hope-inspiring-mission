@@ -71,3 +71,23 @@ To deploy a reviewed code change: back up, run `manage.py migrate`, `manage.py c
 ## Version control
 
 This directory may be initialized as a private local Git repository. `.gitignore` excludes virtualenvs, secrets, databases, media and temporary job logs. Do not publicly publish the source or private credentials.
+
+## Verification update — 19 November 2026 (21:00 UTC)
+
+- The Wagtail application, isolated PostgreSQL, HTTPS proxy and staging homepage are running.
+- Public smoke checks pass, including galleries, redirects, CMS login, canonical tags and staging noindex.
+- Six database-isolated integration tests pass: CSRF, consent, enquiry persistence,
+  double opt-in, trusted proxy rate limiting and spoofed forwarding-header rejection.
+- Mobile and desktop homepage screenshots were captured under the private var/qa directory.
+- Form security fixes were committed in 54c0b46.
+
+### Remaining prerequisites for client CMS handover
+No superuser is configured in the new database. An authorized VPS administrator must
+run the interactive manage.py createsuperuser command under production settings,
+choose a unique password and configure staff access and MFA. Never commit credentials.
+
+### Remaining prerequisites before production cutover
+Configure and verify SMTP (current newsletter confirmation uses console email),
+verify historic project descriptions and donation destinations, test real visitor
+form emails, audit accessibility and performance, verify complete redirects, and
+perform a backup restoration drill. Keep the live WordPress site until acceptance.
