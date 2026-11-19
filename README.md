@@ -91,3 +91,19 @@ Configure and verify SMTP (current newsletter confirmation uses console email),
 verify historic project descriptions and donation destinations, test real visitor
 form emails, audit accessibility and performance, verify complete redirects, and
 perform a backup restoration drill. Keep the live WordPress site until acceptance.
+
+## Performance and legacy SEO audit (19 November 2026)
+
+A responsive homepage slider optimization now preloads only the first slide image:
+desktop rendition approximately 199 KB, mobile rendition approximately 148 KB.
+The other two slides' responsive images are deferred until selected. Next/Previous
+buttons and autoplay were verified using real Chromium desktop and mobile sessions;
+no page JavaScript errors were observed. Baseline three full-size slides totaled
+approximately 647 KB if fetched together. Real-world Core Web Vitals are not
+yet certified; run Lighthouse and Search Console checks on the permanent domain.
+
+The read-only permalink audit (python3 scripts/audit_content_parity.py) checked
+44 mapped WordPress editorial URLs. All resolved to an HTTP 200 Wagtail page
+with an H1 and canonical link (some through existing 301 redirects).
+The report is written under var/qa. Production promotion still requires
+checking external inbound links and legacy media URLs.

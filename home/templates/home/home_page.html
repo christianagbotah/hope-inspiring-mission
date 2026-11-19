@@ -2,6 +2,14 @@
 {% load wagtailcore_tags wagtailimages_tags static %}
 {% block extra_head %}
 <meta property="og:type" content="website">
+{% with first_slide=page.hero_slides.first %}
+{% if first_slide and first_slide.image %}
+{% image first_slide.image fill-1680x940 as hero_desktop %}
+{% image first_slide.image fill-900x1080 as hero_mobile %}
+<link rel="preload" as="image" href="{{ hero_desktop.url }}" media="(min-width: 721px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ hero_mobile.url }}" media="(max-width: 720px)" fetchpriority="high">
+{% endif %}
+{% endwith %}
 {% endblock %}
 {% block main %}
 <main id="main">
@@ -10,7 +18,13 @@
 {% for slide in page.hero_slides.all %}
 <div class="hero-slide{% if forloop.first %} is-active{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ page.hero_slides.count }}: {{ slide.heading }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}" {% if not forloop.first %}inert{% endif %} data-slide-index="{{ forloop.counter0 }}">
   {% image slide.image fill-1680x940 as picture %}
-  <div class="hero-photo" role="img" aria-label="{{ slide.image_alt|default:slide.image.title }}" style="background-image:linear-gradient(90deg,rgba(11,40,50,.93) 0%,rgba(11,40,50,.80) 45%,rgba(11,40,50,.19) 100%),url('{{ picture.url }}')"></div>
+  {% image slide.image fill-900x1080 as mobile_picture %}
+  <div class="hero-photo" role="img" aria-label="{{ slide.image_alt|default:slide.image.title }}">
+    <picture>
+      <source media="(max-width: 720px)" {% if forloop.first %}srcset="{{ mobile_picture.url }}"{% else %}data-srcset="{{ mobile_picture.url }}"{% endif %}>
+      <img {% if forloop.first %}src="{{ picture.url }}" loading="eager" fetchpriority="high"{% else %}data-src="{{ picture.url }}" loading="eager"{% endif %} alt="" width="{{ picture.width }}" height="{{ picture.height }}">
+    </picture>
+  </div>
   <div class="container hero-layout">
     <div class="hero-copy">
       <span class="hero-kicker"><span class="kicker-line"></span>{{ slide.eyebrow|default:"HOPE IN ACTION" }}</span>

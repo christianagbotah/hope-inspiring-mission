@@ -43,3 +43,10 @@
  .hero-slide,.hero-slide.is-active{transition:none!important}
  .hero-dot span{transition:none!important}
 }
+/* Keep hero photos responsive, and prioritize the first photo for LCP.
+   Inactive images use data-src and load only when activated by JS. */
+.hero-slide .hero-photo{overflow:hidden;background:#0c3039}
+.hero-slide .hero-photo picture{position:absolute;inset:0;display:block;width:100%;height:100%}
+.hero-slide .hero-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-slide .hero-photo:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(11,40,50,.93) 0%,rgba(11,40,50,.80) 45%,rgba(11,40,50,.19) 100%)}
+@media(max-width:720px){.hero-slide .hero-photo img{object-position:center}}
