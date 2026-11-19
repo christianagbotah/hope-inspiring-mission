@@ -1,6 +1,7 @@
 """Secure form handlers, opt-in confirmation and staging health endpoints."""
 import hashlib
 import hmac
+import ipaddress
 from datetime import timedelta
 
 from django import forms
@@ -45,7 +46,16 @@ def _safe_redirect(request, fallback):
 
 def _throttle(request, kind):
     """Database-backed per-IP window; resilient across gunicorn workers."""
+    # Only honor Nginx's X-Real-IP when the immediate peer is our local proxy.
+    # Nginx overwrites this header with its own remote address; external
+    # requests must never be able to forge the throttle key.
     raw = request.META.get("REMOTE_ADDR", "unknown")
+    if raw in ("127.0.0.1", "::1"):
+        forwarded = request.META.get("HTTP_X_REAL_IP", "")
+        try:
+            raw = str(ipaddress.ip_address(forwarded))
+        except ValueError:
+            pass
     hashed = hmac.new(settings.SECRET_KEY.encode(), f"{kind}:{raw}".encode(), hashlib.sha256).hexdigest()
     cutoff = timezone.now() - timedelta(hours=1)
     if SubmissionAttempt.objects.filter(key=hashed, created_at__gte=cutoff).count() >= 5:
