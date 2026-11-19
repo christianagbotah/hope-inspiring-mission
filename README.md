@@ -120,3 +120,34 @@ The script prevents overwriting a preexisting scratch database and does
 not modify the production/staging database. This is an application-level
 backup integrity drill, not a complete disaster recovery certification.
 Offsite replication and separate-host restoration remain recommended.
+
+## Optional container deployment
+
+The production VPS currently uses systemd and Gunicorn, but an optional
+Dockerfile is maintained for portability and future disaster recovery.
+It targets Python 3.11 (the tested runtime), pinned requirements, a non-root
+application user and separate database migration steps. Runtime credentials
+must be supplied through environment variables or a secrets manager.
+The Docker build context excludes virtual environments, exported databases,
+local settings, media and secrets. Ensure uploaded media is stored on a
+persistent volume, and keep PostgreSQL as a separate persistent service.
+
+Docker/Podman is not installed on the VPS, so this image has **not** been
+built or smoke-tested in a clean container. Do not replace the current
+staging deployment with it without a dedicated container QA run.
+
+## Follow-up verification — November 19, 2026
+
+- All ten Django/Wagtail unit and integration tests passed against an isolated temporary test database.
+- Read-only public SEO crawler audited 34 linked pages plus 12 sampled media files with zero reported issues.
+- Public historical permalink mapping audit resolved 44 legacy WordPress URLs to valid Wagtail pages.
+- Puppeteer gallery QA passed desktop/mobile open, next, keyboard-arrow, Escape, and zero JS exceptions.
+- Responsive hero QA passed desktop/mobile next/previous and automatic advancement after seven seconds;
+  image downloads are deferred until a slide is activated.
+- The backup restore test successfully restored and dropped a scratch database without modifying the
+  live Wagtail database.
+- These are staging results, not an assurance of real-world Core Web Vitals or production acceptance.
+
+Outstanding: secure staff administrator onboarding, MFA, configured SMTP, real form-email delivery,
+client approval of historic text, external donation channels, full accessibility testing, and
+production DNS/canonical/redirect cutover verification.
