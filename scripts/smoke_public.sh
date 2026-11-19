@@ -27,7 +27,7 @@ check /donations/education-for-every-child/ 301
 check /not-a-real-page/ 404
 check /static/css/site.css 200
 if ! curl -sSI --max-time 10 "$BASE/" | grep -qi 'X-Robots-Tag: noindex'; then echo 'FAIL NOINDEX';fail=1;else echo 'PASS NOINDEX';fi
-if ! curl -sS --max-time 10 "$BASE/" | grep -qF '<link rel="canonical" href="https://hope-staging.163.245.212.15.sslip.io/"'; then echo 'FAIL CANONICAL';fail=1;else echo 'PASS CANONICAL';fi
+if home_markup="$(curl -fSs --max-time 12 "$BASE/")" && [[ "$home_markup" == *"<link rel=\"canonical\" href=\"$BASE/\""* ]]; then echo 'PASS CANONICAL';else echo 'FAIL CANONICAL';fail=1;fi
 if ! systemctl is-active --quiet lightworld-hope-wagtail.service || ! systemctl is-active --quiet lightworld-hope-wagtail-pg.service; then echo 'FAIL SERVICES';fail=1;else echo 'PASS SERVICES';fi
 if ! systemctl is-active --quiet lightworld-hope-wagtail-backup.timer; then echo 'FAIL BACKUP_TIMER';fail=1;else echo 'PASS BACKUP_TIMER';fi
 if [ "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' https://www.hopeinspiringmission.org/)" != "200" ]; then echo 'FAIL WORDPRESS_LIVE';fail=1;else echo 'PASS WORDPRESS_LIVE';fi
