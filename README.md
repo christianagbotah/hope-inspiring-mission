@@ -107,3 +107,16 @@ The read-only permalink audit (python3 scripts/audit_content_parity.py) checked
 with an H1 and canonical link (some through existing 301 redirects).
 The report is written under var/qa. Production promotion still requires
 checking external inbound links and legacy media URLs.
+
+## Verified backup restoration (19 November 2026)
+
+The isolated restore drill scripts/verify_backup_restore.sh successfully:
+1. Validated the SHA256 checksums for the latest Wagtail PostgreSQL and media archives.
+2. Restored the SQL backup into a newly created scratch database with a constrained name.
+3. Confirmed that restored/live row counts matched: 38 pages, 114 images,
+   3 hero slides and 21 redirects.
+4. Verified the media archive could be opened and removed the scratch database.
+The script prevents overwriting a preexisting scratch database and does
+not modify the production/staging database. This is an application-level
+backup integrity drill, not a complete disaster recovery certification.
+Offsite replication and separate-host restoration remain recommended.
