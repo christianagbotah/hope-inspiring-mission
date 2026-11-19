@@ -1,6 +1,11 @@
-{% extends "base.html" %}{% load wagtailcore_tags %}
+{% extends "base.html" %}{% load wagtailcore_tags wagtailsettings_tags %}
+{% get_settings %}
 {% block main %}<main id="main"><section class="page-hero"><div class="container page-hero-inner"><div class="breadcrumb"><a href="/">HOME</a><span>/</span>CONTACT</div><h1>Contact Hope Inspiring Mission</h1><p>Questions, partnerships, volunteering and opportunities to collaborate.</p></div></section>
 <section class="inner-section"><div class="container two-column">
 <div><div class="section-heading"><span class="eyebrow">GET IN TOUCH</span><h2>We would love to hear from you.</h2><p>Use the form and a member of our team can respond.</p></div>{% include "mission/partials/enquiry_form.html" with form_kind="contact" %}</div>
-<div class="contact-details"><div class="contact-detail"><h3>Email</h3><p><a href="mailto:hopeinspiringmission@gmail.com">hopeinspiringmission@gmail.com</a></p></div><div class="contact-detail"><h3>United States</h3><p>4401 Little Rd Suite 550-194, Arlington, TX 76016</p></div><div class="contact-detail"><h3>Ghana</h3><p>Post Office Box AD2337, Adenta, Accra</p></div></div>
+<div class="contact-details">
+  <div class="contact-detail"><h3>Email</h3><p><a href="mailto:{{ settings.mission.SiteIdentity.email|default:'hopeinspiringmission@gmail.com' }}">{{ settings.mission.SiteIdentity.email|default:'hopeinspiringmission@gmail.com' }}</a></p></div>
+  <div class="contact-detail"><h3>United States</h3><p>{{ settings.mission.SiteIdentity.us_address|default:'4401 Little Rd Suite 550-194, Arlington, TX 76016, USA'|linebreaksbr }}</p><p><a href="tel:{{ settings.mission.SiteIdentity.phone_us|cut:' '|cut:'('|cut:')'|cut:'-' }}">{{ settings.mission.SiteIdentity.phone_us }}</a></p></div>
+  <div class="contact-detail"><h3>Ghana</h3><p>{{ settings.mission.SiteIdentity.gh_address|default:'Post Office Box AD2337, Adenta, Accra, Ghana'|linebreaksbr }}</p><p><a href="tel:{{ settings.mission.SiteIdentity.phone_gh|cut:' '|cut:'('|cut:')'|cut:'-' }}">{{ settings.mission.SiteIdentity.phone_gh }}</a></p></div>
+</div>
 </div></section></main>{% endblock %}

@@ -54,7 +54,7 @@
 <span><span class="dot" aria-hidden="true"></span> A veteran-owned nonprofit making a difference</span>
 <div class="strip-contact">
 {% if settings.mission.SiteIdentity.email %}<a href="mailto:{{ settings.mission.SiteIdentity.email }}">{{ settings.mission.SiteIdentity.email }}</a>{% endif %}
-<span class="strip-sep">|</span><a href="tel:+17604577287">{{ settings.mission.SiteIdentity.phone_us|default:"+1 (760) 457-7287" }}</a>
+<span class="strip-sep">|</span><a href="tel:{{ settings.mission.SiteIdentity.phone_us|default:"+1 (760) 457-7287"|cut:" "|cut:"("|cut:")"|cut:"-" }}">{{ settings.mission.SiteIdentity.phone_us|default:"+1 (760) 457-7287" }}</a>
 </div></div></div>
 <header class="site-header" id="site-header">
 <div class="container header-inner">

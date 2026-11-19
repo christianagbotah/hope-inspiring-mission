@@ -1,0 +1,26 @@
+/* Progressive enhancement: gallery photographs remain ordinary links without JS. */
+.gallery-photo-link{display:block;position:relative;overflow:hidden;color:inherit}
+.gallery-photo-link img{display:block;width:100%;transition:transform .24s ease}
+.gallery-photo-link:hover img,.gallery-photo-link:focus-visible img{transform:scale(1.025)}
+.gallery-zoom-indicator{position:absolute;right:12px;bottom:12px;width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:rgba(8,35,44,.80);color:white;font-size:25px;line-height:1}
+.gallery-lightbox{padding:0;margin:auto;border:0;background:transparent;box-shadow:none;max-width:min(1100px,calc(100vw - 32px));width:100%;max-height:calc(100vh - 28px);color:#fff}
+.gallery-lightbox::backdrop{background:rgba(3,19,25,.94)}
+.gallery-lightbox-inner{display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 34px);min-height:0}
+.gallery-lightbox-top{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.gallery-lightbox-count{font-size:13px;letter-spacing:.08em;color:#c4d7d3}
+.gallery-close,.gallery-lightbox-arrow{display:grid;place-items:center;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:#12333ed9;color:#fff;cursor:pointer;transition:background .15s}
+.gallery-close:hover,.gallery-lightbox-arrow:hover{background:#29776c}
+.gallery-close{width:42px;height:42px;font-size:18px}
+.gallery-lightbox-display{display:flex;align-items:center;justify-content:center;gap:15px;min-height:0;flex:1}
+.gallery-lightbox-image{display:block;object-fit:contain;max-width:calc(100% - 132px);max-height:calc(100vh - 185px);border-radius:6px;box-shadow:0 15px 50px #0007}
+.gallery-lightbox-arrow{width:44px;height:44px;flex:none;font-size:38px;line-height:1;padding:0 0 4px}
+.gallery-lightbox-caption{font-size:14px;line-height:1.65;text-align:center;margin:0;color:#e0e9e6}
+@media(max-width:700px){
+ .gallery-lightbox{max-width:calc(100vw - 16px)}
+ .gallery-lightbox-display{gap:3px}
+ .gallery-lightbox-image{max-width:calc(100% - 92px);max-height:calc(100vh - 170px)}
+ .gallery-lightbox-arrow{width:42px;height:42px}
+}
+@media(prefers-reduced-motion:reduce){.gallery-photo-link img{transition:none!important}}
+
+body.gallery-dialog-open{overflow:hidden}

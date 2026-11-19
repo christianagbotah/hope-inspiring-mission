@@ -1,6 +1,33 @@
-{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags static %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/gallery-lightbox.css' %}">{% endblock %}
 {% block main %}<main id="main"><section class="page-hero"><div class="container page-hero-inner"><div class="breadcrumb"><a href="/">HOME</a><span>/</span><a href="/gallery/">GALLERY</a></div><h1>{{ page.title }}</h1><p>{{ page.summary }}</p></div></section>
 <section class="inner-section"><div class="container"><div class="photo-grid">
-{% for photo in page.photos.all %}<figure>{% image photo.image fill-660x510 as picture %}<img src="{{ picture.url }}" width="{{ picture.width }}" height="{{ picture.height }}" alt="{{ photo.caption|default:photo.image.title }}" loading="lazy"><figcaption>{{ photo.caption }}</figcaption></figure>
+{% for photo in page.photos.all %}<figure>
+  {% image photo.image fill-660x510 as picture %}
+  <a class="gallery-photo-link" href="{{ photo.image.file.url }}" data-gallery-open
+     data-gallery-caption="{{ photo.caption|default:photo.image.title }}"
+     aria-label="Enlarge photograph: {{ photo.caption|default:photo.image.title }}">
+    <img src="{{ picture.url }}" width="{{ picture.width }}" height="{{ picture.height }}"
+         alt="{{ photo.caption|default:photo.image.title }}" loading="lazy">
+    <span class="gallery-zoom-indicator" aria-hidden="true">⤢</span>
+  </a>
+  <figcaption>{{ photo.caption }}</figcaption>
+</figure>
 {% empty %}{% if page.cover_image %}{% image page.cover_image width-1100 as cover %}<img src="{{ cover.url }}" alt="{{ page.cover_image.title }}">{% else %}<p class="empty-note">Photographs will be published by the mission team.</p>{% endif %}{% endfor %}
-</div></div></section></main>{% endblock %}
+</div></div></section>
+<dialog class="gallery-lightbox" aria-label="Photograph viewer" id="gallery-lightbox">
+  <div class="gallery-lightbox-inner">
+    <div class="gallery-lightbox-top">
+      <span class="gallery-lightbox-count" aria-live="polite"></span>
+      <button type="button" class="gallery-close" data-gallery-close aria-label="Close enlarged photograph">✕</button>
+    </div>
+    <div class="gallery-lightbox-display">
+      <button type="button" class="gallery-lightbox-arrow" data-gallery-prev aria-label="Previous photograph">‹</button>
+      <img class="gallery-lightbox-image" alt="" src="" decoding="async">
+      <button type="button" class="gallery-lightbox-arrow" data-gallery-next aria-label="Next photograph">›</button>
+    </div>
+    <p class="gallery-lightbox-caption"></p>
+  </div>
+</dialog>
+</main>{% endblock %}
+{% block scripts %}{{ block.super }}<script src="{% static 'js/gallery-lightbox.js' %}" defer></script>{% endblock %}
