@@ -10,13 +10,14 @@ from django.core import signing
 from django.core.mail import send_mail
 from django.db import connection, transaction
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from .models import Enquiry, NewsletterSubscriber, SubmissionAttempt
+from .mail_config import delivery_enabled, unsubscribe_link
 
 
 class EnquiryForm(forms.Form):
@@ -83,17 +84,21 @@ def submit_enquiry(request):
         subject=data.get("subject", "").strip(),
         message=data["message"].strip(),
     )
-    # Mail transport is configured separately; the database record is the durable source.
-    try:
-        send_mail(
-            subject=f"[Hope Mission] New {kind} enquiry #{enquiry.pk}",
-            message=f"A new {kind} request has been received. Review it in Wagtail CMS (record {enquiry.pk}).",
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[settings.DEFAULT_FROM_EMAIL],
-            fail_silently=False,
-        )
-    except Exception:
-        pass
+    # The database record is durable even when outgoing mail is unavailable.
+    # Never write enquiry message bodies into server mail logs.
+    if delivery_enabled():
+        try:
+            send_mail(
+                subject=f"[Hope Mission] New {kind} enquiry #{enquiry.pk}",
+                message=f"A new {kind} request has been received. Review it in Wagtail CMS (record {enquiry.pk}).",
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[settings.HIM_NOTIFICATION_EMAIL],
+                fail_silently=False,
+            )
+        except Exception:
+            # Admins still have the enquiry in Wagtail; the website must not
+            # imply that an undelivered notification makes the enquiry vanish.
+            pass
     return redirect(_safe_redirect(request, "/contact/" if kind == "contact" else "/volunteer/"))
 
 
@@ -106,21 +111,45 @@ def subscribe_newsletter(request):
     form = NewsletterForm(request.POST)
     if not form.is_valid():
         return HttpResponse("Please enter a valid email and provide consent.", status=400)
+    if not delivery_enabled():
+        return HttpResponse(
+            "Newsletter subscriptions are temporarily unavailable while email delivery is configured.",
+            status=503,
+        )
     email = form.cleaned_data["email"].lower().strip()
-    subscriber, created = NewsletterSubscriber.objects.get_or_create(email=email, defaults={"active": False})
+    subscriber, created = NewsletterSubscriber.objects.get_or_create(
+        email=email, defaults={"active": False}
+    )
     if not subscriber.active:
         token = signing.dumps(email, salt="hope-newsletter-confirm-v1")
-        confirm_link = request.build_absolute_uri(reverse("confirm_newsletter", kwargs={"token": token}))
+        confirm_link = request.build_absolute_uri(
+            reverse("confirm_newsletter", kwargs={"token": token})
+        )
+        opt_out_link = unsubscribe_link(
+            email, request.build_absolute_uri("/")
+        )
         try:
-            send_mail(
+            delivered = send_mail(
                 subject="Confirm your Hope Inspiring Mission newsletter subscription",
-                message=f"To confirm you would like to receive updates, open this link:\n{confirm_link}\n\nIf you did not request this, ignore the message.",
+                message=(
+                    "To confirm you would like to receive updates, open this link:\n"
+                    + confirm_link
+                    + "\n\nIf you did not request this, ignore the message."
+                    + "\nTo opt out: " + opt_out_link
+                ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[email],
                 fail_silently=False,
             )
+            if delivered != 1:
+                raise RuntimeError("Email backend reported no delivered messages")
         except Exception:
-            pass
+            if created:
+                subscriber.delete()
+            return HttpResponse(
+                "The confirmation email could not be delivered. Please try again later.",
+                status=503,
+            )
     return redirect(_safe_redirect(request, "/newsletter/"))
 
 
@@ -135,6 +164,28 @@ def confirm_newsletter(request, token):
         subscriber.active = True
         subscriber.save(update_fields=["active"])
     return HttpResponse("Thank you. Your newsletter subscription is confirmed.", content_type="text/plain")
+
+
+@require_http_methods(["GET", "POST"])
+def unsubscribe_newsletter(request, token):
+    """Require a positive confirmation action to avoid email-scanner unsubs."""
+    try:
+        email = signing.loads(token, salt="hope-newsletter-unsubscribe-v1")
+    except signing.BadSignature:
+        return HttpResponse("Invalid unsubscribe link.", status=400)
+    if not isinstance(email, str) or not email or len(email) > 180:
+        return HttpResponse("Invalid unsubscribe link.", status=400)
+    if request.method == "POST":
+        NewsletterSubscriber.objects.filter(email=email).update(active=False)
+        response = HttpResponse(
+            "Your email address is no longer subscribed to mission updates.",
+            content_type="text/plain; charset=utf-8",
+        )
+    else:
+        response = render(request, "mission/unsubscribe_newsletter.html")
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 @require_GET

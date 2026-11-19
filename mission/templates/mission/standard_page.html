@@ -5,7 +5,13 @@
 {% if page.cover_image %}{% image page.cover_image width-980 as cover %}<img class="detail-feature-image" src="{{ cover.url }}" alt="{{ page.cover_image.title }}" loading="lazy">{% endif %}
 {% for block in page.body %}<div class="content-block">{% include_block block %}</div>{% endfor %}
 {% if page.slug == "newsletter" %}
-<h2>Receive mission updates</h2><form class="him-form" method="post" action="/api/newsletter/">{% csrf_token %}<label>Email address <input type="email" name="email" required autocomplete="email" maxlength="180"></label><div class="honeypot" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><label class="check-label"><input name="consent" type="checkbox" required><span>I consent to receive emails and may unsubscribe later.</span></label><button class="button button-primary">Subscribe ↗</button></form>
+<h2>Receive mission updates</h2>
+{% if request.GET.sent == "1" %}<div class="form-feedback success" role="status">If confirmation is needed, please check your email for the verification link.</div>{% endif %}
+{% if him_email_ready %}
+<form class="him-form" method="post" action="/api/newsletter/">{% csrf_token %}<label>Email address <input type="email" name="email" required autocomplete="email" maxlength="180"></label><div class="honeypot" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div><label class="check-label"><input name="consent" type="checkbox" required><span>I consent to receive emails and may unsubscribe later.</span></label><button class="button button-primary">Subscribe ↗</button></form>
+{% else %}
+<p class="form-feedback error" role="status">Newsletter subscriptions are temporarily unavailable while email delivery is configured. Please contact the mission directly if you would like updates.</p>
+{% endif %}
 {% endif %}
 </article><aside class="detail-sidebar"><h3>Join our mission</h3><p>Education, compassion and community empowerment are at the centre of our work.</p><a class="button button-primary" href="/contact/">Get in touch ↗</a></aside></div></section>
 </main>

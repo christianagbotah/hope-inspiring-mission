@@ -1,5 +1,6 @@
 from django.conf import settings as django_settings
 from wagtail.models import Site
+from .mail_config import delivery_enabled
 
 
 def site_navigation(request):
@@ -11,6 +12,6 @@ def site_navigation(request):
         include = {"about-us", "projects", "causes", "team", "news", "gallery", "events", "contact"}
         nav = [p for p in nav if p.slug in include]
         nav.sort(key=lambda p: (["about-us", "projects", "causes", "team", "news", "gallery", "events", "contact"].index(p.slug)))
-        return {"navigation_pages": nav, "site_home": root, "him_staging":django_settings.HIM_STAGING}
+        return {"navigation_pages": nav, "site_home": root, "him_staging":django_settings.HIM_STAGING, "him_email_ready":delivery_enabled()}
     except (AttributeError, ValueError):
-        return {"navigation_pages": [], "site_home": None, "him_staging":django_settings.HIM_STAGING}
+        return {"navigation_pages": [], "site_home": None, "him_staging":django_settings.HIM_STAGING, "him_email_ready":delivery_enabled()}

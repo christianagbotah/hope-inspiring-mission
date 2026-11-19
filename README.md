@@ -151,3 +151,35 @@ staging deployment with it without a dedicated container QA run.
 Outstanding: secure staff administrator onboarding, MFA, configured SMTP, real form-email delivery,
 client approval of historic text, external donation channels, full accessibility testing, and
 production DNS/canonical/redirect cutover verification.
+
+## Outbound email and newsletter go-live checklist
+
+The staging server currently uses Django's console email backend, which DOES
+NOT deliver real messages. Contact enquiries are still saved privately in
+Wagtail. Newsletter signups are fail-closed (HTTP 503 in the API, and a clear
+message on the website) until SMTP is configured and tested.
+
+Configure client-approved SMTP with these variables in the protected system
+environment file /home/lightworld/private/hope-wagtail/production.env:
+
+    EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+    MAIL_HOST=<provider-hostname>
+    MAIL_PORT=587
+    MAIL_USERNAME=<provider-user>
+    MAIL_PASSWORD=<provider-app-password-or-token>
+    MAIL_FROM=<approved-sender-address>
+    HIM_NOTIFICATION_EMAIL=<approved-admin-inbox>
+    MAIL_USE_TLS=true
+    MAIL_USE_SSL=false
+    HIM_EMAIL_DELIVERY_ENABLED=false
+
+Do not use TLS and SSL simultaneously. Make sure SPF, DKIM and DMARC match
+the approved sending domain. Under the production Django environment, run
+python manage.py check_mission_email --probe to test SMTP connectivity.
+After an actual authorized inbox receives a delivery test, enable
+HIM_EMAIL_DELIVERY_ENABLED=true, restart Wagtail, then test double opt-in.
+No email provider has been activated or paid for.
+
+Wagtail superuser onboarding must be completed interactively in a private
+VPS session using python manage.py createsuperuser. Do not record login
+passwords in Git, chat, deployment scripts or application logs.

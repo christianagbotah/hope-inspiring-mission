@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block main %}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero-inner">
+      <div class="breadcrumb"><a href="/">HOME</a><span>/</span>NEWSLETTER PREFERENCES</div>
+      <h1>Unsubscribe from updates</h1>
+      <p>You can stop receiving mission newsletter messages at any time.</p>
+    </div>
+  </section>
+  <section class="inner-section">
+    <div class="container" style="max-width:680px">
+      <div class="detail-sidebar">
+        <h2>Confirm unsubscribe</h2>
+        <p>Select the button below to stop receiving our newsletter. You can subscribe again later if you wish.</p>
+        <form method="post">
+          {% csrf_token %}
+          <button class="button button-dark" type="submit">Unsubscribe from newsletter</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

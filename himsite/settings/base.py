@@ -125,6 +125,19 @@ WAGTAILDOCS_MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 WAGTAILIMAGES_MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 DEFAULT_FROM_EMAIL = os.getenv("MAIL_FROM", "hopeinspiringmission@gmail.com")
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+# Sensitive SMTP settings live in the private systemd environment, never the CMS DB.
+EMAIL_HOST = os.getenv("MAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("MAIL_USERNAME", "")
+EMAIL_HOST_PASSWORD = os.getenv("MAIL_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "false").lower() == "true"
+EMAIL_USE_SSL = os.getenv("MAIL_USE_SSL", "false").lower() == "true"
+EMAIL_TIMEOUT = 12
+HIM_NOTIFICATION_EMAIL = os.getenv("HIM_NOTIFICATION_EMAIL", DEFAULT_FROM_EMAIL)
+# Explicit readiness gate: never advertise a newsletter confirmation as sent
+# until a real delivery backend has been configured and verified.
+HIM_EMAIL_DELIVERY_ENABLED = os.getenv("HIM_EMAIL_DELIVERY_ENABLED", "false").lower() == "true"
+
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

@@ -16,6 +16,7 @@ urlpatterns = [
     path("api/contact/", mission_views.submit_enquiry, name="submit_enquiry"),
     path("api/newsletter/", mission_views.subscribe_newsletter, name="subscribe_newsletter"),
     path("api/newsletter/confirm/<str:token>/", mission_views.confirm_newsletter, name="confirm_newsletter"),
+    path("api/newsletter/unsubscribe/<str:token>/", mission_views.unsubscribe_newsletter, name="unsubscribe_newsletter"),
     path("django-admin/", admin.site.urls),
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
