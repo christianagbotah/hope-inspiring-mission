@@ -11,6 +11,7 @@
   var close = gallery.querySelector('[data-gallery-close]');
   var index = 0;
   var startX = null;
+  var opener = null;
   var loaded = Object.create(null);
   function render(n) {
     index = (n + links.length) % links.length;
@@ -36,6 +37,7 @@
   links.forEach(function (link, n) {
     link.addEventListener('click', function (event) {
       event.preventDefault();
+      opener = link;
       render(n);
       if (!gallery.open) gallery.showModal();
       close.focus();
@@ -48,7 +50,7 @@
   gallery.addEventListener('close', function () {
     document.body.classList.remove('gallery-dialog-open');
     image.removeAttribute('src');
-    links[index].focus();
+    if (opener) opener.focus();
   });
   gallery.addEventListener('click', function (event) {
     if (event.target === gallery) gallery.close();
