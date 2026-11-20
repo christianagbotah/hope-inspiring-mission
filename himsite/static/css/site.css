@@ -217,3 +217,13 @@ button{cursor:pointer}
 /* Productive nonprofit partnership intake: match existing contact form controls. */
 .him-form select{width:100%;display:block;border:1px solid #d3dfda;background:#fff;border-radius:6px;padding:13px 14px;color:var(--ink);margin-top:7px;font:inherit;min-width:0;cursor:pointer}
 .him-form select:focus{border-color:var(--teal);outline:2px solid #cae6db}
+
+/* Consent gate stays absent until the client supplies a verified GA4 ID. */
+.him-analytics-consent{position:fixed;left:18px;bottom:18px;z-index:15000;max-width:520px;width:calc(100% - 36px);background:#fff;color:#183a40;border:1px solid #b9ccc6;box-shadow:0 12px 36px rgba(10,29,30,.24);padding:19px 22px;border-radius:12px}
+.him-analytics-consent[hidden],.him-analytics-preferences[hidden]{display:none!important}
+.him-analytics-consent p{margin:0 0 14px;line-height:1.55;font-size:14px}
+.him-analytics-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.him-analytics-actions button{cursor:pointer;padding:11px 17px;min-height:42px}
+.him-analytics-preferences{position:fixed;left:16px;bottom:12px;z-index:14999;padding:7px 12px;border:1px solid #b9ccc6;border-radius:18px;background:#fff;color:#183a40;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(10,29,30,.13)}
+.him-analytics-consent:not([hidden])~.him-analytics-preferences{display:none}
+@media(max-width:600px){.him-analytics-consent{left:10px;bottom:10px;width:calc(100% - 20px);padding:16px}.him-analytics-actions button{flex:1;min-width:100px}}

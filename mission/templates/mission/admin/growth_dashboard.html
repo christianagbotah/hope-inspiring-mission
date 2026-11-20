@@ -39,6 +39,30 @@
     </div>
     <p><a href="/admin/snippets/mission/verifiedgift/">Manage payment reconciliations</a> · <a href="/admin/pages/">Edit campaign pages</a></p>
 
+    <h2 style="font-size:1.5rem;margin:34px 0 14px">Fundraising campaign readiness</h2>
+    <p>Campaign giving is deliberately blocked until the mission approves a real goal, use-of-funds explanation, photograph, summary and provider destination. There is no automatically invented target or revenue.</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr><th align="left">Campaign</th><th align="left">Readiness</th><th align="left">Missing information</th><th align="left">Action</th></tr></thead>
+        <tbody>
+          {% for item in campaign_checklist %}
+            <tr>
+              <td>{{ item.page.title }}</td>
+              <td>{% if item.ready %}<strong>Approved for giving</strong>{% else %}Not ready{% endif %}</td>
+              <td>
+                {% for missing in item.missing %}{{ missing }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                  {% if item.approved %}All checks passed{% else %}Awaiting final mission approval{% endif %}
+                {% endfor %}
+              </td>
+              <td><a href="/admin/pages/{{ item.page.pk }}/edit/">Review campaign</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">No fundraising campaigns published yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     <h2 style="font-size:1.5rem;margin:35px 0 14px">Supporter actions — last 30 days</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
       <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
@@ -85,15 +109,41 @@
         <p style="font-size:13px;color:#657776">Payment providers remain the source of truth for money actually received.</p>
       </section>
     </div>
+    <h2 style="font-size:1.5rem;margin:35px 0 12px">Follow-up queue</h2>
+    <p><strong>{{ follow_up_overdue }} overdue</strong> · <strong>{{ follow_up_due_today }} due today</strong> · {{ follow_up_unassigned }} open requests not yet assigned.</p>
+    <p>Assign an owner and a next-contact date in the Enquiries editor. No follow-up email is sent automatically.</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr><th align="left">Follow-up</th><th align="left">Type</th><th align="left">Contact</th><th align="left">Assigned staff</th><th align="left">Action</th></tr></thead>
+        <tbody>
+          {% for enquiry in follow_up_queue %}
+          <tr>
+            <td>{{ enquiry.follow_up_on|date:"j M Y" }}</td>
+            <td>{{ enquiry.get_kind_display }}</td>
+            <td>{{ enquiry.name }}</td>
+            <td>{% if enquiry.assigned_to %}{{ enquiry.assigned_to.get_username }}{% else %}Unassigned{% endif %}</td>
+            <td><a href="/admin/snippets/mission/enquiry/edit/{{ enquiry.pk }}/">Update follow-up</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">No enquiries are currently overdue or due today.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     <h2 style="font-size:1.5rem;margin:36px 0 12px">Recent enquiries</h2>
     <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Date</th><th align="left">Category</th><th align="left">Name</th><th align="left">Organization</th><th align="left">Follow-up</th></tr></thead><tbody>
+      <table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Date</th><th align="left">Category</th><th align="left">Name</th><th align="left">Organization</th><th align="left">Status</th><th align="left">Next contact</th></tr></thead><tbody>
         {% for e in recent_enquiries %}
-        <tr><td>{{ e.received_at|date:"j M Y" }}</td><td>{{ e.get_kind_display }}</td><td>{{ e.name }}</td><td>{{ e.organization|default:"—" }}</td><td>{{ e.get_stage_display }}</td></tr>
-        {% empty %}<tr><td colspan="5">No new visitor enquiries have been recorded.</td></tr>{% endfor %}
+        <tr><td>{{ e.received_at|date:"j M Y" }}</td><td>{{ e.get_kind_display }}</td><td>{{ e.name }}</td><td>{{ e.organization|default:"—" }}</td><td>{{ e.get_stage_display }}</td><td>{{ e.follow_up_on|date:"j M Y"|default:"—" }}</td></tr>
+        {% empty %}<tr><td colspan="6">No new visitor enquiries have been recorded.</td></tr>{% endfor %}
       </tbody></table>
     </div>
-    <p style="color:#657776;margin-top:24px;font-size:13px">Full visitor counts, search impressions, sources and campaign conversions will require a connected analytics provider. No historical metrics have been invented.</p>
+    <h2 style="font-size:1.5rem;margin:36px 0 12px">Audience measurement setup</h2>
+    <p><strong>Configured Wagtail site:</strong> {{ analytics_site_host }}. Choose the matching public site when editing settings.</p>
+    <p><strong>Google Search Console:</strong> {% if search_console_token_present %}Verification token entered; confirm ownership with Google{% else %}No verification token supplied{% endif %}.</p>
+    <p><strong>Google Analytics 4:</strong> {% if has_external_analytics %}Measurement ID entered; tracking still requires visitor consent{% else %}Not configured, so no Google Analytics tracking is loaded{% endif %}.</p>
+    <p><a href="/admin/settings/mission/siteidentity/">Configure site identity, Search Console and Analytics</a></p>
+    <p style="color:#657776;margin-top:24px;font-size:13px">Search impressions, visitor sources and full conversion paths are not available in this dashboard without an authorized analytics property. No historical traffic or fundraising metrics have been invented.</p>
   </div>
 </div>
 {% endblock %}

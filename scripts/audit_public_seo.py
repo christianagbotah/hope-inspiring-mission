@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from collections import deque
 from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
@@ -68,8 +69,16 @@ def main():
 
     def get(path):
         req = Request(root + path, headers={"User-Agent": "HopeMissionQAAudit/1.0"})
-        with urlopen(req, timeout=15) as response:
-            return response, response.read()
+        for attempt in range(3):
+            try:
+                with urlopen(req, timeout=15) as response:
+                    return response, response.read()
+            except HTTPError:
+                raise
+            except (URLError, TimeoutError, OSError):
+                if attempt == 2:
+                    raise
+                time.sleep(0.3 * (attempt + 1))
 
     while pending and len(visited) < args.max_pages:
         path = pending.popleft()

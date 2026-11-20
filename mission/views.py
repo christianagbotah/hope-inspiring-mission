@@ -214,28 +214,8 @@ def robots(request):
     return HttpResponse(content, content_type="text/plain; charset=utf-8")
 
 
-# Explicit destinations only: no user-provided redirect URL, no card handling.
-ALLOWED_SUPPORT_DOMAINS = {
-    "paypal.com", "www.paypal.com", "paypal.me", "www.paypal.me",
-    "cash.app", "www.cash.app",
-}
-
-
-def _approved_support_url(url):
-    from urllib.parse import urlsplit
-    try:
-        parsed = urlsplit(url)
-    except (ValueError, TypeError):
-        return False
-    try:
-        return (
-            parsed.scheme == "https"
-            and parsed.hostname in ALLOWED_SUPPORT_DOMAINS
-            and not parsed.username and not parsed.password
-            and parsed.port in (None, 443)
-        )
-    except ValueError:
-        return False
+# A shared allowlist protects model validation and public redirects.
+from .outbound import approved_support_url as _approved_support_url
 
 
 @require_GET
@@ -254,6 +234,8 @@ def outgoing_support(request, channel, campaign_id=None):
         site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
         identity = SiteIdentity.for_site(site)
         target = identity.paypal_url if channel == "paypal" else identity.cashapp_url
+    if channel == "campaign" and not campaign.ready_for_giving:
+        return HttpResponse("This campaign has not been approved for online donations.", status=503)
     if not target or not _approved_support_url(target):
         return HttpResponse(
             "Donation destination is not approved. Please contact the mission.",

@@ -12,10 +12,26 @@ from .models import (
 
 @user_passes_test(lambda user: user.is_active and user.is_superuser, login_url="/admin/login/")
 def growth_dashboard(request):
+    from wagtail.models import Site
+    from .models import SiteIdentity
+    site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
+    identity = SiteIdentity.for_site(site)
     now = timezone.now()
     month_start = now.date().replace(day=1)
     click_since = now - timedelta(days=30)
     new_since = now - timedelta(days=30)
+    active_enquiries = Enquiry.objects.exclude(stage__in=("won", "closed"))
+    past_due = active_enquiries.filter(follow_up_on__lt=now.date())
+    due_today = active_enquiries.filter(follow_up_on=now.date())
+    follow_up_queue = active_enquiries.filter(
+        follow_up_on__lte=now.date()
+    ).select_related("assigned_to").order_by("follow_up_on", "received_at")[:12]
+    live_campaigns = list(CampaignPage.objects.live().order_by("title")[:40])
+    campaign_checklist = [
+        {"page": campaign, "missing": campaign.readiness_missing,
+         "approved": campaign.funding_approved, "ready": campaign.ready_for_giving}
+        for campaign in live_campaigns
+    ]
 
     verified_rows = list(
         VerifiedGift.objects.filter(status="verified")
@@ -50,14 +66,22 @@ def growth_dashboard(request):
         "support_click_count": sum(outbound.values()),
         "support_clicks": outbound,
         "campaign_count": CampaignPage.objects.live().count(),
+        "campaign_checklist": campaign_checklist,
+        "campaign_ready_count": sum(1 for c in campaign_checklist if c["ready"]),
+        "follow_up_overdue": past_due.count(),
+        "follow_up_due_today": due_today.count(),
+        "follow_up_unassigned": active_enquiries.filter(assigned_to__isnull=True).count(),
+        "follow_up_queue": follow_up_queue,
         "enquiries_month": Enquiry.objects.filter(received_at__gte=new_since).count(),
         "new_volunteers": Enquiry.objects.filter(kind="volunteer", received_at__gte=new_since).count(),
         "new_partners": Enquiry.objects.filter(kind="partnership", received_at__gte=new_since).count(),
         "partner_pipeline": sponsor_stats,
         "newsletter_subscribers": NewsletterSubscriber.objects.filter(active=True).count(),
-        "campaigns": list(CampaignPage.objects.live().order_by("title")[:20]),
+        "campaigns": live_campaigns,
         "recent_enquiries": Enquiry.objects.order_by("-received_at")[:8],
-        "has_external_analytics": False,
+        "has_external_analytics": bool(identity.analytics_measurement_id),
+        "search_console_token_present": bool(identity.search_console_token),
+        "analytics_site_host": site.hostname,
     }
     response = render(request, "mission/admin/growth_dashboard.html", context)
     response["Cache-Control"] = "no-store, private"
@@ -105,6 +129,18 @@ def download_growth_report(request):
         total = gifts.aggregate(value=Sum("amount"))["value"] or Decimal("0")
         rows.append(("verified_gifts",currency,gifts.count(),"gifts","Provider-reconciled only"))
         rows.append(("verified_amount",currency,f"{total:.2f}",currency,"Provider-reconciled only"))
+    rows.append((
+        "follow_up_overdue","current_open",
+        Enquiry.objects.exclude(stage__in=("won", "closed"))
+        .filter(follow_up_on__lt=timezone.localdate()).count(),
+        "enquiries","Current open backlog, not monthly acquisitions"
+    ))
+    rows.append((
+        "follow_up_due_today","current_open",
+        Enquiry.objects.exclude(stage__in=("won", "closed"))
+        .filter(follow_up_on=timezone.localdate()).count(),
+        "enquiries","Current due-today backlog"
+    ))
     rows.append((
         "newsletter_subscribers","current_total",
         NewsletterSubscriber.objects.filter(active=True).count(),

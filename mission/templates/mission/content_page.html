@@ -14,12 +14,18 @@
  {% if page.start_date %}<p><strong>Event date:</strong> {{ page.start_date|date:"j F Y, g:i A" }}</p>{% endif %}
  {% if page.venue %}<p><strong>Venue:</strong> {{ page.venue }}</p>{% endif %}
  {% if page.content_type.model == "campaignpage" %}
-  {% if page.goal_amount %}<p><strong>Funding goal:</strong> {% if page.currency_code == "GHS" %}₵{% else %}USD {% endif %}{{ page.goal_amount|floatformat:2 }}</p>{% endif %}
-  <p><strong>Provider-reconciled gifts:</strong> {% if page.currency_code == "GHS" %}₵{% else %}USD {% endif %}{{ page.confirmed_total|floatformat:2 }} ({{ page.confirmed_gift_count }} confirmed)</p>
-  <p style="font-size:.83rem">Only externally verified gifts are counted. A payment-page visit is not a donation.</p>
-{% endif %}
- <p>Join us in empowering people and transforming communities through education, service and compassion.</p>
- {% if page.verified_donation_url %}<a class="button button-primary" href="/support/campaign/{{ page.id }}/" rel="noopener noreferrer">Contribute securely ↗</a>
+  {% if page.ready_for_giving %}
+    <p><strong>Funding goal:</strong> {% if page.currency_code == "GHS" %}₵{% else %}USD {% endif %}{{ page.goal_amount|floatformat:2 }}</p>
+    <p><strong>Confirmed support received:</strong> {% if page.currency_code == "GHS" %}₵{% else %}USD {% endif %}{{ page.confirmed_total|floatformat:2 }} ({{ page.confirmed_gift_count }} reconciled gift{{ page.confirmed_gift_count|pluralize }})</p>
+    {% if page.fundraising_deadline %}<p><strong>Target date:</strong> {{ page.fundraising_deadline|date:"j F Y" }}</p>{% endif %}
+    <p><strong>How your contribution helps:</strong> {{ page.funding_use|linebreaksbr }}</p>
+    <p style="font-size:.83rem">Only externally confirmed gifts are counted. Payment-link clicks are not gifts.</p>
+    <a class="button button-primary" href="/support/campaign/{{ page.id }}/" rel="noopener noreferrer">Support this campaign ↗</a>
+  {% else %}
+    <p><strong>Campaign-specific donations:</strong> Details are being verified by the mission.</p>
+    <p>We are confirming the funding goal, proposed use of funds and approved donation destination before accepting online gifts dedicated to this campaign.</p>
+    <a class="button button-primary" href="/partner-with-us/">Ask about sponsoring this programme ↗</a>
+  {% endif %}
  {% elif page.registration_url %}<a class="button button-primary" href="{{ page.registration_url }}" rel="noopener noreferrer">Event registration ↗</a>
  {% else %}<a class="button button-primary" href="/donate/">Support the mission ↗</a>{% endif %}
  </aside>

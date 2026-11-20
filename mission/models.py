@@ -5,6 +5,9 @@ WordPress media and pages are imported in a repeat-safe management command.
 Contact enquiries are intentionally separate private database records.
 """
 from django.db import models
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.utils import timezone
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
 from wagtail.blocks import CharBlock, RichTextBlock, BlockQuoteBlock, StructBlock, TextBlock
@@ -119,14 +122,55 @@ class CampaignPage(ContentPage):
     verified_raised = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     currency_code = models.CharField(max_length=3, default="USD")
     verified_donation_url = models.URLField(blank=True)
+    funding_use = models.TextField(
+        blank=True,
+        help_text="Describe specifically what each donation will support. Do not invent budgets or outcomes."
+    )
+    beneficiary_group = models.CharField(
+        max_length=180, blank=True,
+        help_text="Who will benefit? Do not disclose private beneficiary information."
+    )
+    fundraising_deadline = models.DateField(null=True, blank=True)
+    funding_approved = models.BooleanField(
+        default=False,
+        help_text="Enable campaign-specific online giving only after verifying the goal, use of funds and provider destination."
+    )
     parent_page_types = ["mission.SectionIndexPage"]
     subpage_types = []
     content_panels = ContentPage.content_panels + [
         MultiFieldPanel([
-            FieldPanel("goal_amount"),
-            FieldPanel("currency_code"), FieldPanel("verified_donation_url"),
-        ], heading="Verified fundraising data")
+            FieldPanel("goal_amount"), FieldPanel("currency_code"),
+            FieldPanel("funding_use"), FieldPanel("beneficiary_group"),
+            FieldPanel("fundraising_deadline"), FieldPanel("verified_donation_url"),
+            FieldPanel("funding_approved"),
+        ], heading="Campaign readiness and verified fundraising")
     ]
+
+    @property
+    def readiness_missing(self):
+        from .outbound import approved_support_url
+        checks = [
+            ("funding goal", self.goal_amount is not None and self.goal_amount > 0),
+            ("public summary", len(self.summary.strip()) >= 50),
+            ("cover photograph", bool(self.cover_image_id)),
+            ("specific use of funds", len(self.funding_use.strip()) >= 40),
+            ("verified payment destination", approved_support_url(self.verified_donation_url)),
+        ]
+        return [label for label, ready in checks if not ready]
+
+    @property
+    def ready_for_giving(self):
+        return self.funding_approved and not self.readiness_missing
+
+    def clean(self):
+        super().clean()
+        if self.goal_amount is not None and self.goal_amount <= 0:
+            raise ValidationError({"goal_amount": "Funding goal must be greater than zero."})
+        if self.funding_approved and self.readiness_missing:
+            raise ValidationError({
+                "funding_approved": "Cannot approve this campaign. Complete: "
+                + ", ".join(self.readiness_missing)
+            })
 
     @property
     def confirmed_total(self):
@@ -247,6 +291,18 @@ class SiteIdentity(BaseSiteSetting):
     facebook_url = models.URLField(blank=True)
     instagram_url = models.URLField(blank=True)
     youtube_url = models.URLField(blank=True)
+    search_console_token = models.CharField(
+        max_length=130, blank=True,
+        validators=[RegexValidator(r"^[a-zA-Z0-9_-]{8,130}$",
+            message="Enter only the Google Search Console verification token, not the full HTML tag.")],
+        help_text="Paste only the content value from Google's HTML verification meta tag. Leave empty until a verified owner supplies it."
+    )
+    analytics_measurement_id = models.CharField(
+        max_length=20, blank=True,
+        validators=[RegexValidator(r"^G-[A-Z0-9]{7,15}$",
+            message="Enter an approved Google Analytics 4 measurement ID, such as G-ABC123DEF0.")],
+        help_text="Optional GA4 measurement ID. Analytics remains off until a visitor explicitly consents."
+    )
     paypal_url = models.URLField(default="https://www.paypal.com/paypalme/himfi", blank=True)
     cashapp_url = models.URLField(default="https://cash.app/$HIMFI", blank=True)
     zelle_email = models.EmailField(default="hopeinspiringmission@gmail.com", blank=True)
@@ -266,6 +322,9 @@ class SiteIdentity(BaseSiteSetting):
         MultiFieldPanel([
             FieldPanel("facebook_url"), FieldPanel("instagram_url"), FieldPanel("youtube_url"),
         ], heading="Social profiles"),
+        MultiFieldPanel([
+            FieldPanel("search_console_token"), FieldPanel("analytics_measurement_id"),
+        ], heading="Website discovery and consent-based analytics"),
         MultiFieldPanel([
             FieldPanel("paypal_url"), FieldPanel("cashapp_url"), FieldPanel("zelle_email"),
         ], heading="External donation channels"),
@@ -318,14 +377,28 @@ class Enquiry(models.Model):
     organization = models.CharField(max_length=180, blank=True)
     stage = models.CharField(max_length=24, choices=STAGE_CHOICES, default="new", db_index=True)
     staff_notes = models.TextField(blank=True, help_text="Internal only; never shown publicly.")
+    assigned_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="hope_assigned_enquiries",
+        help_text="Staff member responsible for following up."
+    )
+    follow_up_on = models.DateField(
+        null=True, blank=True, db_index=True,
+        help_text="Next date to contact the person; not an automatic message."
+    )
+    contacted_at = models.DateTimeField(
+        null=True, blank=True,
+        help_text="Record the actual time of the last interaction, if known."
+    )
     message = models.TextField()
     consent_at = models.DateTimeField(default=timezone.now)
     received_at = models.DateTimeField(auto_now_add=True)
     read = models.BooleanField(default=False)
     panels = [FieldPanel("kind"), FieldPanel("name"), FieldPanel("email"),
               FieldPanel("phone"), FieldPanel("subject"), FieldPanel("organization"),
-              FieldPanel("stage"), FieldPanel("staff_notes"), FieldPanel("message"),
-              FieldPanel("read")]
+              FieldPanel("stage"), FieldPanel("assigned_to"),
+              FieldPanel("follow_up_on"), FieldPanel("contacted_at"),
+              FieldPanel("staff_notes"), FieldPanel("message"), FieldPanel("read")]
 
     class Meta:
         ordering = ["-received_at"]

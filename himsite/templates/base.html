@@ -7,6 +7,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#12313b">
 {% if him_staging %}<meta name="robots" content="noindex,nofollow,noarchive">{% endif %}
+{% if not him_staging and settings.mission.SiteIdentity.search_console_token %}
+<meta name="google-site-verification" content="{{ settings.mission.SiteIdentity.search_console_token }}">
+{% endif %}
 <title>{% block title %}{% if page.seo_title %}{{ page.seo_title }}{% elif page.title %}{{ page.title }} | Hope Inspiring Mission{% else %}Hope Inspiring Mission{% endif %}{% endblock %}</title>
 <meta name="description" content="{% if page.search_description %}{{ page.search_description }}{% elif page.summary %}{{ page.summary|striptags|truncatechars:155 }}{% else %}Hope Inspiring Mission empowers individuals and communities through education, discipleship and compassionate support.{% endif %}">
 <meta property="og:type" content="website">
@@ -118,6 +121,17 @@
 </div></div>
 <div class="container footer-bottom"><span>© {% now "Y" %} Hope Inspiring Mission. All rights reserved.</span><span>Do not just motivate. Empower.</span><a href="/privacy-policy/">Privacy</a></div>
 </footer>
+{% if not him_staging and settings.mission.SiteIdentity.analytics_measurement_id %}
+<div id="him-analytics-consent" class="him-analytics-consent" data-measurement-id="{{ settings.mission.SiteIdentity.analytics_measurement_id }}" role="region" aria-label="Optional analytics" hidden>
+  <p><strong>Help us improve the mission website.</strong> With your permission, we use Google Analytics to understand which pages visitors find useful. Declining will not affect the website. <a href="/privacy-policy/">Read our privacy policy.</a></p>
+  <div class="him-analytics-actions">
+    <button type="button" class="button button-primary" data-him-analytics-accept>Allow analytics</button>
+    <button type="button" class="button button-outline" data-him-analytics-decline>No, thanks</button>
+  </div>
+</div>
+<button type="button" id="him-analytics-preferences" class="him-analytics-preferences" hidden>Analytics preferences</button>
+<script src="{% static 'js/analytics-consent.js' %}" defer></script>
+{% endif %}
 <script src="{% static 'js/site.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>

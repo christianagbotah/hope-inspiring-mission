@@ -19,7 +19,8 @@ class PublicSecurityHeaders:
                 "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
                 "base-uri 'self'; form-action 'self'; "
                 "img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; "
-                "script-src 'self'; font-src 'self' data:; "
-                "connect-src 'self'"
+                "script-src 'self' https://www.googletagmanager.com; "
+                "font-src 'self' data:; "
+                "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com"
             )
         return response

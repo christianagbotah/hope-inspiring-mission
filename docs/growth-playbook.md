@@ -92,3 +92,50 @@ Every month:
 4. Publish genuine case studies and a verified impact report at least monthly.
 5. Apply for Google Ad Grants only after checking the mission's eligibility,
    legal registration, website policies and campaign readiness.
+
+## Release 2: campaign approval, follow-up and analytics preparation
+
+The Wagtail Growth & Impact dashboard now lists every imported campaign with
+the missing items needed before accepting campaign-specific online gifts:
+- A positive, currency-specific funding goal approved by the organization
+- A sufficiently detailed public campaign summary and relevant cover image
+- A written description of the intended uses of the funds
+- A verified PayPal or Cash App HTTPS giving URL
+- Explicit final approval using the funding_approved editor checkbox
+
+The campaign-specific giving link remains unavailable unless these conditions
+are met. Existing imported campaigns default to *not approved*. Previously
+published financial summaries are not automatically treated as reconciled cash.
+Gift totals still come only from provider-reconciled, non-reversed records.
+
+For partnership and volunteer enquiries, set assigned_to and follow_up_on
+in the private Wagtail Enquiries snippet. The Growth & Impact dashboard shows
+due and overdue open requests and excludes completed/closed enquiries from its
+follow-up queue. No automatic messages are sent, and the monthly CSV labels
+follow-up counts as a current workload rather than conversion results.
+
+### Search Console and Analytics activation (client authorization needed)
+
+1. An administrator should obtain the nonprofit's actual Google Search
+   Console HTML meta verification token. Under Wagtail Settings > Site identity,
+   choose the production website and paste ONLY that token into
+   search_console_token. The public website then includes the verification
+   meta tag in the HTML head. Staging never includes it. Verify ownership
+   inside Google Search Console using the client's authorized account.
+2. Create/identify an actual GA4 web data stream under the organization's
+   authorized Google Analytics account. Before enabling, update the public
+   privacy policy for analytics processing and retention as applicable.
+3. Paste its real G-XXXXXXXXXX measurement ID in the Wagtail Site identity
+   settings. The visitor's browser will not load Google Analytics until the
+   visitor explicitly accepts in the on-page consent panel. Visitors may
+   decline and reopen consent choices using Analytics preferences.
+4. A blank GA4 field emits NO analytics loading code. Do not enter dummy IDs,
+   insert hardcoded Google credentials or assume that past visitor counts
+   can be recovered. Google Analytics only collects data from activation
+   onward and remains subject to user consent and browser privacy choices.
+5. Once verified, check real network requests, GA4 DebugView/Realtime (only
+   with test consent), Search Console sitemap coverage, and appropriate
+   retention/consent controls before relying on acquisition numbers.
+
+This is a code-level connection point, NOT a claim that a Google Analytics
+or Search Console property has been verified or connected already.
