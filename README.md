@@ -208,3 +208,28 @@ The service runs as lightworld using the restricted environment file.
   temporary database; media backup integrity was also confirmed.
 - SMTP is NOT active: no real newsletter confirmation email is delivered
   until the client supplies credentials and a tested provider is enabled.
+
+## Main-domain branding and production cutover hold
+
+The originally uploaded 2020 tree-and-branches artwork is in the WordPress
+archive as wp-content/uploads/2020/10/logo-design-jpg.jpg. It is identified
+in that file as HE ROSE FOUNDATION, so the new Hope identity uses a crop of
+the recognizable tree emblem rather than the old foundation headline.
+
+The Wagtail tree asset lives in himsite/static/img/tree-emblem.png, with
+matching PNG and ICO favicons. In **Wagtail Settings → Hope site identity**,
+authorized editors can replace both site_logo and site_favicon, now held
+as Wagtail image records. The previous logo HTML and CSS were backed up
+before modification.
+
+The currently public WordPress main domain has also been updated with the
+same tree image for its header/footer and Site Icon. WordPress site icon
+attachment ID is 3705. Prior theme files and prior site icon option are
+backed up at:
+  /home/lightworld/backups/hope-redesign-20261119/brand-rollout-20261119/
+
+**The main domain remains WordPress**, pending production cutover gates.
+Use `python manage.py check_cutover_readiness --json` under the protected
+production environment to get a read-only release readiness report.
+Do not bypass mandatory editor account onboarding or email delivery testing.
+See deployment/main-domain-cutover.md for a reversible cutover and rollback plan.
