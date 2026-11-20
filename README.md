@@ -2,15 +2,23 @@
 
 A separate, modern nonprofit website on the Lightworld VPS, built with Wagtail 8.1, Django 5.2.19, PostgreSQL 18, Gunicorn, Nginx, and HTTPS.
 
-## Staging
+LIVE — 20 November 2026: The Wagtail site now serves
+https://www.hopeinspiringmission.org/ (public Gunicorn port 3090, localhost only).
+The apex redirects to www. WordPress files and SQL are preserved for rollback.
+Staging is separate on port 3089 and remains noindexed.
 
-- Preview: https://hope-staging.163.245.212.15.sslip.io/
+
+## Production and staging
+
+- LIVE: https://www.hopeinspiringmission.org/
+- CMS: https://www.hopeinspiringmission.org/admin/login/
+- Staging preview: https://hope-staging.163.245.212.15.sslip.io/
 - CMS sign-in page: https://hope-staging.163.245.212.15.sslip.io/admin/login/
 - App: `/home/lightworld/webapps/hope-wagtail`
-- Source WordPress (unchanged): `/home/lightworld/websites/hopeinspiringmission`
+- Retained WordPress for rollback: `/home/lightworld/websites/hopeinspiringmission`
 - Private runtime configuration: `/home/lightworld/private/hope-wagtail/production.env`
 - PostgreSQL is isolated on 127.0.0.1:55458, with data in `var/pgdata`; Gunicorn listens only on 127.0.0.1:3089.
-- Staging has HTTPS, `noindex` and `robots.txt` disallowing indexing. It is NOT production.
+- Staging has HTTPS and is excluded from search indexing. The public domain serves the separate production-configured Wagtail process.
 
 ## CMS publishing
 
@@ -18,23 +26,18 @@ Wagtail admins can use **Pages** → **Hope Inspiring Mission** → **Edit** to 
 
 Use **Pages** to maintain Projects, Causes, Team profiles, News, Events, Gallery albums, About, Contact, Volunteer, Donation, Newsletter and Privacy. Use **Images** for the restored original photos, **Snippets** for partners, testimonials and private enquiry records, and **Settings** for the mission's contact details, addresses and external giving links. The editor supports previews, revisions, scheduling and publishing permissions.
 
-**Administrator onboarding is intentionally pending.** No hardcoded or shared password is included. An authorized VPS administrator should run the following interactive command in a secure shell, selecting their own password:
-
-```bash
-cd /home/lightworld/webapps/hope-wagtail
-set -a
-source /home/lightworld/private/hope-wagtail/production.env
-set +a
-DJANGO_SETTINGS_MODULE=himsite.settings.production .venv/bin/python manage.py createsuperuser
-```
-
-Do not share admin passwords in chat. Configure MFA and distinct editor accounts before production launch.
+CMS activation: A secure invitation to the new hopeadmin account was
+accepted by Gmail for hopeinspiringmission@gmail.com. Password activation
+is pending. The client must follow the invitation, choose a private password
+and then log in at https://www.hopeinspiringmission.org/admin/login/.
+Do not put credentials in Git, chat or the deployment configuration.
+Set up MFA and separate editing accounts after activation.
 
 ## Import, SEO and security
 
 The initial migration brought in 35 editorial pages, three carousel slides, eight team entries and historical projects and campaigns. The archive enrichment imported 86 more historical images (114 total), eight photographs into two Wagtail galleries, two published testimonials and an additional privacy page. It also created 21 redirects from older WordPress URLs to Wagtail pages. The imported images and content remain editable; archival claims and financial metrics must be reviewed before publishing as current.
 
-The source WordPress database and files were not modified by this Wagtail deployment. Do not retire WordPress until content parity, SEO redirects, forms, analytics and live donation links have been approved.
+The original WordPress database and files are retained for rollback, with a fresh cutover backup. All 44 legacy URLs and the live contact form have been checked. The client should review historical content claims, donation destinations and analytics.
 
 - HTTPS is enforced by Nginx for staging; Django cookies are marked Secure.
 - Wagtail's authentication, CSRF protection, page revisions and staff roles are enabled.
@@ -233,3 +236,31 @@ Use `python manage.py check_cutover_readiness --json` under the protected
 production environment to get a read-only release readiness report.
 Do not bypass mandatory editor account onboarding or email delivery testing.
 See deployment/main-domain-cutover.md for a reversible cutover and rollback plan.
+
+## Verified live deployment — November 20, 2026
+
+- Public main domain serves Wagtail, with HTTPS 200 and www canonical.
+- Apex redirects to www with HTTP 301. Staging remains noindexed.
+- Public sitemap contains 37 URLs pointing to www, with no staging URLs.
+- All 44 original WordPress URLs resolve successfully with headings and canonicals.
+- Public SEO crawl checked 34 pages and 12 images, with zero errors. The
+  Cloudflare-specific email-protection endpoint is intentionally excluded.
+- The tree-emblem header image and favicon were verified on desktop and mobile.
+- Public contact form passed a real CSRF-protected GET and POST. The test
+  enquiry was stored and cleaned up; the notification reached Gmail SMTP.
+- Public outbound mail temporarily uses no-reply@lightworldtech.com via
+  local Exim. SPF/DKIM for hopeinspiringmission.org must still be set in
+  Cloudflare to send email from Hope's own domain.
+- Production database and media restoration drills passed. The cutover
+  backup is in /home/lightworld/backups/hope-wagtail-cutovers/20261120T010827Z/
+  containing the prior Nginx custom configuration and full WordPress
+  database and file archive.
+- CMS invitation accepted at the remote mail server; password creation
+  by the invited client administrator remains pending.
+
+Emergency Nginx rollback, in a privileged VPS shell:
+
+    cp -p /home/lightworld/backups/hope-wagtail-cutovers/20261120T010827Z/nginx-custom-before.conf /var/webuzo-data/nginx/custom/domains/hopeinspiringmission.org.conf
+    /usr/local/apps/nginx/sbin/nginx -t && /usr/local/apps/nginx/sbin/nginx -s reload
+
+Never delete the original WordPress files or database before client sign-off.

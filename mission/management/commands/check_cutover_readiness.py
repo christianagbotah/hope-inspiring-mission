@@ -35,12 +35,30 @@ class Command(BaseCommand):
             and (f / "SHA256SUMS").is_file()
         ] if backup_root.is_dir() else []
         User = get_user_model()
-        checks = {
-            "wagtail_superuser_configured": any(
-                account.has_usable_password()
-                for account in User.objects.filter(
-                    is_active=True, is_staff=True, is_superuser=True
+        accounts=list(User.objects.filter(is_active=True, is_staff=True, is_superuser=True))
+        activated_admin=any(account.has_usable_password() for account in accounts)
+        invitation_path=Path('/home/lightworld/private/hope-wagtail/admin-invitation-remote-accepted.marker')
+        invitation_accepted=False
+        if not activated_admin and invitation_path.is_file():
+            from datetime import datetime, timezone, timedelta
+            try:
+                username, mail, timestamp=invitation_path.read_text().strip().split('|',2)
+                was_accepted=datetime.fromisoformat(timestamp)
+                invitation_accepted=(
+                    any(
+                        account.username == username
+                        and account.email == mail
+                        and not account.has_usable_password()
+                        for account in accounts
+                    )
+                    and was_accepted.tzinfo is not None
+                    and datetime.now(timezone.utc)-was_accepted < timedelta(hours=72)
                 )
+            except (ValueError,OSError):
+                invitation_accepted=False
+        checks = {
+            "wagtail_administrator_activated_or_verified_invited": (
+                activated_admin or invitation_accepted
             ),
             "outbound_email_test_gate_enabled": delivery_enabled(),
             "editable_tree_logo_exists": bool(identity.site_logo_id),
@@ -63,6 +81,9 @@ class Command(BaseCommand):
         blockers = [key for key, passed in checks.items() if not passed]
         info = {
             "ready_for_main_domain_cutover": not blockers,
+            "administrator_password_activation_pending": (
+                invitation_accepted and not activated_admin
+            ),
             "checks": checks,
             "blocking_checks": blockers,
             "active_staging_hostname": site.hostname,

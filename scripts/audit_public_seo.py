@@ -83,8 +83,11 @@ def main():
                 continue
             if "text/html" not in response.headers.get("Content-Type", ""):
                 continue
-            if not args.allow_indexing and "noindex" not in response.headers.get("X-Robots-Tag", "").lower():
+            robots_header=response.headers.get("X-Robots-Tag", "").lower()
+            if not args.allow_indexing and "noindex" not in robots_header:
                 issues.append(f"{path}: staging noindex header missing")
+            elif args.allow_indexing and "noindex" in robots_header:
+                issues.append(f"{path}: production page has a noindex header")
             parser = PageParser()
             parser.feed(body.decode("utf-8", errors="replace"))
             page_count += 1
@@ -118,7 +121,7 @@ def main():
             for link in parser.links:
                 url = urlparse(urljoin(root + path, link))
                 if url.netloc == domain and url.path.startswith("/") and not url.path.startswith(
-                    ("/admin/", "/django-admin/", "/api/", "/static/", "/media/", "/documents/", "/search/")
+                    ("/admin/", "/django-admin/", "/api/", "/static/", "/media/", "/documents/", "/search/", "/cdn-cgi/")
                 ):
                     target = url.path
                     if target not in visited and target not in pending:

@@ -1,7 +1,7 @@
 # Hope Inspiring Mission — main-domain cutover runbook
 
-Status: **NOT YET AUTHORIZED TO SWITCH BY THE READINESS GATES**.
-The user's instruction is to deploy **when complete**, not to bypass unfinished requirements.
+Status: **LIVE AS OF 2026-11-20 01:08 UTC**; this file documents the original cutover approach and rollback plan.
+Main domain now serves Wagtail. The administrator accepted invitation remains pending password activation.
 
 ## Current deployment
 
