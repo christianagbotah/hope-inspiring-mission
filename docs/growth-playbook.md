@@ -52,3 +52,43 @@ Every month:
   or unconsented donor details in website records.
 - Campaign costs, screenshots of payment receipts, participant claims and
   sponsor commitments must be confirmed by the mission before publication.
+
+## Release 1 acceptance — November 20, 2026
+
+- The public Partner With Us page is live at /partner-with-us/.
+- Visitor enquiries are captured privately with organisation and follow-up
+  stage fields, using the existing CSRF, consent and rate limits.
+- The PayPal and Cash App links are server-validated and anonymous click counts
+  are recorded. The website never handles card data or claims that clicks
+  represent money received.
+- The Wagtail Growth & Impact dashboard is visible only to superusers under
+  /admin/growth/; monthly privacy-safe CSV reports are available there.
+- The Verified Gift snippet allows staff to reconcile external provider
+  payment records; only verified and not-reversed gifts are counted as received.
+- Campaign pages calculate confirmed totals from reconciled gift records rather
+  than editable historical summary values. No unverified campaign amounts
+  were automatically created or imported.
+- 20 isolated automated tests passed, covering historical public forms,
+  protected admin access, valid and invalid destination URLs, gift validation
+  and newsletter privacy.
+- The real partnership submission passed and its synthetic QA record was
+  removed afterward. The audit smoke-click records were also cleared.
+- A post-release database and media restore drill passed (39 pages, 115 images,
+  3 hero slides and 21 redirects).
+- Public SEO crawl passed: 35 pages, 12 image assets, one NGO schema, zero
+  issues. The crawler excludes provider redirect endpoints to avoid creating
+  synthetic donation-link clicks.
+- Production is running Wagtail; the old WordPress content and snapshots
+  remain available for rollback.
+
+## Next value-producing integrations
+
+1. Confirm a real fundraising target, budget and approved provider URL for
+   each campaign; obtain organisational sign-off before adding amounts.
+2. Connect Google Search Console and a consent-aware analytics system to
+   establish organic search impressions, referrals and real conversion paths.
+3. Assign an owner to acknowledge and qualify partnership requests within
+   two working days; maintain follow-up stages and outcome evidence.
+4. Publish genuine case studies and a verified impact report at least monthly.
+5. Apply for Google Ad Grants only after checking the mission's eligibility,
+   legal registration, website policies and campaign readiness.

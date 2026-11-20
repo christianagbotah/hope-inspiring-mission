@@ -121,7 +121,7 @@ def main():
             for link in parser.links:
                 url = urlparse(urljoin(root + path, link))
                 if url.netloc == domain and url.path.startswith("/") and not url.path.startswith(
-                    ("/admin/", "/django-admin/", "/api/", "/static/", "/media/", "/documents/", "/search/", "/cdn-cgi/")
+                    ("/admin/", "/django-admin/", "/api/", "/static/", "/media/", "/documents/", "/search/", "/cdn-cgi/", "/support/")
                 ):
                     target = url.path
                     if target not in visited and target not in pending:
