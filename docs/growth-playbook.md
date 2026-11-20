@@ -139,3 +139,49 @@ follow-up counts as a current workload rather than conversion results.
 
 This is a code-level connection point, NOT a claim that a Google Analytics
 or Search Console property has been verified or connected already.
+
+## Release 3 — evidence-backed programme impact reporting
+
+### In Wagtail: review a real outcome
+
+Open Snippets > Impact results, then choose Add an Impact result:
+
+1. Link to the relevant programme, if one exists in Projects.
+2. Enter a clear activity-level label, the actual quantity, measurement unit
+   and the date the activity occurred. Example unit: 12 sessions, NOT
+   12 unique people unless attendance records prove that interpretation.
+3. Write a public summary without personal details or identifying children.
+4. Keep supporting source information in the **private** evidence fields:
+   source type, a unique internal document reference and where staff can find
+   the actual register, receipt, partner confirmation or project report.
+   Never upload personal beneficiary registers or card information into the
+   public content fields.
+5. Keep the status as Draft while the information is being reviewed.
+6. An authorized mission reviewer should compare the record against the
+   original evidence, enter their name, and explicitly set the record to
+   Approved. The form enforces minimum documentation requirements.
+7. The newly approved activity then appears on /impact/ and the private
+   Growth & Impact dashboard. A withdrawn or corrected activity disappears
+   from the public feed and no longer counts in the approved-results report.
+8. A Wagtail public impact page has been created once under the homepage.
+   It has an honest empty state until the mission approves actual records.
+
+The monthly Growth CSV exports the **number of approved activity records**
+in the selected month, not total or unique beneficiaries. Overlapping
+participant counts must not be aggregated into a single sitewide headline
+without a verified deduplication method.
+
+The historical homepage numbers (100+ discipleship participants, 200+
+pupils supported, 5 computers donated) remain labelled historical, separate
+from the new review-controlled activity records. The organization should
+confirm the documentary support for those historic figures before relying
+on them in grant applications or sponsor proposals.
+
+### Reporting outcomes
+
+The impact module makes results reviewable and publishable; it does not
+manufacture achievements. The client's staff must add the real source
+documents and sign off facts. Combining this workflow with the existing
+fundraising ledger, partnership pipeline, staff follow-ups and monthly CSV
+lets management assemble a traceable impact report instead of relying on
+page-view or click counts.

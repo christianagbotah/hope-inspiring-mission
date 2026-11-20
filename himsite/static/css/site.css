@@ -227,3 +227,37 @@ button{cursor:pointer}
 .him-analytics-preferences{position:fixed;left:16px;bottom:12px;z-index:14999;padding:7px 12px;border:1px solid #b9ccc6;border-radius:18px;background:#fff;color:#183a40;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(10,29,30,.13)}
 .him-analytics-consent:not([hidden])~.him-analytics-preferences{display:none}
 @media(max-width:600px){.him-analytics-consent{left:10px;bottom:10px;width:calc(100% - 20px);padding:16px}.him-analytics-actions button{flex:1;min-width:100px}}
+
+/* Mission-reviewed programme outcomes: responsible public reporting */
+.impact-report-heading{max-width:760px;margin:0 0 31px}
+.impact-report-heading h2{margin:10px 0 12px;font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.15}
+.impact-report-heading p{line-height:1.75;color:#526769}
+.impact-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px}
+.impact-result-card{display:flex;flex-direction:column;gap:11px;background:#fff;border:1px solid #d9e5df;box-shadow:0 8px 32px rgba(19,50,54,.06);border-radius:12px;padding:22px;overflow-wrap:anywhere}
+.impact-result-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;color:#197163}
+.impact-result-quantity{font-size:clamp(2.2rem,5vw,3.2rem);font-weight:800;line-height:1}
+.impact-result-unit{font-size:.9rem;color:#47635e}
+.impact-result-card h3{font-size:1.2rem;margin:0;line-height:1.35}
+.impact-result-card p{margin:0;line-height:1.65}
+.impact-result-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:auto;font-size:.85rem;color:#566e70}
+.impact-result-meta a{color:#0c6358;font-weight:650}
+.impact-review-label{font-size:.75rem;color:#5d7671;margin-top:2px!important}
+.impact-disclaimer{max-width:900px;font-size:.87rem;margin:22px 0 0;color:#53696b;line-height:1.65}
+.impact-empty-state{border:1px solid #cadcd2;background:#f1f7f3;border-radius:12px;padding:clamp(20px,5vw,39px);max-width:850px}
+.impact-empty-state h3{margin-top:0;font-size:clamp(1.2rem,2.5vw,1.7rem)}
+.impact-empty-state p{color:#506b68;line-height:1.75}
+.impact-report-bottom{max-width:800px}
+.impact-report-bottom h2{font-size:clamp(1.5rem,3vw,2.4rem)}
+.impact-report-bottom p{line-height:1.7}
+.impact-report-bottom .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.impact-report-link{padding-bottom:18px;text-align:right}
+.impact-report-link a{color:#fff;text-decoration:underline;text-underline-offset:4px;font-weight:650}
+@media(max-width:640px){.impact-result-grid{grid-template-columns:1fr}.impact-result-card{padding:19px}.impact-report-link{text-align:left}}
+
+/* Keep all ten primary links and the Donate CTA readable on large desktops. */
+@media (min-width:981px){
+  .header-inner{gap:16px}
+  .main-nav{gap:12px;min-width:0}
+  .nav-list{gap:12px}
+  .nav-donate{white-space:nowrap;flex-shrink:0}
+}

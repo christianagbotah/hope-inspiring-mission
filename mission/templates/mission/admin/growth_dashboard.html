@@ -63,6 +63,35 @@
         </tbody>
       </table>
     </div>
+    <h2 style="font-size:1.5rem;margin:35px 0 14px">Documented programme impact</h2>
+    <p>Keep private evidence and reviewer information in the CMS. Only approved activity-level results appear on the public Our Impact page. People across sessions may overlap; they are not combined into a unique beneficiary total.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:#fff;padding:20px">
+        <div>Mission-reviewed results</div>
+        <strong style="font-size:28px">{{ approved_impact_count }}</strong>
+        <div>Approved for publication</div>
+      </div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:#fff;padding:20px">
+        <div>Awaiting evidence review</div>
+        <strong style="font-size:28px">{{ pending_impact_count }}</strong>
+        <div>Draft results, not public</div>
+      </div>
+    </div>
+    <p><a href="/admin/snippets/mission/impactresult/">Review programme outcome records</a> · <a href="/impact/">View the public transparency page</a></p>
+    {% if recent_approved_outcomes %}
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
+      <thead><tr><th align="left">Activity date</th><th align="left">Documented outcome</th><th align="left">Count</th><th align="left">Programme</th></tr></thead>
+      <tbody>
+      {% for result in recent_approved_outcomes %}
+      <tr>
+        <td>{{ result.outcome_date|date:"j M Y" }}</td>
+        <td>{{ result.label }}</td>
+        <td>{{ result.quantity }} {{ result.get_unit_display }}</td>
+        <td>{% if result.programme %}{{ result.programme.title }}{% else %}Mission-wide{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% endif %}
     <h2 style="font-size:1.5rem;margin:35px 0 14px">Supporter actions — last 30 days</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
       <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">

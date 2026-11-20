@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+{% block main %}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero-inner">
+      <div class="breadcrumb"><a href="/">HOME</a><span>/</span>OUR IMPACT</div>
+      <h1>{{ page.title }}</h1>
+      <p>{{ page.intro }}</p>
+    </div>
+  </section>
+
+  <section class="inner-section impact-report">
+    <div class="container">
+      <div class="impact-report-heading">
+        <span class="eyebrow">TRANSPARENCY AND ACCOUNTABILITY</span>
+        <h2>Every result should have a story and supporting records.</h2>
+        <p>We publish activity outcomes here only after an authorized mission reviewer confirms the supporting programme evidence. Counts of participants in different activities may include the same people, so we do not combine them into a claim of unique beneficiaries.</p>
+      </div>
+
+      {% if approved_results %}
+      <div class="impact-result-grid">
+        {% for record in approved_results %}
+        <article class="impact-result-card">
+          <div class="impact-result-top">
+            <span class="impact-result-quantity">{{ record.quantity }}</span>
+            <span class="impact-result-unit">{{ record.get_unit_display }}</span>
+          </div>
+          <h3>{{ record.label }}</h3>
+          <p>{{ record.public_summary|linebreaksbr }}</p>
+          <div class="impact-result-meta">
+            <span>{{ record.outcome_date|date:"j M Y" }}</span>
+            {% if record.programme and record.programme.live %}
+              <a href="{% pageurl record.programme %}">View related programme ↗</a>
+            {% endif %}
+          </div>
+          <p class="impact-review-label">Reviewed against mission programme records</p>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="impact-disclaimer">These are activity-level figures, not audited financial results or a total of unique people reached. More evidence-backed updates will be added as they are approved.</p>
+      {% else %}
+      <div class="impact-empty-state">
+        <h3>Our evidence-backed activity reports are being prepared.</h3>
+        <p>Our programmes and historical stories are already available on this website. We have not yet published a newly reviewed, activity-level result in this reporting section. We will not make up beneficiary numbers or present unapproved figures as verified outcomes.</p>
+        <a class="button button-dark" href="/projects/">Explore our programmes ↗</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if impact_stories %}
+  <section class="section muted-section">
+    <div class="container">
+      <div class="section-top">
+        <div class="section-heading">
+          <span class="eyebrow">FROM THE MISSION ARCHIVE</span>
+          <h2>Stories from our journey.</h2>
+          <p>Historical programme accounts provide context; they are separate from the independently documented activity records above.</p>
+        </div>
+        <a class="section-more" href="/stories/">More stories ↗</a>
+      </div>
+      <div class="card-grid">
+        {% for item in impact_stories %}
+          {% include "mission/partials/card.html" with item=item %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="section">
+    <div class="container impact-report-bottom">
+      <h2>Help us make the next result possible.</h2>
+      <p>Support an existing programme, partner with the mission, or contribute your time and skills.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="/partner-with-us/">Partner with us ↗</a>
+        <a class="button button-dark" href="/volunteer/">Become a volunteer ↗</a>
+        <a class="button button-outline" href="/causes/">Explore our causes ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

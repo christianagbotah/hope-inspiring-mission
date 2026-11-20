@@ -79,7 +79,7 @@
 {% endif %}
 <section class="impact-band"><div class="container impact-inner"><div class="impact-intro"><span class="eyebrow light">OUR JOURNEY SO FAR</span><h2>Hope grows when<br><em>we work together.</em></h2><p>A few milestones reported in our historical programme records.</p></div><div class="impact-stats">
 <div class="stat"><strong>{{ page.impact_one_number }}</strong><span>{{ page.impact_one_label }}</span></div><div class="stat"><strong>{{ page.impact_two_number }}</strong><span>{{ page.impact_two_label }}</span></div><div class="stat"><strong>{{ page.impact_three_number }}</strong><span>{{ page.impact_three_label }}</span></div>
-</div></div></section>
+</div></div><div class="container impact-report-link"><a href="/impact/">View our documented impact and transparency updates ↗</a></div></section>
 {% if campaigns %}
 <section class="section"><div class="container"><div class="section-top"><div class="section-heading"><span class="eyebrow">SUPPORT OUR CAUSES</span><h2>Every gift has a purpose.</h2><p>Connect your compassion to causes at the heart of our mission.</p></div><a class="section-more" href="/causes/">All causes ↗</a></div><div class="card-grid">{% for item in campaigns %}{% include "mission/partials/card.html" with item=item %}{% endfor %}</div></div></section>
 {% endif %}

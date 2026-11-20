@@ -267,6 +267,26 @@ class PartnershipPage(ContentPage):
     subpage_types = []
 
 
+class ImpactReportPage(Page):
+    """Impact claims must be documented and separately approved before display."""
+    template = "mission/impact_report_page.html"
+    intro = models.TextField(
+        blank=True,
+        help_text="A short description of the mission's approach to evidence and transparency."
+    )
+    parent_page_types = ["home.HomePage"]
+    subpage_types = []
+    content_panels = Page.content_panels + [FieldPanel("intro")]
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        context["approved_results"] = ImpactResult.objects.filter(
+            status="approved"
+        ).select_related("programme").order_by("-outcome_date", "-pk")[:40]
+        context["impact_stories"] = ImpactStoryPage.objects.live().order_by("path")[:6]
+        return context
+
+
 @register_setting
 class SiteIdentity(BaseSiteSetting):
     """Editable nonprofit details. Do not store bank credentials here."""
@@ -500,3 +520,118 @@ class VerifiedGift(models.Model):
 
     def __str__(self):
         return f"{self.get_status_display()}: {self.currency_code} {self.amount} ({self.provider})"
+
+@register_snippet
+class ImpactResult(models.Model):
+    """One independently documented programme activity, not a unique-person total.
+
+    Staff may record draft outcomes, but only mission-reviewed entries can
+    appear on the public website. Private evidence notes stay private.
+    """
+    STATUS_CHOICES = [
+        ("draft", "Draft / awaiting evidence"),
+        ("approved", "Reviewed and approved for publication"),
+        ("withdrawn", "Withdrawn / corrected"),
+    ]
+    UNIT_CHOICES = [
+        ("people", "People participated (may overlap across activities)"),
+        ("sessions", "Programme sessions"),
+        ("items", "Materials / items distributed"),
+        ("hours", "Volunteer service hours"),
+        ("events", "Events / outreach activities"),
+    ]
+    SOURCE_CHOICES = [
+        ("register", "Attendance or participation register"),
+        ("distribution", "Signed distribution record"),
+        ("programme", "Programme delivery report"),
+        ("partner", "Partner confirmation"),
+        ("other", "Other internal supporting evidence"),
+    ]
+    programme = models.ForeignKey(
+        "mission.ProgramPage", on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="documented_results",
+        help_text="Optional linked programme page. If the page is removed, the record remains."
+    )
+    label = models.CharField(
+        max_length=125,
+        help_text="Example: Digital literacy training session attendance."
+    )
+    quantity = models.PositiveIntegerField(
+        help_text="Count supported by the evidence, not an estimate."
+    )
+    unit = models.CharField(max_length=15, choices=UNIT_CHOICES)
+    outcome_date = models.DateField(default=timezone.localdate)
+    public_summary = models.TextField(
+        help_text="Describe what happened, without identifying private beneficiaries."
+    )
+    evidence_type = models.CharField(max_length=16, choices=SOURCE_CHOICES, blank=True)
+    evidence_reference = models.CharField(
+        max_length=120, blank=True, null=True, unique=True,
+        help_text="Unique internal proof reference (not a person's name or contact detail)."
+    )
+    evidence_note = models.TextField(
+        blank=True,
+        help_text="PRIVATE: where staff can independently confirm this record. Do not insert identities or card details."
+    )
+    reviewer_name = models.CharField(
+        max_length=120, blank=True,
+        help_text="The authorized mission officer who reviewed the evidence."
+    )
+    status = models.CharField(
+        max_length=12, choices=STATUS_CHOICES, default="draft", db_index=True
+    )
+    approved_at = models.DateTimeField(null=True, blank=True, editable=False)
+    panels = [
+        FieldPanel("programme"),
+        FieldPanel("label"), FieldPanel("quantity"),
+        FieldPanel("unit"), FieldPanel("outcome_date"),
+        FieldPanel("public_summary"),
+        MultiFieldPanel([
+            FieldPanel("evidence_type"), FieldPanel("evidence_reference"),
+            FieldPanel("evidence_note"), FieldPanel("reviewer_name"),
+            FieldPanel("status"),
+        ], heading="Private evidence, approval and accountability"),
+    ]
+
+    class Meta:
+        ordering = ["-outcome_date", "-pk"]
+        indexes = [models.Index(fields=["status", "outcome_date"])]
+
+    def clean(self):
+        super().clean()
+        if self.quantity is None or self.quantity < 1:
+            raise ValidationError({"quantity": "The recorded quantity must be at least one."})
+        if self.outcome_date and self.outcome_date > timezone.localdate():
+            raise ValidationError({"outcome_date": "Do not publish an outcome from the future."})
+        if self.status == "approved":
+            missing = []
+            if len((self.public_summary or "").strip()) < 40:
+                missing.append("a meaningful public description (40 characters)")
+            if not self.evidence_type:
+                missing.append("an evidence source type")
+            if len((self.evidence_reference or "").strip()) < 5:
+                missing.append("a unique evidence reference")
+            if len((self.evidence_note or "").strip()) < 25:
+                missing.append("private evidence instructions (25 characters)")
+            if len((self.reviewer_name or "").strip()) < 3:
+                missing.append("an accountable mission reviewer")
+            if missing:
+                raise ValidationError({
+                    "status": "Cannot publish without: " + ", ".join(missing) + "."
+                })
+
+    def save(self, *args, **kwargs):
+        # Defensive gate when records are created by scripts or imports,
+        # not only when submitted through a Wagtail form.
+        if self.status == "approved":
+            self.full_clean()
+            if not self.approved_at:
+                self.approved_at = timezone.now()
+        else:
+            self.approved_at = None
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"approved_at"}
+        return super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.outcome_date}: {self.label} ({self.quantity} {self.unit})"

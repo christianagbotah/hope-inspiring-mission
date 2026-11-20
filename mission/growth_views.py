@@ -6,7 +6,8 @@ from django.db.models import Count, Sum
 from django.shortcuts import render
 from django.utils import timezone
 from .models import (
-    CampaignPage, Enquiry, NewsletterSubscriber, SupportClick, VerifiedGift,
+    CampaignPage, Enquiry, ImpactResult, NewsletterSubscriber, SupportClick,
+    VerifiedGift,
 )
 
 
@@ -65,6 +66,10 @@ def growth_dashboard(request):
         "reversed_gifts": VerifiedGift.objects.filter(status="reversed").count(),
         "support_click_count": sum(outbound.values()),
         "support_clicks": outbound,
+        "approved_impact_count": ImpactResult.objects.filter(status="approved").count(),
+        "pending_impact_count": ImpactResult.objects.filter(status="draft").count(),
+        "recent_approved_outcomes": ImpactResult.objects.filter(status="approved")
+            .select_related("programme").order_by("-outcome_date", "-pk")[:8],
         "campaign_count": CampaignPage.objects.live().count(),
         "campaign_checklist": campaign_checklist,
         "campaign_ready_count": sum(1 for c in campaign_checklist if c["ready"]),
@@ -140,6 +145,20 @@ def download_growth_report(request):
         Enquiry.objects.exclude(stage__in=("won", "closed"))
         .filter(follow_up_on=timezone.localdate()).count(),
         "enquiries","Current due-today backlog"
+    ))
+    approved_activity_count = ImpactResult.objects.filter(
+        status="approved", outcome_date__gte=start.date(),
+        outcome_date__lt=end.date()
+    ).count()
+    rows.append((
+        "approved_impact_records", "activity_level",
+        approved_activity_count, "approved_results",
+        "Number of reviewed activity records by activity date; NOT unique beneficiaries"
+    ))
+    rows.append((
+        "draft_impact_records", "current_total",
+        ImpactResult.objects.filter(status="draft").count(),
+        "draft_results", "Current unreviewed evidence backlog"
     ))
     rows.append((
         "newsletter_subscribers","current_total",

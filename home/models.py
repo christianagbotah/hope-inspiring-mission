@@ -26,7 +26,8 @@ class HomePage(Page):
     parent_page_types = ["wagtailcore.Page"]
     subpage_types = [
         "mission.SectionIndexPage", "mission.StandardPage", "mission.ContactPage",
-        "mission.VolunteerPage", "mission.DonationPage", "mission.PartnershipPage"
+        "mission.VolunteerPage", "mission.DonationPage",
+        "mission.PartnershipPage", "mission.ImpactReportPage"
     ]
     content_panels = Page.content_panels + [
         MultiFieldPanel([

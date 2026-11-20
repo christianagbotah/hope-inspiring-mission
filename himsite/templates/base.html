@@ -86,7 +86,7 @@
 <ul class="nav-list">
 <li><a href="/">Home</a></li>
 {% for item in navigation_pages %}
-<li><a href="{% pageurl item %}"{% if page.pk == item.pk %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+<li><a href="{% pageurl item %}"{% if page.pk == item.pk %} aria-current="page"{% endif %}>{% if item.slug == "impact" %}Impact{% else %}{{ item.title }}{% endif %}</a></li>
 {% endfor %}
 </ul>
 <a class="button button-primary nav-donate" href="/donate/">Donate now <span aria-hidden="true">↗</span></a>
@@ -107,7 +107,7 @@
 </div>
 </div>
 <div><h3>Explore</h3><ul class="footer-links">
-<li><a href="/about-us/">Our story</a></li><li><a href="/projects/">Our projects</a></li><li><a href="/causes/">Donation causes</a></li>
+<li><a href="/about-us/">Our story</a></li><li><a href="/projects/">Our projects</a></li><li><a href="/impact/">Our impact</a></li><li><a href="/causes/">Donation causes</a></li>
 <li><a href="/news/">Latest news</a></li><li><a href="/events/">Events</a></li><li><a href="/gallery/">Photo gallery</a></li>
 </ul></div>
 <div><h3>Get involved</h3><ul class="footer-links">
