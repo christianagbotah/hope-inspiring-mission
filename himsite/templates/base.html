@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags %}
+{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags wagtailuserbar %}
 {% get_settings %}
 <!doctype html>
 <html lang="en">
@@ -59,6 +59,8 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
+{# For authorized Wagtail editors only: view, edit, create child page. #}
+{% wagtailuserbar "bottom-right" %}
 <div class="top-strip"><div class="container strip-inner">
 <span><span class="dot" aria-hidden="true"></span> A veteran-owned nonprofit making a difference</span>
 <div class="strip-contact">
