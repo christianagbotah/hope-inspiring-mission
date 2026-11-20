@@ -42,7 +42,16 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"Hope Inspiring Mission","url":"{{ page.full_url|escapejs }}","email":"{{ settings.mission.SiteIdentity.email|escapejs }}","description":"Supporting education, discipleship, mentorship and community empowerment.","address":[{"@type":"PostalAddress","streetAddress":"4401 Little Rd Suite 550-194","addressLocality":"Arlington","addressRegion":"TX","postalCode":"76016","addressCountry":"US"},{"@type":"PostalAddress","addressLocality":"Adenta, Accra","addressCountry":"GH"}]}</script>
 {% endif %}
 <link rel="canonical" href="{{ page.full_url|default:request.build_absolute_uri }}">
-<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+{% if settings.mission.SiteIdentity.site_favicon %}
+  {% image settings.mission.SiteIdentity.site_favicon fill-64x64 format-png as favicon_image %}
+  {% image settings.mission.SiteIdentity.site_favicon fill-180x180 format-png as apple_icon %}
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ favicon_image.url }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ apple_icon.url }}">
+{% else %}
+  <link rel="icon" type="image/png" sizes="48x48" href="{% static 'img/favicon-48.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
+{% endif %}
+<link rel="shortcut icon" href="{% static 'img/favicon.ico' %}">
 <link rel="stylesheet" href="{% static 'css/site.css' %}">
 <link rel="stylesheet" href="{% static 'css/slider.css' %}">
 <link rel="stylesheet" href="{% static 'css/mission.css' %}">
@@ -59,7 +68,12 @@
 <header class="site-header" id="site-header">
 <div class="container header-inner">
 <a class="site-brand" href="/" aria-label="Hope Inspiring Mission homepage">
-<span class="brand-symbol" aria-hidden="true"><span class="brand-sun"></span><span class="brand-hill"></span></span>
+{% if settings.mission.SiteIdentity.site_logo %}
+{% image settings.mission.SiteIdentity.site_logo fill-88x88 format-png as header_logo %}
+<img class="site-tree-logo" src="{{ header_logo.url }}" alt="" width="54" height="54" decoding="async">
+{% else %}
+<img class="site-tree-logo" src="{% static 'img/tree-emblem.png' %}" alt="" width="54" height="54" decoding="async">
+{% endif %}
 <span class="brand-name"><strong>HOPE</strong><span>INSPIRING MISSION</span></span>
 </a>
 <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
@@ -77,7 +91,9 @@
 {% block main %}{% endblock %}
 <footer class="site-footer">
 <div class="container footer-grid">
-<div class="footer-about"><a class="footer-brand" href="/">HOPE <span>INSPIRING MISSION</span></a>
+<div class="footer-about"><a class="footer-brand" href="/">
+<img class="footer-tree-logo" src="{% static 'img/tree-emblem.png' %}" width="45" height="45" alt="" loading="lazy">
+<span class="footer-brand-text">HOPE <span>INSPIRING MISSION</span></span></a>
 <p>{{ settings.mission.SiteIdentity.footer_text|default:"Supporting education, discipleship and community empowerment in Ghana and beyond." }}</p>
 <div class="footer-social">
 {% if settings.mission.SiteIdentity.facebook_url %}<a href="{{ settings.mission.SiteIdentity.facebook_url }}" rel="noopener noreferrer" target="_blank">Facebook</a>{% endif %}

@@ -205,6 +205,14 @@ class DonationPage(ContentPage):
 @register_setting
 class SiteIdentity(BaseSiteSetting):
     """Editable nonprofit details. Do not store bank credentials here."""
+    site_logo = models.ForeignKey(
+        "wagtailimages.Image", on_delete=models.SET_NULL, blank=True, null=True,
+        related_name="+", help_text="Header logo; a clear tree mark works best"
+    )
+    site_favicon = models.ForeignKey(
+        "wagtailimages.Image", on_delete=models.SET_NULL, blank=True, null=True,
+        related_name="+", help_text="Square browser tab and mobile icon"
+    )
     email = models.EmailField(default="hopeinspiringmission@gmail.com")
     phone_us = models.CharField(max_length=50, default="+1 (760) 457-7287")
     phone_gh = models.CharField(max_length=50, default="+233 (059) 500-1335")
@@ -223,6 +231,9 @@ class SiteIdentity(BaseSiteSetting):
     zelle_email = models.EmailField(default="hopeinspiringmission@gmail.com", blank=True)
 
     panels = [
+        MultiFieldPanel([
+            FieldPanel("site_logo"), FieldPanel("site_favicon")
+        ], heading="Logo and favicon"),
         MultiFieldPanel([
             FieldPanel("email"), FieldPanel("phone_us"), FieldPanel("phone_gh"),
             FieldPanel("phone_gh_alt"), FieldPanel("us_address"), FieldPanel("gh_address"),

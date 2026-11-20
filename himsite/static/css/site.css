@@ -200,3 +200,16 @@ button{cursor:pointer}
 @media(max-width:410px){.quick-grid{grid-template-columns:1fr}.quick-item{border-left:1px solid var(--border);border-bottom:1px solid var(--border)}.quick-item:nth-child(4){border-bottom:0}.hero-actions .button{flex:1 1 100%}.hero-bottom-inner span{font-size:7px}.impact-stats{grid-template-columns:1fr}.stat{border-left:0;border-top:1px solid rgba(255,255,255,.15);padding:18px 0}.stat strong{font-size:45px}.site-brand .brand-name strong{font-size:18px}}
 @media(max-width:782px){body.admin-bar .site-header{top:46px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+/* Archival tree identity from the nonprofit's existing artwork. */
+.site-tree-logo{display:block;flex:none;width:54px;height:54px;object-fit:contain;background:#fff;border-radius:7px}
+.site-brand{gap:10px}
+.footer-brand{display:flex;align-items:center;gap:11px}
+.footer-tree-logo{display:block;object-fit:contain;background:#fff;border-radius:7px;flex:none}
+.footer-brand-text{display:inline-flex;flex-direction:column}
+.footer-brand .footer-brand-text span{font-size:11px;margin-top:4px;letter-spacing:.15em}
+@media(max-width:700px){
+  .site-tree-logo{width:43px;height:43px}
+  .site-brand{gap:8px}
+}
