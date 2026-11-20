@@ -36,9 +36,12 @@ class Command(BaseCommand):
         ] if backup_root.is_dir() else []
         User = get_user_model()
         checks = {
-            "wagtail_superuser_configured": User.objects.filter(
-                is_active=True, is_staff=True, is_superuser=True
-            ).exists(),
+            "wagtail_superuser_configured": any(
+                account.has_usable_password()
+                for account in User.objects.filter(
+                    is_active=True, is_staff=True, is_superuser=True
+                )
+            ),
             "outbound_email_test_gate_enabled": delivery_enabled(),
             "editable_tree_logo_exists": bool(identity.site_logo_id),
             "editable_favicon_exists": bool(identity.site_favicon_id),
@@ -51,6 +54,11 @@ class Command(BaseCommand):
             ),
             "secure_session_cookies": bool(settings.SESSION_COOKIE_SECURE),
             "secure_csrf_cookies": bool(settings.CSRF_COOKIE_SECURE),
+            "public_domain_allowed": all(
+                hostname in settings.ALLOWED_HOSTS
+                for hostname in ("www.hopeinspiringmission.org","hopeinspiringmission.org")
+            ),
+            "production_indexing_enabled": not settings.HIM_STAGING,
         }
         blockers = [key for key, passed in checks.items() if not passed]
         info = {

@@ -5,6 +5,8 @@ if not os.getenv("DJANGO_SECRET_KEY"):
 if not os.getenv("POSTGRES_PASSWORD"):
     raise RuntimeError("Production requires its own PostgreSQL database")
 DEBUG = False
+# The only reachable application listener is localhost; Nginx overwrites this header.
+USE_X_FORWARDED_PORT = True
 # HTTPS terminates at the trusted Nginx proxy. Do not tie secure session
 # cookies to Django SECURE_SSL_REDIRECT; proxy-level HTTP redirects are separate.
 SESSION_COOKIE_SECURE = True

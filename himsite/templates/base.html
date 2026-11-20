@@ -14,7 +14,7 @@
 <meta property="og:description" content="{{ page.search_description|default:'Hope Inspiring Mission helps communities through education, discipleship and empowerment.'|truncatechars:155 }}">
 <meta property="og:site_name" content="Hope Inspiring Mission">
 <meta property="og:locale" content="en_US">
-<meta property="og:url" content="{{ page.full_url|default:request.build_absolute_uri }}">
+<meta property="og:url" content="{{ canonical_url }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{% if page %}{{ page.seo_title|default:page.title }}{% else %}Hope Inspiring Mission{% endif %}">
 <meta name="twitter:description" content="{{ page.search_description|default:'Empowering people through education, discipleship and community support.'|truncatechars:155 }}">
@@ -39,9 +39,9 @@
   {% endwith %}
 {% endif %}
 {% if page.depth == 2 %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"Hope Inspiring Mission","url":"{{ page.full_url|escapejs }}","email":"{{ settings.mission.SiteIdentity.email|escapejs }}","description":"Supporting education, discipleship, mentorship and community empowerment.","address":[{"@type":"PostalAddress","streetAddress":"4401 Little Rd Suite 550-194","addressLocality":"Arlington","addressRegion":"TX","postalCode":"76016","addressCountry":"US"},{"@type":"PostalAddress","addressLocality":"Adenta, Accra","addressCountry":"GH"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"Hope Inspiring Mission","url":"{{ canonical_url|escapejs }}","email":"{{ settings.mission.SiteIdentity.email|escapejs }}","description":"Supporting education, discipleship, mentorship and community empowerment.","address":[{"@type":"PostalAddress","streetAddress":"4401 Little Rd Suite 550-194","addressLocality":"Arlington","addressRegion":"TX","postalCode":"76016","addressCountry":"US"},{"@type":"PostalAddress","addressLocality":"Adenta, Accra","addressCountry":"GH"}]}</script>
 {% endif %}
-<link rel="canonical" href="{{ page.full_url|default:request.build_absolute_uri }}">
+<link rel="canonical" href="{{ canonical_url }}">
 {% if settings.mission.SiteIdentity.site_favicon %}
   {% image settings.mission.SiteIdentity.site_favicon fill-64x64 format-png as favicon_image %}
   {% image settings.mission.SiteIdentity.site_favicon fill-180x180 format-png as apple_icon %}
