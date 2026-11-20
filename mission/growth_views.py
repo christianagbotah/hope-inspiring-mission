@@ -1,0 +1,122 @@
+"""Private Growth & Impact measurement. Amounts are verified gifts only."""
+from datetime import timedelta
+from decimal import Decimal
+from django.contrib.auth.decorators import user_passes_test
+from django.db.models import Count, Sum
+from django.shortcuts import render
+from django.utils import timezone
+from .models import (
+    CampaignPage, Enquiry, NewsletterSubscriber, SupportClick, VerifiedGift,
+)
+
+
+@user_passes_test(lambda user: user.is_active and user.is_superuser, login_url="/admin/login/")
+def growth_dashboard(request):
+    now = timezone.now()
+    month_start = now.date().replace(day=1)
+    click_since = now - timedelta(days=30)
+    new_since = now - timedelta(days=30)
+
+    verified_rows = list(
+        VerifiedGift.objects.filter(status="verified")
+        .values("currency_code")
+        .annotate(total=Sum("amount"), gifts=Count("id"))
+        .order_by("currency_code")
+    )
+    for row in verified_rows:
+        row["display_currency"] = "₵" if row["currency_code"] == "GHS" else "$"
+        row["total"] = row["total"] or Decimal("0")
+
+    outbound = {
+        row["channel"]: row["count"] for row in
+        SupportClick.objects.filter(created_at__gte=click_since)
+        .values("channel").annotate(count=Count("id"))
+    }
+
+    sponsor_stats = {
+        row["stage"]: row["count"] for row in
+        Enquiry.objects.filter(kind="partnership")
+        .values("stage").annotate(count=Count("id"))
+    }
+
+    context = {
+        "page_title": "Growth & Impact",
+        "today": now.date(),
+        "month_start": month_start,
+        "donations": verified_rows,
+        "gift_count": VerifiedGift.objects.filter(status="verified").count(),
+        "unverified_gifts": VerifiedGift.objects.filter(status="pending").count(),
+        "reversed_gifts": VerifiedGift.objects.filter(status="reversed").count(),
+        "support_click_count": sum(outbound.values()),
+        "support_clicks": outbound,
+        "campaign_count": CampaignPage.objects.live().count(),
+        "enquiries_month": Enquiry.objects.filter(received_at__gte=new_since).count(),
+        "new_volunteers": Enquiry.objects.filter(kind="volunteer", received_at__gte=new_since).count(),
+        "new_partners": Enquiry.objects.filter(kind="partnership", received_at__gte=new_since).count(),
+        "partner_pipeline": sponsor_stats,
+        "newsletter_subscribers": NewsletterSubscriber.objects.filter(active=True).count(),
+        "campaigns": list(CampaignPage.objects.live().order_by("title")[:20]),
+        "recent_enquiries": Enquiry.objects.order_by("-received_at")[:8],
+        "has_external_analytics": False,
+    }
+    response = render(request, "mission/admin/growth_dashboard.html", context)
+    response["Cache-Control"] = "no-store, private"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
+
+@user_passes_test(lambda user: user.is_active and user.is_superuser, login_url="/admin/login/")
+def download_growth_report(request):
+    """PII-free monthly CSV. All currency totals are kept separate."""
+    import calendar
+    import csv
+    import re
+    from datetime import datetime, date
+    from django.http import HttpResponse
+
+    month = request.GET.get("month", timezone.localdate().strftime("%Y-%m"))
+    if not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])", month):
+        return HttpResponse("Invalid month. Use YYYY-MM.",status=400)
+    year, number = (int(x) for x in month.split("-"))
+    if number == 12:
+        following = date(year + 1, 1, 1)
+    else:
+        following = date(year, number + 1, 1)
+    start = timezone.make_aware(datetime(year, number, 1))
+    end = timezone.make_aware(datetime.combine(following, datetime.min.time()))
+
+    rows = []
+    for channel in ("paypal", "cashapp", "campaign"):
+        clicks = SupportClick.objects.filter(
+            channel=channel, created_at__gte=start, created_at__lt=end
+        ).count()
+        rows.append(("outbound_donation_clicks",channel,clicks,"clicks","Not verified payments"))
+    for kind in ("contact", "volunteer", "partnership"):
+        leads = Enquiry.objects.filter(
+            kind=kind, received_at__gte=start, received_at__lt=end
+        ).count()
+        rows.append(("new_enquiries",kind,leads,"enquiries","Not completed programme outcomes"))
+    for currency in ("USD", "GHS"):
+        gifts = VerifiedGift.objects.filter(
+            status="verified", received_on__gte=start.date(),
+            received_on__lt=end.date(),currency_code=currency
+        )
+        total = gifts.aggregate(value=Sum("amount"))["value"] or Decimal("0")
+        rows.append(("verified_gifts",currency,gifts.count(),"gifts","Provider-reconciled only"))
+        rows.append(("verified_amount",currency,f"{total:.2f}",currency,"Provider-reconciled only"))
+    rows.append((
+        "newsletter_subscribers","current_total",
+        NewsletterSubscriber.objects.filter(active=True).count(),
+        "subscribers","Current balance, not monthly acquisitions"
+    ))
+
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="hope-growth-{month}.csv"'
+    response["Cache-Control"] = "no-store, private"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    writer = csv.writer(response)
+    writer.writerow(["report_month","metric","segment","value","unit","definition"])
+    for metric,segment,value,unit,definition in rows:
+        writer.writerow([month,metric,segment,value,unit,definition])
+    return response

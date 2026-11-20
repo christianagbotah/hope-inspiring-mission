@@ -123,10 +123,24 @@ class CampaignPage(ContentPage):
     subpage_types = []
     content_panels = ContentPage.content_panels + [
         MultiFieldPanel([
-            FieldPanel("goal_amount"), FieldPanel("verified_raised"),
+            FieldPanel("goal_amount"),
             FieldPanel("currency_code"), FieldPanel("verified_donation_url"),
         ], heading="Verified fundraising data")
     ]
+
+    @property
+    def confirmed_total(self):
+        from decimal import Decimal
+        from django.db.models import Sum
+        return self.reconciled_gifts.filter(
+            status="verified", currency_code=self.currency_code
+        ).aggregate(total=Sum("amount"))["total"] or Decimal("0")
+
+    @property
+    def confirmed_gift_count(self):
+        return self.reconciled_gifts.filter(
+            status="verified", currency_code=self.currency_code
+        ).count()
 
 
 class TeamMemberPage(ContentPage):
@@ -198,6 +212,13 @@ class VolunteerPage(ContentPage):
 
 class DonationPage(ContentPage):
     template = "mission/donation_page.html"
+    parent_page_types = ["home.HomePage"]
+    subpage_types = []
+
+
+class PartnershipPage(ContentPage):
+    """Dedicated sponsor and corporate partnership enquiry page."""
+    template = "mission/partnership_page.html"
     parent_page_types = ["home.HomePage"]
     subpage_types = []
 
@@ -280,18 +301,30 @@ class Testimonial(models.Model):
 
 @register_snippet
 class Enquiry(models.Model):
-    KIND_CHOICES = [("contact", "Contact"), ("volunteer", "Volunteer")]
+    KIND_CHOICES = [
+        ("contact", "Contact"), ("volunteer", "Volunteer"),
+        ("partnership", "Partnership / Sponsorship")
+    ]
+    STAGE_CHOICES = [
+        ("new", "New"), ("contacted", "Contacted"),
+        ("qualified", "Qualified"), ("follow_up", "Follow-up due"),
+        ("won", "Partnership established"), ("closed", "Closed")
+    ]
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="contact")
     name = models.CharField(max_length=120)
     email = models.EmailField()
     phone = models.CharField(max_length=40, blank=True)
     subject = models.CharField(max_length=180, blank=True)
+    organization = models.CharField(max_length=180, blank=True)
+    stage = models.CharField(max_length=24, choices=STAGE_CHOICES, default="new", db_index=True)
+    staff_notes = models.TextField(blank=True, help_text="Internal only; never shown publicly.")
     message = models.TextField()
     consent_at = models.DateTimeField(default=timezone.now)
     received_at = models.DateTimeField(auto_now_add=True)
     read = models.BooleanField(default=False)
     panels = [FieldPanel("kind"), FieldPanel("name"), FieldPanel("email"),
-              FieldPanel("phone"), FieldPanel("subject"), FieldPanel("message"),
+              FieldPanel("phone"), FieldPanel("subject"), FieldPanel("organization"),
+              FieldPanel("stage"), FieldPanel("staff_notes"), FieldPanel("message"),
               FieldPanel("read")]
 
     class Meta:
@@ -321,3 +354,76 @@ class SubmissionAttempt(models.Model):
     class Meta:
         indexes = [models.Index(fields=["key", "created_at"])]
 
+
+
+class SupportClick(models.Model):
+    """Anonymous outbound-intent telemetry. NOT donations or revenue."""
+    CHANNEL_CHOICES = [("paypal", "PayPal"), ("cashapp", "Cash App"), ("campaign", "Campaign")]
+    channel = models.CharField(max_length=18, choices=CHANNEL_CHOICES)
+    campaign = models.ForeignKey(
+        "mission.CampaignPage", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="outbound_clicks"
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["channel", "created_at"])]
+        ordering = ["-created_at"]
+
+
+@register_snippet
+class VerifiedGift(models.Model):
+    """Manually reconciled gifts; no card details, donor PII or payment credentials.
+
+    Records remain excluded from fundraising totals until a staff member enters
+    an externally verified reference and marks the record verified.
+    """
+    STATUS_CHOICES = [
+        ("pending", "Pending reconciliation"),
+        ("verified", "Verified with payment provider"),
+        ("reversed", "Refunded / reversed"),
+    ]
+    campaign = models.ForeignKey(
+        "mission.CampaignPage", null=True, blank=True,
+        on_delete=models.PROTECT, related_name="reconciled_gifts"
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency_code = models.CharField(max_length=3, choices=[("USD","USD"),("GHS","₵")], default="USD")
+    provider = models.CharField(max_length=90)
+    external_reference = models.CharField(
+        max_length=150, unique=True,
+        help_text="Provider receipt/transaction reference, not a card number"
+    )
+    status = models.CharField(max_length=15, choices=STATUS_CHOICES, default="pending", db_index=True)
+    received_on = models.DateField(default=timezone.localdate)
+    reconciled_at = models.DateTimeField(null=True, blank=True, editable=False)
+    internal_note = models.TextField(blank=True, help_text="No payment card or donor secrets")
+    panels = [
+        FieldPanel("campaign"),FieldPanel("amount"),FieldPanel("currency_code"),
+        FieldPanel("provider"),FieldPanel("external_reference"),FieldPanel("received_on"),
+        FieldPanel("status"),FieldPanel("internal_note")
+    ]
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        super().clean()
+        if self.amount is not None and self.amount <= 0:
+            raise ValidationError({"amount": "Gift amount must be greater than zero."})
+        if self.status == "verified" and not (self.external_reference or "").strip():
+            raise ValidationError({"external_reference": "Verified gifts need a provider reference."})
+        if self.campaign_id and self.currency_code != self.campaign.currency_code:
+            raise ValidationError({"currency_code": "Currency must match the campaign currency."})
+
+    def save(self, *args, **kwargs):
+        if self.status == "verified" and not self.reconciled_at:
+            self.reconciled_at = timezone.now()
+        elif self.status != "verified":
+            self.reconciled_at = None
+        return super().save(*args, **kwargs)
+
+    class Meta:
+        ordering = ["-received_on", "-id"]
+        indexes = [models.Index(fields=["status", "currency_code", "received_on"])]
+
+    def __str__(self):
+        return f"{self.get_status_display()}: {self.currency_code} {self.amount} ({self.provider})"

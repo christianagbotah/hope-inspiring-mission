@@ -1,0 +1,99 @@
+{% extends "wagtailadmin/base.html" %}
+{% load wagtailadmin_tags humanize %}
+{% block titletag %}Growth & Impact — Hope Inspiring Mission{% endblock %}
+{% block content %}
+<div class="nice-padding">
+  <div style="max-width:1230px;margin:0 auto;padding:25px 0 70px">
+    <p style="font-size:13px;letter-spacing:.1em;color:#57736b;font-weight:700">HOPE INSPIRING MISSION · INTERNAL REPORTING</p>
+    <h1 style="font-size:2.2rem;color:#17383d;margin:10px 0">Growth &amp; Impact</h1>
+    <p>Track meaningful actions from the website. <strong>Only externally reconciled gifts count as donations.</strong> This dashboard is visible to site superusers only.</p>
+    <div style="background:#f1f7f4;border-left:4px solid #237667;padding:17px 20px;margin:24px 0">
+      <strong>Measurement began with this module.</strong> Historical traffic, past donations, sponsorships and visitor uniqueness cannot be reconstructed from these counters. Outbound donation clicks are <em>not</em> payments.
+    </div>
+    <p><a class="button button-secondary" href="/admin/growth/export.csv">Download this month's CSV report</a></p>
+    <h2 style="font-size:1.5rem;margin:30px 0 14px">Fundraising</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+      {% for row in donations %}
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
+        <div style="color:#546e73">Verified {{ row.currency_code }} gifts</div>
+        <strong style="font-size:28px;color:#17383d">{{ row.display_currency }}{{ row.total|floatformat:2|intcomma }}</strong>
+        <div>{{ row.gifts }} confirmed gift{{ row.gifts|pluralize }}</div>
+      </div>
+      {% empty %}
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
+        <div style="color:#546e73">Verified gifts</div>
+        <strong style="font-size:28px;color:#17383d">0 recorded</strong>
+        <div>No provider receipts have been reconciled in the CMS yet.</div>
+      </div>
+      {% endfor %}
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
+        <div style="color:#546e73">Awaiting reconciliation</div>
+        <strong style="font-size:28px;color:#17383d">{{ unverified_gifts }}</strong>
+        <div>{{ reversed_gifts }} refunded/reversed gift{{ reversed_gifts|pluralize }}</div>
+      </div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
+        <div style="color:#546e73">Fundraising campaigns</div>
+        <strong style="font-size:28px;color:#17383d">{{ campaign_count }}</strong>
+        <div>Pages with an editable purpose and financial goal</div>
+      </div>
+    </div>
+    <p><a href="/admin/snippets/mission/verifiedgift/">Manage payment reconciliations</a> · <a href="/admin/pages/">Edit campaign pages</a></p>
+
+    <h2 style="font-size:1.5rem;margin:35px 0 14px">Supporter actions — last 30 days</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
+        <div>Outbound donation-link clicks</div>
+        <strong style="font-size:28px">{{ support_click_count }}</strong>
+        <div style="font-size:12px;color:#657776">Unverified interest, may include repeat visitors</div>
+      </div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
+        <div>Volunteer applications</div>
+        <strong style="font-size:28px">{{ new_volunteers }}</strong>
+        <div>Enquiries, not completed placements</div>
+      </div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
+        <div>Partnership enquiries</div>
+        <strong style="font-size:28px">{{ new_partners }}</strong>
+        <div>Interest, not signed sponsorships</div>
+      </div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
+        <div>Opted-in subscribers</div>
+        <strong style="font-size:28px">{{ newsletter_subscribers }}</strong>
+        <div>Confirmed newsletter recipients</div>
+      </div>
+    </div>
+    <p><a href="/admin/snippets/mission/enquiry/">Review and follow up on enquiries</a> · <a href="/partner-with-us/">View partnership page</a></p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px;margin-top:25px">
+      <section>
+        <h3>Partnership pipeline</h3>
+        <table style="width:100%"><thead><tr><th align="left">Stage</th><th>Count</th></tr></thead><tbody>
+          <tr><td>New</td><td>{{ partner_pipeline.new|default:0 }}</td></tr>
+          <tr><td>Contacted</td><td>{{ partner_pipeline.contacted|default:0 }}</td></tr>
+          <tr><td>Qualified</td><td>{{ partner_pipeline.qualified|default:0 }}</td></tr>
+          <tr><td>Follow-up due</td><td>{{ partner_pipeline.follow_up|default:0 }}</td></tr>
+          <tr><td>Established</td><td>{{ partner_pipeline.won|default:0 }}</td></tr>
+          <tr><td>Closed</td><td>{{ partner_pipeline.closed|default:0 }}</td></tr>
+        </tbody></table>
+      </section>
+      <section>
+        <h3>Where visitors went to give</h3>
+        <table style="width:100%"><thead><tr><th align="left">Destination</th><th>Clicks (30d)</th></tr></thead><tbody>
+          <tr><td>PayPal</td><td>{{ support_clicks.paypal|default:0 }}</td></tr>
+          <tr><td>Cash App</td><td>{{ support_clicks.cashapp|default:0 }}</td></tr>
+          <tr><td>Campaign-specific</td><td>{{ support_clicks.campaign|default:0 }}</td></tr>
+        </tbody></table>
+        <p style="font-size:13px;color:#657776">Payment providers remain the source of truth for money actually received.</p>
+      </section>
+    </div>
+    <h2 style="font-size:1.5rem;margin:36px 0 12px">Recent enquiries</h2>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Date</th><th align="left">Category</th><th align="left">Name</th><th align="left">Organization</th><th align="left">Follow-up</th></tr></thead><tbody>
+        {% for e in recent_enquiries %}
+        <tr><td>{{ e.received_at|date:"j M Y" }}</td><td>{{ e.get_kind_display }}</td><td>{{ e.name }}</td><td>{{ e.organization|default:"—" }}</td><td>{{ e.get_stage_display }}</td></tr>
+        {% empty %}<tr><td colspan="5">No new visitor enquiries have been recorded.</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    <p style="color:#657776;margin-top:24px;font-size:13px">Full visitor counts, search impressions, sources and campaign conversions will require a connected analytics provider. No historical metrics have been invented.</p>
+  </div>
+</div>
+{% endblock %}

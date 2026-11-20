@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+{% block main %}
+<main id="main">
+  <section class="page-hero"><div class="container page-hero-inner">
+    <div class="breadcrumb"><a href="/">HOME</a><span>/</span>PARTNER WITH US</div>
+    <h1>Partner with Hope. Make a lasting difference.</h1>
+    <p>Corporate partners, churches, community groups and individual sponsors can help us deliver real projects.</p>
+  </div></section>
+  <section class="inner-section"><div class="container two-column">
+    <div>
+      <div class="section-heading">
+        <span class="eyebrow">BECOME A PARTNER</span>
+        <h2>Start a partnership conversation.</h2>
+        <p>Tell us how you would like to collaborate. Our team will review your enquiry and contact you directly.</p>
+      </div>
+      {% for block in page.body %}<div class="content-block">{% include_block block %}</div>{% endfor %}
+      {% if request.GET.sent == "1" %}<p class="form-feedback success" role="status">Thank you. Your partnership enquiry was received. Our team will follow up.</p>{% endif %}
+      <form class="him-form" method="post" action="/api/contact/">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="partnership">
+        <div class="honeypot" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="form-row">
+          <label>Full name <span>*</span><input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
+          <label>Work email <span>*</span><input name="email" type="email" required maxlength="180" autocomplete="email"></label>
+        </div>
+        <div class="form-row">
+          <label>Organisation / company<input name="organization" maxlength="180" autocomplete="organization"></label>
+          <label>Telephone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+        </div>
+        <label>Partnership interest
+          <select name="subject">
+            <option value="Project sponsorship">Project sponsorship</option>
+            <option value="Education and skills">Education and skills</option>
+            <option value="Corporate social responsibility">Corporate social responsibility</option>
+            <option value="Church or community partnership">Church or community partnership</option>
+            <option value="Other collaboration">Other collaboration</option>
+          </select>
+        </label>
+        <label>How would you like to work with us? <span>*</span>
+          <textarea name="message" required minlength="10" maxlength="4500" rows="5" placeholder="Tell us about your partnership idea, the project or community, and your proposed support."></textarea>
+        </label>
+        <label class="check-label"><input type="checkbox" name="consent" required><span>I agree to be contacted about this partnership enquiry.</span></label>
+        <button class="button button-primary" type="submit">Submit partnership enquiry ↗</button>
+      </form>
+      <p class="legacy-note">Submitting this enquiry is not a pledge or payment. Funding terms and outcomes are confirmed directly with the mission.</p>
+    </div>
+    <aside class="detail-sidebar">
+      <h3>Ways to partner</h3>
+      <p><strong>Sponsor a project</strong> — Contribute funds, materials or expertise toward a defined programme.</p>
+      <p><strong>Employee volunteering</strong> — Engage a team in a practical service initiative.</p>
+      <p><strong>Education and mentoring</strong> — Support skills, mentorship and learning.</p>
+      <p><strong>Long-term collaboration</strong> — Develop sustainable programmes with clear progress reporting.</p>
+      <p>Need to speak with us first? <a href="/contact/">Contact the mission ↗</a></p>
+    </aside>
+  </div></section>
+</main>
+{% endblock %}

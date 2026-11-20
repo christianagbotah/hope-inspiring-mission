@@ -213,3 +213,7 @@ button{cursor:pointer}
   .site-tree-logo{width:43px;height:43px}
   .site-brand{gap:8px}
 }
+
+/* Productive nonprofit partnership intake: match existing contact form controls. */
+.him-form select{width:100%;display:block;border:1px solid #d3dfda;background:#fff;border-radius:6px;padding:13px 14px;color:var(--ink);margin-top:7px;font:inherit;min-width:0;cursor:pointer}
+.him-form select:focus{border-color:var(--teal);outline:2px solid #cae6db}

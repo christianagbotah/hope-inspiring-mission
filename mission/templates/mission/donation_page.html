@@ -4,8 +4,10 @@
 <section class="inner-section"><div class="container">
 <div class="section-heading"><span class="eyebrow">WAYS TO GIVE</span><h2>Support the mission through our existing channels.</h2><p>We do not collect bank card details on this website.</p></div>
 <div class="donation-options">
-<div class="donation-option"><h3>PayPal</h3><p>Make your contribution through the official PayPal page.</p><a rel="noopener noreferrer" href="{{ settings.mission.SiteIdentity.paypal_url|default:'https://www.paypal.com/paypalme/himfi' }}">Give with PayPal ↗</a></div>
-<div class="donation-option"><h3>Cash App</h3><p>Support the mission through Cash App.</p><a rel="noopener noreferrer" href="{{ settings.mission.SiteIdentity.cashapp_url|default:'https://cash.app/$HIMFI' }}">Cash App $HIMFI ↗</a></div>
+<div class="donation-option"><h3>PayPal</h3><p>Make your contribution through the official PayPal page.</p><a rel="noopener noreferrer" href="/support/paypal/">Give with PayPal ↗</a></div>
+<div class="donation-option"><h3>Cash App</h3><p>Support the mission through Cash App.</p><a rel="noopener noreferrer" href="/support/cashapp/">Cash App $HIMFI ↗</a></div>
 <div class="donation-option"><h3>Zelle / Check</h3><p>Zelle: {{ settings.mission.SiteIdentity.zelle_email|default:'hopeinspiringmission@gmail.com' }}</p><p>For checks, please contact the organization for current instructions.</p></div>
-</div><p class="legacy-note">Donation methods should be reconfirmed with the organization before accepting funds. Verified campaign financial figures will only be published after approval.</p>
+</div><p class="legacy-note">Donation methods should be reconfirmed with the organization before accepting funds. Verified campaign financial figures will only be published after approval. We count anonymous donation-link visits to improve this website; a visit is not proof of a gift.</p>
+<div class="section-heading"><h2>Prefer to support a particular project?</h2><p>Explore our active causes and contact the mission to confirm how a contribution will be allocated.</p>
+<p><a class="button button-dark" href="/causes/">Browse fundraising causes ↗</a></p></div>
 </div></section></main>{% endblock %}

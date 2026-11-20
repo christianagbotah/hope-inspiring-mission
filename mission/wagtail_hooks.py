@@ -1,0 +1,27 @@
+"""Add a secure Growth & Impact dashboard to the Wagtail sidebar."""
+from django.urls import path, reverse
+from wagtail import hooks
+from wagtail.admin.menu import MenuItem
+from .growth_views import growth_dashboard, download_growth_report
+
+
+class GrowthMenuItem(MenuItem):
+    def is_shown(self, request):
+        return request.user.is_authenticated and request.user.is_active and request.user.is_superuser
+
+
+@hooks.register("register_admin_urls")
+def growth_admin_urls():
+    return [
+        path("growth/", growth_dashboard, name="mission_growth_dashboard"),
+        path("growth/export.csv", download_growth_report, name="mission_growth_export"),
+    ]
+
+
+@hooks.register("register_admin_menu_item")
+def growth_menu_item():
+    return GrowthMenuItem(
+        "Growth & Impact",
+        reverse("mission_growth_dashboard"),
+        icon_name="chart", order=375
+    )

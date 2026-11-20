@@ -10,13 +10,13 @@ from django.core import signing
 from django.core.mail import send_mail
 from django.db import connection, transaction
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .models import Enquiry, NewsletterSubscriber, SubmissionAttempt
+from .models import Enquiry, NewsletterSubscriber, SubmissionAttempt, SupportClick, CampaignPage, SiteIdentity
 from .mail_config import delivery_enabled, unsubscribe_link
 
 
@@ -25,6 +25,7 @@ class EnquiryForm(forms.Form):
     email = forms.EmailField(max_length=180)
     phone = forms.CharField(max_length=40, required=False)
     subject = forms.CharField(max_length=180, required=False)
+    organization = forms.CharField(max_length=180, required=False)
     message = forms.CharField(widget=forms.Textarea, min_length=10, max_length=4500)
     consent = forms.BooleanField(required=True)
 
@@ -68,7 +69,7 @@ def _throttle(request, kind):
 @require_POST
 def submit_enquiry(request):
     kind = request.POST.get("kind", "")
-    if kind not in ("contact", "volunteer") or request.POST.get("website"):
+    if kind not in ("contact", "volunteer", "partnership") or request.POST.get("website"):
         return HttpResponse("Invalid request", status=400)
     if not _throttle(request, "enquiry"):
         return HttpResponse("Too many requests; please try again later.", status=429)
@@ -82,6 +83,7 @@ def submit_enquiry(request):
         email=data["email"].lower().strip(),
         phone=data.get("phone", "").strip(),
         subject=data.get("subject", "").strip(),
+        organization=data.get("organization", "").strip(),
         message=data["message"].strip(),
     )
     # The database record is durable even when outgoing mail is unavailable.
@@ -99,7 +101,11 @@ def submit_enquiry(request):
             # Admins still have the enquiry in Wagtail; the website must not
             # imply that an undelivered notification makes the enquiry vanish.
             pass
-    return redirect(_safe_redirect(request, "/contact/" if kind == "contact" else "/volunteer/"))
+    fallback = {
+        "contact": "/contact/", "volunteer": "/volunteer/",
+        "partnership": "/partner-with-us/"
+    }[kind]
+    return redirect(_safe_redirect(request, fallback))
 
 
 @require_POST
@@ -206,3 +212,55 @@ def robots(request):
     else:
         content = "User-agent: *\nAllow: /\nSitemap: " + request.build_absolute_uri("/sitemap.xml") + "\n"
     return HttpResponse(content, content_type="text/plain; charset=utf-8")
+
+
+# Explicit destinations only: no user-provided redirect URL, no card handling.
+ALLOWED_SUPPORT_DOMAINS = {
+    "paypal.com", "www.paypal.com", "paypal.me", "www.paypal.me",
+    "cash.app", "www.cash.app",
+}
+
+
+def _approved_support_url(url):
+    from urllib.parse import urlsplit
+    try:
+        parsed = urlsplit(url)
+    except (ValueError, TypeError):
+        return False
+    try:
+        return (
+            parsed.scheme == "https"
+            and parsed.hostname in ALLOWED_SUPPORT_DOMAINS
+            and not parsed.username and not parsed.password
+            and parsed.port in (None, 443)
+        )
+    except ValueError:
+        return False
+
+
+@require_GET
+def outgoing_support(request, channel, campaign_id=None):
+    """Tracks an anonymous outbound CLICK, never a confirmed donation."""
+    from wagtail.models import Site
+    if channel not in ("paypal", "cashapp", "campaign"):
+        return HttpResponse("Unknown donation channel", status=404)
+    if channel == "campaign":
+        campaign = get_object_or_404(
+            CampaignPage.objects.live(), id=campaign_id
+        )
+        target = campaign.verified_donation_url
+    else:
+        campaign = None
+        site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
+        identity = SiteIdentity.for_site(site)
+        target = identity.paypal_url if channel == "paypal" else identity.cashapp_url
+    if not target or not _approved_support_url(target):
+        return HttpResponse(
+            "Donation destination is not approved. Please contact the mission.",
+            status=503
+        )
+    SupportClick.objects.create(channel=channel, campaign=campaign)
+    response = redirect(target)
+    response["Cache-Control"] = "no-store"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
