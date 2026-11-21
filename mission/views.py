@@ -246,14 +246,15 @@ def outgoing_support(request, channel, campaign_id=None):
     from wagtail.models import Site
     if channel not in ("paypal", "cashapp", "campaign"):
         return HttpResponse("Unknown donation channel", status=404)
+    site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
     if channel == "campaign":
         campaign = get_object_or_404(
-            CampaignPage.objects.live(), id=campaign_id
+            CampaignPage.objects.live().filter(path__startswith=site.root_page.path),
+            id=campaign_id,
         )
         target = campaign.verified_donation_url
     else:
         campaign = None
-        site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
         identity = SiteIdentity.for_site(site)
         target = identity.paypal_url if channel == "paypal" else identity.cashapp_url
     if channel == "campaign" and not campaign.ready_for_giving:

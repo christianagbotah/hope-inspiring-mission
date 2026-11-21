@@ -302,7 +302,9 @@ class ImpactReportPage(Page):
         context["approved_results"] = ImpactResult.objects.filter(
             status="approved"
         ).select_related("programme").order_by("-outcome_date", "-pk")[:40]
-        context["impact_stories"] = ImpactStoryPage.objects.live().order_by("path")[:6]
+        context["impact_stories"] = ImpactStoryPage.objects.live().filter(
+            path__startswith=self.get_parent().path
+        ).order_by("path")[:6]
         return context
 
 

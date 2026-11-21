@@ -396,3 +396,47 @@ The Growth & Impact dashboard campaign table shows the number of partnership enq
 7. Record only externally reconciled payments as verified gifts.
 
 This is outreach infrastructure, not a claim that any campaign budget has been approved or that any sponsorship revenue has been earned.
+
+## Release 8 — Actionable editorial and search-readiness review
+
+The private Growth & Impact dashboard now includes **Editorial and search
+visibility opportunities**, a read-only review of published campaigns,
+programmes, news, impact stories and events under the current Wagtail site.
+Only authorised superusers can see the list.
+
+- Count published editorial pages needing a **custom** search description,
+  a summary of at least 50 characters, or a cover photograph.
+- Display the twelve highest-priority pages with direct **Review page** links.
+  Campaigns and core programmes take priority over secondary content.
+- Show how many News pages have an *editorial date* in the last 90 days and
+  how many events have a future scheduled start date. Imported historical
+  posts are not misrepresented as new on the basis of migration date.
+- Exclude drafts, unpublished pages and pages belonging to another Wagtail
+  site root. No personal enquiry details appear here.
+- Do not automatically rewrite titles, publish invented stories, change
+  fundraiser approvals, or infer actual search traffic from metadata.
+
+### Suggested weekly operating habit
+
+1. Choose one page from the queue and improve its summary using genuine
+   programme details and approved photographs, captions and consent.
+2. Add a unique search description that accurately explains the page;
+   a missing *custom* description is a writing opportunity, not a broken page.
+3. Publish a news update when there is an authentic activity to report.
+4. Confirm event schedules with mission leadership before announcing dates.
+5. Compare actual enquiries and verified gifts in the management report,
+   while awaiting any organisation-approved analytics credentials.
+
+This work helps the mission keep the site useful and gives the client an
+accountable editorial queue. It does not demonstrate improved rankings,
+traffic, donations, or revenue without subsequent external evidence.
+
+### Safe regression test command
+
+Run with the explicitly isolated, in-memory test database rather than
+using or dropping the shared PostgreSQL test database:
+
+    DJANGO_SETTINGS_MODULE=himsite.settings.test .venv/bin/python manage.py test mission.tests mission.growth_tests mission.growth_followup_tests mission.impact_tests mission.lead_ops_tests mission.monthly_report_tests mission.outreach_tests mission.sponsor_brief_tests mission.editorial_health_tests --noinput
+
+The test configuration accepts the historical QA hostnames for existing test
+requests only. It is never used by the production systemd service.

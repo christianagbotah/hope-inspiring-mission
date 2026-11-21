@@ -15,6 +15,7 @@ from .models import (
 def growth_dashboard(request):
     from wagtail.models import Site
     from .models import SiteIdentity
+    from .editorial_health import editorial_health_for_site
     site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
     identity = SiteIdentity.for_site(site)
     now = timezone.now()
@@ -29,7 +30,10 @@ def growth_dashboard(request):
     follow_up_queue = active_enquiries.filter(
         follow_up_on__lte=now.date()
     ).select_related("assigned_to").order_by("follow_up_on", "received_at")[:12]
-    live_campaigns = list(CampaignPage.objects.live().order_by("title")[:40])
+    site_campaigns = CampaignPage.objects.live().filter(
+        path__startswith=site.root_page.path
+    )
+    live_campaigns = list(site_campaigns.order_by("title")[:40])
     campaign_enquiry_counts = {
         row["interested_campaign_id"]: row["count"]
         for row in (
@@ -78,6 +82,7 @@ def growth_dashboard(request):
 
     context = {
         "page_title": "Growth & Impact",
+        "editorial_health": editorial_health_for_site(site),
         "today": now.date(),
         "month_start": month_start,
         "donations": verified_rows,
@@ -91,7 +96,7 @@ def growth_dashboard(request):
         "pending_impact_count": ImpactResult.objects.filter(status="draft").count(),
         "recent_approved_outcomes": ImpactResult.objects.filter(status="approved")
             .select_related("programme").order_by("-outcome_date", "-pk")[:8],
-        "campaign_count": CampaignPage.objects.live().count(),
+        "campaign_count": site_campaigns.count(),
         "campaign_checklist": campaign_checklist,
         "campaign_ready_count": sum(1 for c in campaign_checklist if c["ready"]),
         "follow_up_overdue": past_due.count(),

@@ -207,6 +207,28 @@
         {% empty %}<tr><td colspan="6">No new visitor enquiries have been recorded.</td></tr>{% endfor %}
       </tbody></table>
     </div>
+    <h2 style="font-size:1.5rem;margin:36px 0 12px">Editorial and search visibility opportunities</h2>
+    <p>This is a site-scoped editorial checklist, not a claim that Google ranks the website poorly or that missing fields prevent indexing. Existing page titles and default descriptions still render. Publish only verified programme facts and consented images.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px">
+      <div style="border:1px solid #dbe5e2;border-radius:10px;padding:17px;background:white"><div>Live editorial pages reviewed</div><strong style="font-size:25px">{{ editorial_health.page_count }}</strong></div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;padding:17px;background:white"><div>Custom search descriptions needed</div><strong style="font-size:25px">{{ editorial_health.missing_description }}</strong></div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;padding:17px;background:white"><div>Summaries needing review</div><strong style="font-size:25px">{{ editorial_health.missing_summary }}</strong></div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;padding:17px;background:white"><div>Pages without cover photos</div><strong style="font-size:25px">{{ editorial_health.missing_cover }}</strong></div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;padding:17px;background:white"><div>News dated in last 90 days</div><strong style="font-size:25px">{{ editorial_health.recent_news }}</strong></div>
+      <div style="border:1px solid #dbe5e2;border-radius:10px;padding:17px;background:white"><div>Upcoming published events</div><strong style="font-size:25px">{{ editorial_health.upcoming_events }}</strong></div>
+    </div>
+    <h3>Suggested page improvements</h3>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
+      <thead><tr><th align="left">Public page</th><th align="left">Editorial suggestions</th><th align="left">Edit</th></tr></thead>
+      <tbody>{% for item in editorial_health.opportunities %}
+        <tr><td>{{ item.page.title }}</td><td>{% for reason in item.reasons %}{{ reason }}{% if not forloop.last %}; {% endif %}{% endfor %}</td>
+          <td><a href="/admin/pages/{{ item.page.pk }}/edit/">Review page</a></td></tr>
+      {% empty %}<tr><td colspan="3">No missing search summaries or cover photographs found in the checked editorial pages.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    {% if editorial_health.more_opportunities %}<p>{{ editorial_health.more_opportunities }} additional page{{ editorial_health.more_opportunities|pluralize }} can be reviewed under <a href="/admin/pages/">Pages</a>.</p>{% endif %}
+    {% if not editorial_health.recent_news %}<p><strong>Publishing opportunity:</strong> no published News page has an editorial date in the last 90 days. Consider documenting a genuine recent activity with consented photographs.</p>{% endif %}
+    {% if not editorial_health.upcoming_events %}<p><strong>Programme calendar:</strong> no future event is currently listed. Publish an event only when the mission has confirmed its details.</p>{% endif %}
     <h2 style="font-size:1.5rem;margin:36px 0 12px">Audience measurement setup</h2>
     <p><strong>Configured Wagtail site:</strong> {{ analytics_site_host }}. Choose the matching public site when editing settings.</p>
     <p><strong>Google Search Console:</strong> {% if search_console_token_present %}Verification token entered; confirm ownership with Google{% else %}No verification token supplied{% endif %}.</p>

@@ -22,6 +22,11 @@ class CampaignReadinessTests(TestCase):
     def test_unapproved_campaign_does_not_accept_donations(self):
         root = Page.get_first_root_node()
         home = root.add_child(instance=HomePage(title="Test Home", slug="test-home"))
+        # The target must belong to the active Wagtail website; a campaign
+        # under any other site's root must now correctly return 404.
+        active_site = Site.objects.get(is_default_site=True)
+        active_site.root_page = home
+        active_site.save(update_fields=["root_page"])
         section = home.add_child(instance=SectionIndexPage(
             title="Test Causes", slug="test-causes", section_kind="campaigns"
         ))
