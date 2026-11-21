@@ -185,3 +185,69 @@ documents and sign off facts. Combining this workflow with the existing
 fundraising ledger, partnership pipeline, staff follow-ups and monthly CSV
 lets management assemble a traceable impact report instead of relying on
 page-view or click counts.
+
+## Release 4 — Lead response accountability and staff digest (November 2026)
+
+**Goal:** prevent partnership, volunteer and general website enquiries
+from being forgotten after an automated website acknowledgement.
+
+### Automatic targets for new public enquiries
+
+- New partnership/sponsorship enquiries: next working day.
+- New volunteer and general contact enquiries: within two working days.
+- Targets count Monday to Friday only. They do not account for public
+  holidays, and they are an internal scheduling goal rather than a promise.
+- Every valid new enquiry is still saved before the mission's immediate
+  private notification email is attempted; no automated outbound
+  replies or follow-up messages go to visitors.
+- Existing enquiries keep their current schedule and assignment unchanged.
+- Editors can change staff ownership, the target date and the stage under
+  Wagtail Snippets > Enquiries.
+
+### Wagtail workflow
+
+Under Growth & Impact, the follow-up section highlights:
+- **new and unassigned** incoming requests, sorted oldest first;
+- overdue and due-today open enquiries;
+- unscheduled requests that need a staff decision.
+- Links open the selected enquiry editor for direct assignment and follow-up.
+
+When an enquiry is contacted, update its stage and use **contacted_at** and
+the private staff notes for the actual communication. Do not mark a
+volunteer application as an accomplished placement unless that actually
+happened.
+
+### Internal daily summary
+
+A private systemd timer named
+`lightworld-hope-wagtail-staff-digest.timer` runs every day at 14:00 UTC.
+It reads the public production Wagtail settings and sends **at most one**
+internal summary to the configured mission notification mailbox only when
+there are new/unassigned, overdue, due-today or unscheduled open requests.
+
+The email lists aggregate counts and a link to the protected Wagtail Growth
+dashboard; it does not contain applicants' names, addresses or message
+bodies. It is not a mailing list and does not contact applicants.
+
+The delivery table prevents duplicate daily messages. If the SMTP server
+rejects delivery, the command leaves the day eligible for retry.
+
+To inspect without sending:
+
+    cd /home/lightworld/webapps/hope-wagtail
+    set -a
+    source /home/lightworld/private/hope-wagtail/production.env
+    source /home/lightworld/private/hope-wagtail/public-site.env
+    set +a
+    DJANGO_SETTINGS_MODULE=himsite.settings.production .venv/bin/python manage.py send_staff_digest
+
+To disable the scheduled notifications without affecting the website:
+
+    systemctl disable --now lightworld-hope-wagtail-staff-digest.timer
+
+Notes:
+- No current saved visitor enquiries were present when this release was
+  prepared; the digest should not send until actual actionable requests
+  arrive.
+- The local server uses UTC for this daily schedule. Adjust the timer if
+  the authorized mission mailbox needs another working-hours schedule.

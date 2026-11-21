@@ -22,6 +22,8 @@ def growth_dashboard(request):
     click_since = now - timedelta(days=30)
     new_since = now - timedelta(days=30)
     active_enquiries = Enquiry.objects.exclude(stage__in=("won", "closed"))
+    unscheduled = active_enquiries.filter(follow_up_on__isnull=True)
+    unassigned_new = active_enquiries.filter(stage="new", assigned_to__isnull=True)
     past_due = active_enquiries.filter(follow_up_on__lt=now.date())
     due_today = active_enquiries.filter(follow_up_on=now.date())
     follow_up_queue = active_enquiries.filter(
@@ -76,6 +78,9 @@ def growth_dashboard(request):
         "follow_up_overdue": past_due.count(),
         "follow_up_due_today": due_today.count(),
         "follow_up_unassigned": active_enquiries.filter(assigned_to__isnull=True).count(),
+        "follow_up_unscheduled": unscheduled.count(),
+        "new_leads_unassigned": unassigned_new.count(),
+        "new_leads_for_triage": unassigned_new.order_by("received_at")[:10],
         "follow_up_queue": follow_up_queue,
         "enquiries_month": Enquiry.objects.filter(received_at__gte=new_since).count(),
         "new_volunteers": Enquiry.objects.filter(kind="volunteer", received_at__gte=new_since).count(),
@@ -134,6 +139,17 @@ def download_growth_report(request):
         total = gifts.aggregate(value=Sum("amount"))["value"] or Decimal("0")
         rows.append(("verified_gifts",currency,gifts.count(),"gifts","Provider-reconciled only"))
         rows.append(("verified_amount",currency,f"{total:.2f}",currency,"Provider-reconciled only"))
+    rows.append((
+        "follow_up_unscheduled", "current_open",
+        Enquiry.objects.exclude(stage__in=("won","closed"))
+        .filter(follow_up_on__isnull=True).count(),
+        "enquiries","Open requests without a target follow-up date"
+    ))
+    rows.append((
+        "new_enquiries_unassigned", "current_open",
+        Enquiry.objects.filter(stage="new",assigned_to__isnull=True).count(),
+        "enquiries","Current unassigned new enquiries, not monthly acquisitions"
+    ))
     rows.append((
         "follow_up_overdue","current_open",
         Enquiry.objects.exclude(stage__in=("won", "closed"))

@@ -18,6 +18,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 
 from .models import Enquiry, NewsletterSubscriber, SubmissionAttempt, SupportClick, CampaignPage, SiteIdentity
 from .mail_config import delivery_enabled, unsubscribe_link
+from .lead_ops import follow_up_target
 
 
 class EnquiryForm(forms.Form):
@@ -85,6 +86,7 @@ def submit_enquiry(request):
         subject=data.get("subject", "").strip(),
         organization=data.get("organization", "").strip(),
         message=data["message"].strip(),
+        follow_up_on=follow_up_target(timezone.localdate(),kind),
     )
     # The database record is durable even when outgoing mail is unavailable.
     # Never write enquiry message bodies into server mail logs.

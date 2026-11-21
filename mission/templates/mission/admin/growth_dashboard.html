@@ -139,7 +139,25 @@
       </section>
     </div>
     <h2 style="font-size:1.5rem;margin:35px 0 12px">Follow-up queue</h2>
-    <p><strong>{{ follow_up_overdue }} overdue</strong> · <strong>{{ follow_up_due_today }} due today</strong> · {{ follow_up_unassigned }} open requests not yet assigned.</p>
+    <p><strong>{{ follow_up_overdue }} overdue</strong> · <strong>{{ follow_up_due_today }} due today</strong> · <strong>{{ new_leads_unassigned }} new, unassigned</strong> · {{ follow_up_unscheduled }} without a follow-up date.</p>
+    <p style="font-size:13px;color:#546b6b">New partnership requests receive an internal target of one working day; new volunteer and general enquiries receive two working days. These are operational targets, not guarantees to visitors.</p>
+    {% if new_leads_for_triage %}
+    <h3>New requests awaiting assignment</h3>
+    <div style="overflow-x:auto">
+      <table style="width:100%">
+        <thead><tr><th align="left">Received</th><th align="left">Category</th><th align="left">Contact</th><th align="left">Internal target</th><th align="left">Action</th></tr></thead>
+        <tbody>{% for lead in new_leads_for_triage %}
+          <tr>
+            <td>{{ lead.received_at|date:"j M Y" }}</td>
+            <td>{{ lead.get_kind_display }}</td>
+            <td>{{ lead.name }}</td>
+            <td>{{ lead.follow_up_on|date:"j M Y"|default:"Set date" }}</td>
+            <td><a href="/admin/snippets/mission/enquiry/edit/{{ lead.pk }}/">Assign and follow up</a></td>
+          </tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    {% endif %}
     <p>Assign an owner and a next-contact date in the Enquiries editor. No follow-up email is sent automatically.</p>
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse">

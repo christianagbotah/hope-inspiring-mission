@@ -635,3 +635,18 @@ class ImpactResult(models.Model):
 
     def __str__(self):
         return f"{self.outcome_date}: {self.label} ({self.quantity} {self.unit})"
+
+class StaffDigestDelivery(models.Model):
+    """De-duplication record for staff-only daily triage notification.
+
+    Contains no names, addresses, visitor messages or donor details.
+    """
+    digest_date = models.DateField(unique=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-digest_date"]
+
+    def __str__(self):
+        return f"Internal lead summary {self.digest_date}"

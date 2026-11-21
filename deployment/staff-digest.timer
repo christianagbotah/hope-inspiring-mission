@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Hope Mission internal enquiry response summary
+
+[Timer]
+OnCalendar=*-*-* 14:00:00 UTC
+Persistent=true
+RandomizedDelaySec=3m
+Unit=lightworld-hope-wagtail-staff-digest.service
+
+[Install]
+WantedBy=timers.target
