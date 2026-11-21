@@ -440,3 +440,34 @@ using or dropping the shared PostgreSQL test database:
 
 The test configuration accepts the historical QA hostnames for existing test
 requests only. It is never used by the production systemd service.
+
+## Release 9 — Editable official branding, archival editorial cleanup, private GitHub source
+
+- The archived Hope Inspiring Mission tree emblem already exists in the Wagtail image library; it is the same 512×512 artwork as the static tree mark used in the original public header. Set it as both the editable **site logo** and **site favicon** under Wagtail Settings → Hope Inspiring Mission details. This is a reversible CMS setting; no new logo is invented.
+- Header, footer, favicon, Apple touch icon and shortcut icon all read these CMS fields, while static assets remain fallbacks if an editor clears either field.
+- `mission.brand_tests` checks consistent editable branding and fallback behaviour with temporary test media, without altering production assets.
+- `manage.py refresh_archival_summaries` previews five source-grounded improvements to short summaries on an archived fundraising cause, three 2020 articles and a 2021 event listing. `--apply` publishes them only when the imported title, summary, search description and latest draft body match the expected original. Existing staff edits cause a hard stop; dates and fundraising approvals are never changed.
+- Source repository: https://github.com/christianagbotah/hope-inspiring-mission — **private**. Keep the repo private and push only committed application source, never `var/`, production `.env` files, media, user records, backups, credentials or database dumps.
+- The VPS runs only checked-out application code and its existing virtual environment; do not retain multiple release directory copies merely for rollback. GitHub provides source versioning; independently tested encrypted database/media backups remain essential and must not be uploaded to the code repository.
+
+### Production handover still requires organisational inputs
+
+1. The authorised NGO representative must supply the actual GA4 measurement ID and Search Console verification token; do not fabricate these or claim measured traffic.
+2. Campaign-specific fundraising must remain unapproved until written budget, funding purpose and verified recipient/payment URL are entered and authorised; do not invent collected gifts.
+3. Approved impact measures, programme photos with suitable consent, current news and scheduled future events must be supplied and published through Wagtail.
+4. Independently verify delivery to the mission's intended inbox and that staff follow up on new enquiries and subscription requests.
+5. Keep the public SEO audit, backups, monthly impact report, and disk-capacity checks in the operating routine.
+
+### Safe verification
+
+```sh
+DJANGO_SETTINGS_MODULE=himsite.settings.test .venv/bin/python manage.py test \
+    mission.tests mission.growth_tests mission.growth_followup_tests \
+    mission.impact_tests mission.lead_ops_tests mission.monthly_report_tests \
+    mission.outreach_tests mission.sponsor_brief_tests mission.editorial_health_tests \
+    mission.brand_tests home.tests --noinput
+DJANGO_SETTINGS_MODULE=himsite.settings.production .venv/bin/python manage.py check
+DJANGO_SETTINGS_MODULE=himsite.settings.production .venv/bin/python manage.py refresh_archival_summaries
+```
+
+Only the explicitly requested `refresh_archival_summaries --apply` mutates archived content; all commands above are read-only or use isolated SQLite test data.

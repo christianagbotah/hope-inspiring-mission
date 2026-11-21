@@ -54,7 +54,11 @@
   <link rel="icon" type="image/png" sizes="48x48" href="{% static 'img/favicon-48.png' %}">
   <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}">
 {% endif %}
+{% if settings.mission.SiteIdentity.site_favicon %}
+<link rel="shortcut icon" type="image/png" href="{{ favicon_image.url }}">
+{% else %}
 <link rel="shortcut icon" href="{% static 'img/favicon.ico' %}">
+{% endif %}
 <link rel="stylesheet" href="{% static 'css/site.css' %}">
 <link rel="stylesheet" href="{% static 'css/slider.css' %}">
 <link rel="stylesheet" href="{% static 'css/mission.css' %}">
@@ -97,7 +101,12 @@
 <footer class="site-footer">
 <div class="container footer-grid">
 <div class="footer-about"><a class="footer-brand" href="/">
-<img class="footer-tree-logo" src="{% static 'img/tree-emblem.png' %}" width="45" height="45" alt="" loading="lazy">
+{% if settings.mission.SiteIdentity.site_logo %}
+  {% image settings.mission.SiteIdentity.site_logo fill-72x72 format-png as footer_logo %}
+  <img class="footer-tree-logo" src="{{ footer_logo.url }}" width="45" height="45" alt="" loading="lazy">
+{% else %}
+  <img class="footer-tree-logo" src="{% static 'img/tree-emblem.png' %}" width="45" height="45" alt="" loading="lazy">
+{% endif %}
 <span class="footer-brand-text">HOPE <span>INSPIRING MISSION</span></span></a>
 <p>{{ settings.mission.SiteIdentity.footer_text|default:"Supporting education, discipleship and community empowerment in Ghana and beyond." }}</p>
 <div class="footer-social">
