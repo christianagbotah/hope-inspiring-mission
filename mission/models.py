@@ -669,3 +669,75 @@ class StaffDigestDelivery(models.Model):
 
     def __str__(self):
         return f"Internal lead summary {self.digest_date}"
+
+@register_snippet
+class WebsiteExpense(models.Model):
+    """Staff-reconciled website operating expenditure; never inferred from traffic."""
+    CATEGORY_CHOICES = [
+        ("domain", "Domain renewal"),
+        ("hosting", "Hosting / server"),
+        ("development", "Development and maintenance"),
+        ("outreach", "Approved outreach / advertising"),
+        ("other", "Other website operating cost"),
+    ]
+    STATUS_CHOICES = [
+        ("draft", "Draft / awaiting supporting evidence"),
+        ("verified", "Verified against an expense record"),
+    ]
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
+    vendor = models.CharField(max_length=120, help_text="Provider or invoice issuer")
+    incurred_on = models.DateField(default=timezone.localdate)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency_code = models.CharField(
+        max_length=3, choices=[("USD", "USD"), ("GHS", "₵")], default="USD"
+    )
+    reference = models.CharField(
+        max_length=125, unique=True, null=True, blank=True,
+        help_text="Unique invoice or receipt reference; never a card number or password"
+    )
+    evidence_note = models.TextField(
+        blank=True,
+        help_text="PRIVATE: where a staff member can verify the actual invoice or receipt"
+    )
+    status = models.CharField(
+        max_length=12, choices=STATUS_CHOICES, default="draft", db_index=True
+    )
+    verified_at = models.DateTimeField(null=True, blank=True, editable=False)
+    panels = [
+        FieldPanel("category"), FieldPanel("vendor"),
+        FieldPanel("incurred_on"), FieldPanel("amount"),
+        FieldPanel("currency_code"), FieldPanel("reference"),
+        FieldPanel("evidence_note"), FieldPanel("status"),
+    ]
+
+    def clean(self):
+        super().clean()
+        from django.core.exceptions import ValidationError
+        errors = {}
+        if self.amount is None or self.amount <= 0:
+            errors["amount"] = "Website expense must be greater than zero."
+        if self.status == "verified":
+            if not (self.reference or "").strip():
+                errors["reference"] = "A verified cost must have a source reference."
+            if len((self.evidence_note or "").strip()) < 15:
+                errors["evidence_note"] = "Describe where the actual invoice can be verified."
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if self.status == "verified":
+            self.full_clean()
+            if not self.verified_at:
+                self.verified_at = timezone.now()
+        else:
+            self.verified_at = None
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"verified_at"}
+        return super().save(*args, **kwargs)
+
+    class Meta:
+        ordering = ["-incurred_on", "-pk"]
+        indexes = [models.Index(fields=["status", "currency_code", "incurred_on"])]
+
+    def __str__(self):
+        return f"{self.get_category_display()}: {self.currency_code} {self.amount}"

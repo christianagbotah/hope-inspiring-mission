@@ -4,6 +4,7 @@ from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 from .growth_views import growth_dashboard, download_growth_report
 from .outreach_views import outreach_toolkit
+from .report_views import monthly_management_report
 
 
 class GrowthMenuItem(MenuItem):
@@ -16,6 +17,7 @@ def growth_admin_urls():
     return [
         path("growth/", growth_dashboard, name="mission_growth_dashboard"),
         path("growth/export.csv", download_growth_report, name="mission_growth_export"),
+        path("growth/report/", monthly_management_report, name="mission_monthly_management_report"),
         path("outreach/", outreach_toolkit, name="mission_outreach_toolkit"),
     ]
 

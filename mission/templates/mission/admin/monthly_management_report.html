@@ -1,0 +1,107 @@
+{% load static humanize %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Hope Mission — Management Report {{ selected.month_label }}</title>
+<link rel="stylesheet" href="{% static 'css/monthly-report.css' %}">
+</head>
+<body>
+<nav class="report-controls" aria-label="Management report controls">
+ <a href="/admin/growth/">Back to Growth &amp; Impact</a>
+ <a href="/admin/growth/export.csv?month={{ selected.month|date:'Y-m' }}">Monthly data (CSV)</a>
+ <form method="get" action="/admin/growth/report/">
+  <label for="month-select">Reporting month</label>
+  <input id="month-select" type="month" name="month" required value="{{ selected.month|date:'Y-m' }}" max="{{ today|date:'Y-m' }}">
+  <button type="submit">View</button>
+ </form>
+ <button type="button" id="him-report-print">Print / Save PDF</button>
+</nav>
+<main class="report-page">
+<header class="report-brand">
+ <img src="{% static 'img/tree-emblem.png' %}" width="62" height="62" alt="">
+ <div><strong>HOPE INSPIRING MISSION</strong><span>Private management report • Website productivity</span></div>
+</header>
+<p class="eyebrow">MONTHLY PERFORMANCE</p>
+<h1>{{ selected.month_label }}</h1>
+<p class="subtitle">Supporter enquiries, verified gifts, recorded operating expenses and reviewed programme outcomes, based only on data actually entered in Wagtail.</p>
+<div class="pills">
+ <span>{% if is_current_month %}Month to date — incomplete{% else %}Full calendar month{% endif %}</span>
+ <span>Generated {{ today|date:"j F Y" }}</span>
+ <span>Management only</span>
+</div>
+{% if not selected.measurement_available %}
+ <div class="warning"><strong>No pre-launch baseline.</strong> Growth tracking began on 20 November 2026. Empty counts for earlier periods must not be interpreted as no historical activity.</div>
+{% elif selected.partial_baseline %}
+ <div class="warning"><strong>Partial baseline.</strong> Tracking began on 20 November 2026. Events before then may not have been recorded in this module.</div>
+{% endif %}
+<h2>1. Supporter activity recorded</h2>
+<div class="metrics">
+ <section><span>Total enquiries</span><strong>{% if selected.measurement_available %}{{ selected.enquiries }}{% else %}—{% endif %}</strong><small>{{ comparisons.enquiries }}</small></section>
+ <section><span>Partnership enquiries</span><strong>{% if selected.measurement_available %}{{ selected.leads_by_kind.partnership }}{% else %}—{% endif %}</strong><small>{{ comparisons.partnerships }}</small></section>
+ <section><span>Volunteer applications</span><strong>{% if selected.measurement_available %}{{ selected.leads_by_kind.volunteer }}{% else %}—{% endif %}</strong><small>{{ comparisons.volunteers }}</small></section>
+ <section><span>Outbound giving clicks</span><strong>{% if selected.measurement_available %}{{ selected.support_clicks }}{% else %}—{% endif %}</strong><small>Not donations • {{ comparisons.outbound_clicks }}</small></section>
+ <section><span>Approved activity records</span><strong>{% if selected.measurement_available %}{{ selected.approved_impact_records }}{% else %}—{% endif %}</strong><small>Not unique beneficiaries • {{ comparisons.impact_records }}</small></section>
+ <section><span>Pages first published in Wagtail</span><strong>{% if selected.measurement_available %}{{ selected.new_pages_published }}{% else %}—{% endif %}</strong><small>Includes site migration and imported pages</small></section>
+</div>
+<p class="fine">Recorded actions do not establish unique visitors, social media reach, or donations caused by the website.</p>
+<h2>2. Recorded funds and running costs</h2>
+<p class="fine">Amounts remain in their original currencies. Verified gifts may have originated outside the website. Expense totals include only records entered and checked by staff, not every expense the organization may have paid.</p>
+<div class="two-columns">
+{% for line in money_rows %}
+<section class="money">
+ <h3>{{ line.currency }} ({{ line.symbol }})</h3>
+ {% if selected.measurement_available %}
+ <table><tbody>
+  <tr><td>Provider-verified gifts</td><td><strong>{{ line.symbol }}{{ line.gifts.total|floatformat:2|intcomma }}</strong> ({{ line.gifts.count }})</td></tr>
+  <tr><td>Recorded website expenditure</td><td>{% if line.has_recorded_costs %}<strong>{{ line.symbol }}{{ line.costs.total|floatformat:2|intcomma }}</strong> ({{ line.costs.count }}){% else %}No expenses recorded{% endif %}</td></tr>
+ </tbody></table>
+ <small>{{ line.gift_comparison }}</small>
+ {% else %}<p>No reliable historical baseline.</p>{% endif %}
+</section>
+{% endfor %}
+</div>
+<h2>3. Outreach and enquiries</h2>
+<div class="two-columns">
+<section>
+<h3>Visitor-supplied referral tags</h3>
+<table><thead><tr><th>Source label</th><th>Enquiries</th></tr></thead><tbody>
+{% if selected.measurement_available %}
+ {% for item in selected.sources %}<tr><td>{{ item.label }}</td><td>{{ item.total }}</td></tr>
+ {% empty %}<tr><td colspan="2">No tagged enquiries recorded</td></tr>{% endfor %}
+{% else %}<tr><td colspan="2">No baseline</td></tr>{% endif %}
+</tbody></table>
+<p class="fine">Referral labels are self-submitted, not independently validated.</p>
+</section>
+<section>
+<h3>Outbound payment-page clicks</h3>
+<table><thead><tr><th>Channel</th><th>Clicks</th></tr></thead><tbody>
+ <tr><td>PayPal</td><td>{% if selected.measurement_available %}{{ selected.paypal_clicks }}{% else %}—{% endif %}</td></tr>
+ <tr><td>Cash App</td><td>{% if selected.measurement_available %}{{ selected.cashapp_clicks }}{% else %}—{% endif %}</td></tr>
+ <tr><td>Campaign page</td><td>{% if selected.measurement_available %}{{ selected.campaign_clicks }}{% else %}—{% endif %}</td></tr>
+</tbody></table>
+<p class="fine">A click is not a completed payment; repeat clicks may be counted.</p>
+</section>
+</div>
+<h2>4. Subscriber and partnership follow-through</h2>
+<div class="metrics">
+ <section><span>Subscribers joining this month, still active</span><strong>{% if selected.measurement_available %}{{ selected.new_active_subscribers }}{% else %}—{% endif %}</strong></section>
+ <section><span>Partnership enquiries from month now established</span><strong>{% if selected.measurement_available %}{{ selected.partnership_established_now }}{% else %}—{% endif %}</strong><small>Status as of report generation</small></section>
+ <section><span>Enquiries from month still open</span><strong>{% if selected.measurement_available %}{{ selected.open_from_month }}{% else %}—{% endif %}</strong><small>Current open status, not historic snapshot</small></section>
+</div>
+<h2>5. Management actions to consider now</h2>
+<p class="fine">These are live operational statuses on {{ today|date:"j F Y" }}, not historical records from the selected month.</p>
+{% for item in readiness %}
+ <section class="task"><div><strong>{{ item.label }}</strong><span>{{ item.value }}</span></div>
+ {% if item.needs_attention %}<p><b>Suggested next action:</b> {{ item.action }}</p>{% else %}<p>No immediate issue indicated by the currently recorded data.</p>{% endif %}
+ </section>
+{% endfor %}
+<h2>6. Measurement limits</h2>
+<p class="fine">This is not an audit or financial return-on-investment statement. It cannot reconstruct pre-launch activity, count people who never submitted a form, identify all gifts outside this ledger, prove that a donation was caused by the website, or establish unique beneficiaries across repeated activities. Incomplete expense records do not mean zero website costs. Use real Google Analytics and Search Console properties for traffic and search visibility once the organization has connected them with appropriate consent.</p>
+<footer>HOPE INSPIRING MISSION • CONFIDENTIAL MANAGEMENT USE <span>{{ selected.month|date:"Y-m" }} • Generated {{ today|date:"j F Y" }}</span></footer>
+</main>
+<script src="{% static 'js/monthly-report.js' %}" defer></script>
+</body>
+</html>

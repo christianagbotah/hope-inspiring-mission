@@ -308,3 +308,55 @@ without requiring a Google Analytics account or setting a tracking cookie.
 The toolkit does NOT post to social networks, send marketing campaigns or
 generate fake followers. Those actions remain under the control of the
 mission's authorized staff.
+
+## Release 6 — Monthly client management and operating-cost reporting
+
+The Wagtail Growth dashboard now links to a confidential,
+print-friendly **Monthly Management Report**:
+
+    https://www.hopeinspiringmission.org/admin/growth/report/
+
+After signing in as a superuser:
+1. Select the reporting month (future months cannot be requested).
+2. Inspect the real activity recorded in the Wagtail database.
+3. Click **Print / Save PDF** to print or save a PDF using the browser,
+   then share only with the mission's authorized management.
+4. Optionally use the existing monthly CSV export for raw, privacy-safe
+   metric definitions and reconciliation.
+5. Review the actionable follow-up list and assign any outstanding cases.
+
+### Operating-cost record entry
+
+Under Wagtail Snippets > Website expenses, staff can enter a real domain,
+hosting, maintenance or outreach expense with its provider, currency,
+invoice date and amount. Enter the actual original currency, not a guessed
+conversion. New entries begin as *Draft*. Before marking an entry
+*Verified*, check the actual invoice and add the private reference and
+a note about where supporting evidence can be found. No real receipt
+details were supplied or prepopulated by this development.
+
+**Important measurement definitions:**
+- Provider-verified gifts **may include money originating outside the
+  website**. They must not be described as website-generated revenue.
+- Expenses reflect only invoices entered and confirmed by staff.
+  A report showing no verified expenses does not mean renewal is free.
+- Gifts and costs are displayed in separate USD and ₵ columns.
+  No currency conversion or misleading blended ROI is calculated.
+- Enquiries are counted when the website receives the form. Referral
+  labels are self-submitted, not proof of their actual acquisition channel.
+- Giving-page clicks are not confirmed payments.
+- A "partnership established" count uses the lead's **current** staff-set
+  stage and should not be presented as a historical signing date.
+- Approved impact records count documented activity records, never the
+  total number of unique beneficiaries across programmes.
+- Content publishing is based on Wagtail's initial publication date,
+  so imported articles may be shown as newly published by the rebuilt site.
+- November 2026 is a **partial baseline**; tracking began on November 20,
+  2026 and cannot reconstruct outcomes that were never recorded.
+- The management report has superuser-only access, private no-store
+  responses, and contains aggregate counts without visitor names,
+  addresses, message bodies or internal evidence notes.
+
+The report supports client-retention discussions by distinguishing
+documented value, staff activity and unmeasured opportunities, rather
+than making unsupported claims about "profit from the website".
