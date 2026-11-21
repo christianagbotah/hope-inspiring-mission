@@ -1,0 +1,43 @@
+:root{color-scheme:light;--ink:#153f44;--accent:#196d5d;--muted:#60756e;--line:#d6e5dd}
+*{box-sizing:border-box}
+body{margin:0;background:#edf3ef;color:var(--ink);font:15px/1.65 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+a{color:#136858}
+.brief-toolbar{max-width:960px;margin:22px auto 0;padding:0 12px;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.brief-toolbar a,.brief-toolbar button{border:1px solid #b6d2c4;border-radius:7px;background:#fff;color:#14584d;text-decoration:none;padding:9px 14px;min-height:40px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.brief-toolbar button{background:#236f5f;color:#fff;border-color:#236f5f}
+.sponsor-sheet{max-width:960px;width:calc(100% - 24px);background:#fff;margin:20px auto 70px;border-radius:12px;padding:34px 42px;border:1px solid #d4e2d9;box-shadow:0 20px 48px #1c423611}
+.sponsor-brand{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--line);padding-bottom:20px;flex-wrap:wrap}
+.sponsor-brand img{width:62px;height:62px;object-fit:contain}
+.brand-names{flex:1;min-width:170px}
+.brand-names strong{display:block;font-size:19px;line-height:1.2;letter-spacing:.018em}
+.brand-names span{color:var(--muted);font-size:11px;display:block;margin-top:5px}
+.brand-document{font-weight:800;letter-spacing:.13em;color:var(--accent);font-size:10px;text-align:right}
+.sponsor-intro{padding:28px 0 23px}
+.sponsor-eyebrow{font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);font-size:12px}
+.sponsor-intro h1{font-size:clamp(2rem,4.1vw,3.5rem);line-height:1.13;letter-spacing:-.03em;margin:9px 0 13px}
+.sponsor-summary{font-size:1.1rem;color:#506b66;margin:0 0 17px;max-width:790px}
+.sponsor-tags{display:flex;flex-wrap:wrap;gap:9px}
+.sponsor-tags span{background:#eaf3ee;color:#236a59;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700}
+.sponsor-cover{width:100%;height:250px;border-radius:8px;overflow:hidden;background:#ecf1ed;margin:0 0 25px}
+.sponsor-cover img{height:100%;width:100%;object-fit:cover}
+.sponsor-body{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.sponsor-body h2,.sponsor-options h2,.sponsor-contact h2{font-size:clamp(1.27rem,2.4vw,1.75rem);line-height:1.27;margin:0 0 10px}
+.sponsor-body p{margin:0 0 12px;color:#465f5a}
+.sponsor-read-more{font-size:12px;overflow-wrap:anywhere}
+.sponsor-funding{background:#f0f7f2;border-radius:9px;padding:21px;border:1px solid #d7e7dc}
+.sponsor-note{font-size:12px;color:#677772!important;margin-top:11px!important}
+.sponsor-options{margin:28px 0;border-top:1px solid var(--line);padding-top:23px}
+.option-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.option-grid>div{border:1px solid var(--line);padding:14px;border-radius:9px}
+.option-grid strong{font-size:14px}
+.option-grid p{font-size:12px;line-height:1.55;color:#506b65;margin:6px 0 0}
+.sponsor-contact{display:flex;align-items:center;gap:20px;justify-content:space-between;background:#e9f3ed;padding:23px;border-radius:10px}
+.sponsor-contact>div{flex:1;min-width:0}
+.sponsor-contact p{margin:4px 0 0;font-size:13px;color:#4f6b65}
+.sponsor-url{font-size:11px!important;overflow-wrap:anywhere}
+.sponsor-contact-button{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:12px 19px;background:#1d6a57;color:#fff;border-radius:7px;text-decoration:none;font-weight:750;font-size:13px;min-height:44px;max-width:240px}
+.sponsor-contact-button:hover{background:#155342;color:#fff}
+.sponsor-sheet footer{margin-top:22px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11px;color:#657b75}
+@media(max-width:700px){.sponsor-sheet{padding:23px 18px}.sponsor-body{grid-template-columns:1fr;gap:12px}.option-grid{grid-template-columns:1fr}.sponsor-cover{height:200px}.sponsor-contact{display:block}.sponsor-contact-button{margin-top:14px;max-width:none;width:100%}.brand-document{width:100%;text-align:left}.brief-toolbar{padding:0 12px}}
+@page{size:A4;margin:12mm}
+@media print{html,body{background:#fff;font-size:11px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.brief-toolbar{display:none!important}.sponsor-sheet{margin:0;padding:0;width:100%;max-width:none;border:0;border-radius:0;box-shadow:none}.sponsor-brand{padding-bottom:9px}.sponsor-brand img{width:44px;height:44px}.sponsor-intro{padding:16px 0}.sponsor-intro h1{font-size:31px}.sponsor-summary{font-size:13px;margin-bottom:8px}.sponsor-cover{height:140px;margin-bottom:14px}.sponsor-body{grid-template-columns:1fr 1fr;gap:16px}.sponsor-body p{font-size:11px;margin-bottom:7px}.sponsor-funding{padding:12px}.sponsor-options{margin:14px 0;padding-top:13px}.option-grid{grid-template-columns:repeat(3,1fr);gap:7px}.option-grid>div{padding:9px}.option-grid p{font-size:10px}.sponsor-contact{padding:13px}.sponsor-contact h2{font-size:17px}.sponsor-contact-button{max-width:170px}.sponsor-sheet footer{margin-top:11px;padding-top:8px}a{text-decoration:none}section,.option-grid>div{break-inside:avoid}}

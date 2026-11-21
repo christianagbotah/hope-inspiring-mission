@@ -47,22 +47,26 @@
     <p>Campaign giving is deliberately blocked until the mission approves a real goal, use-of-funds explanation, photograph, summary and provider destination. There is no automatically invented target or revenue.</p>
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse">
-        <thead><tr><th align="left">Campaign</th><th align="left">Readiness</th><th align="left">Missing information</th><th align="left">Action</th></tr></thead>
+        <thead><tr><th align="left">Campaign</th><th align="left">Readiness</th><th align="left">Partnership enquiries</th><th align="left">Missing information</th><th align="left">Action</th></tr></thead>
         <tbody>
           {% for item in campaign_checklist %}
             <tr>
               <td>{{ item.page.title }}</td>
               <td>{% if item.ready %}<strong>Approved for giving</strong>{% else %}Not ready{% endif %}</td>
+              <td>{{ item.enquiries }}</td>
               <td>
                 {% for missing in item.missing %}{{ missing }}{% if not forloop.last %}, {% endif %}
                 {% empty %}
                   {% if item.approved %}All checks passed{% else %}Awaiting final mission approval{% endif %}
                 {% endfor %}
               </td>
-              <td><a href="/admin/pages/{{ item.page.pk }}/edit/">Review campaign</a></td>
+              <td>
+                <a href="/admin/pages/{{ item.page.pk }}/edit/">Review campaign</a> ·
+                <a href="/sponsor/campaign/{{ item.page.pk }}/" target="_blank" rel="noopener noreferrer">Sponsor brief ↗</a>
+              </td>
             </tr>
           {% empty %}
-            <tr><td colspan="4">No fundraising campaigns published yet.</td></tr>
+            <tr><td colspan="5">No fundraising campaigns published yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>

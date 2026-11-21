@@ -14,7 +14,7 @@ from wagtail.blocks import CharBlock, RichTextBlock, BlockQuoteBlock, StructBloc
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageBlock
-from wagtail.models import Page, Orderable
+from wagtail.models import Page, Orderable, Site
 from wagtail.search import index
 from wagtail.snippets.models import register_snippet
 from modelcluster.fields import ParentalKey
@@ -266,6 +266,25 @@ class PartnershipPage(ContentPage):
     parent_page_types = ["home.HomePage"]
     subpage_types = []
 
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        site = Site.find_for_request(request)
+        campaigns = list(
+            CampaignPage.objects.live()
+            .filter(path__startswith=site.root_page.path)
+            .order_by("title")
+        ) if site else []
+        requested = request.GET.get("project", "")
+        selected_id = (
+            int(requested) if len(requested) <= 16
+            and requested.isdecimal() else None
+        )
+        context["sponsorable_campaigns"] = campaigns
+        selected = next((c for c in campaigns if c.pk == selected_id), None)
+        context["selected_campaign_id"] = selected.pk if selected else None
+        context["selected_campaign"] = selected
+        return context
+
 
 class ImpactReportPage(Page):
     """Impact claims must be documented and separately approved before display."""
@@ -395,6 +414,11 @@ class Enquiry(models.Model):
     phone = models.CharField(max_length=40, blank=True)
     subject = models.CharField(max_length=180, blank=True)
     organization = models.CharField(max_length=180, blank=True)
+    interested_campaign = models.ForeignKey(
+        "mission.CampaignPage", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="sponsorship_enquiries",
+        help_text="Published mission campaign the prospective partner selected. A general enquiry may leave this blank."
+    )
     stage = models.CharField(max_length=24, choices=STAGE_CHOICES, default="new", db_index=True)
     SOURCE_CHOICES = [
         ("unattributed", "Unattributed"),
@@ -434,7 +458,7 @@ class Enquiry(models.Model):
     read = models.BooleanField(default=False)
     panels = [FieldPanel("kind"), FieldPanel("name"), FieldPanel("email"),
               FieldPanel("phone"), FieldPanel("subject"), FieldPanel("organization"),
-              FieldPanel("stage"), FieldPanel("referral_source"),
+              FieldPanel("interested_campaign"), FieldPanel("stage"), FieldPanel("referral_source"),
               FieldPanel("outreach_campaign"), FieldPanel("assigned_to"),
               FieldPanel("follow_up_on"), FieldPanel("contacted_at"),
               FieldPanel("staff_notes"), FieldPanel("message"), FieldPanel("read")]

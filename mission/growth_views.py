@@ -30,9 +30,20 @@ def growth_dashboard(request):
         follow_up_on__lte=now.date()
     ).select_related("assigned_to").order_by("follow_up_on", "received_at")[:12]
     live_campaigns = list(CampaignPage.objects.live().order_by("title")[:40])
+    campaign_enquiry_counts = {
+        row["interested_campaign_id"]: row["count"]
+        for row in (
+            Enquiry.objects.filter(
+                kind="partnership", interested_campaign_id__isnull=False
+            )
+            .values("interested_campaign_id")
+            .annotate(count=Count("pk"))
+        )
+    }
     campaign_checklist = [
         {"page": campaign, "missing": campaign.readiness_missing,
-         "approved": campaign.funding_approved, "ready": campaign.ready_for_giving}
+         "approved": campaign.funding_approved, "ready": campaign.ready_for_giving,
+         "enquiries": campaign_enquiry_counts.get(campaign.pk, 0)}
         for campaign in live_campaigns
     ]
 
@@ -146,6 +157,19 @@ def download_growth_report(request):
         rows.append((
             "enquiry_referral_tag",row["referral_source"],row["count"],
             "enquiries","Visitor-submitted outreach tags; not independently verified"
+        ))
+    for row in (
+        Enquiry.objects.filter(
+            kind="partnership", interested_campaign_id__isnull=False,
+            received_at__gte=start, received_at__lt=end
+        )
+        .values("interested_campaign__slug")
+        .annotate(count=Count("pk"))
+    ):
+        rows.append((
+            "campaign_partnership_enquiries",
+            row["interested_campaign__slug"], row["count"],
+            "enquiries", "Selected published campaign, not a sponsorship agreement"
         ))
     for currency in ("USD", "GHS"):
         gifts = VerifiedGift.objects.filter(

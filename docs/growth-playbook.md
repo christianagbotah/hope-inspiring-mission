@@ -360,3 +360,39 @@ details were supplied or prepopulated by this development.
 The report supports client-retention discussions by distinguishing
 documented value, staff activity and unmeasured opportunities, rather
 than making unsupported claims about "profit from the website".
+
+## Release 7 — Campaign-specific corporate sponsorship briefings
+
+The three published donation causes now have responsible sponsorship discussion materials while financial details remain unverified. The mission can approach potential corporate, church, individual and in-kind sponsors about its programmes without inventing a budget or prematurely taking campaign-specific payments.
+
+### New public sponsorship briefings
+
+Each published CampaignPage has a printable page at /sponsor/campaign/<campaign-id>/.
+The three original causes are currently numbered 21, 22, and 23.
+
+The briefing uses the existing Wagtail campaign title, summary, cover image and the mission's official tree emblem. It includes general collaboration options and a link to a campaign-specific partnership enquiry.
+
+- The briefing is not a signed proposal, invoice, proof of impact or financial pledge.
+- Until a campaign is explicitly approved for online giving, no goal, amount or payment instructions appear in the public briefing.
+- After authorized staff complete the budget and use-of-funds checks and approve giving, only the approved goal and programme-specific use of funds may appear.
+- Staff can print the page or save a PDF with the browser's Print / Save PDF feature.
+- Unpublished campaigns and pages outside the requested Wagtail website are not exposed.
+- The briefing has a noindex header so search engines favor the canonical published campaign page rather than duplicating the same content.
+
+### Campaign-linked sponsorship enquiry
+
+Each public briefing opens /partner-with-us/ and preselects the corresponding published campaign. The prospect can change that selection or choose a general partnership. Only a valid published campaign is accepted by the server, and the selected campaign is stored with the private Enquiry record.
+
+The Growth & Impact dashboard campaign table shows the number of partnership enquiries associated with each campaign. The monthly CSV includes aggregate campaign interest without names, emails or message bodies.
+
+### How staff can use the feature
+
+1. Review the three published campaigns in Wagtail and confirm all descriptions and images.
+2. Open the Outreach Toolkit or Growth dashboard and preview each one-page sponsorship briefing.
+3. Print or save it as a PDF to discuss with suitable corporate CSR officers and potential sponsors.
+4. Share the specific briefing link. The recipient can click directly into the targeted partnership form.
+5. Assign the incoming enquiry to a staff member, agree follow-up and record actual outcomes.
+6. Before accepting campaign-specific funds, confirm budget, intended beneficiaries, use of funds and destination account with the authorized mission officer.
+7. Record only externally reconciled payments as verified gifts.
+
+This is outreach infrastructure, not a claim that any campaign budget has been approved or that any sponsorship revenue has been earned.

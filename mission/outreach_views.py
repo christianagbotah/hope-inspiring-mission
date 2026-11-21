@@ -74,6 +74,8 @@ def outreach_toolkit(request):
                 "share_whatsapp": "https://wa.me/?text=" + quote(message, safe=""),
                 "share_linkedin": "https://www.linkedin.com/sharing/share-offsite/?url="
                     + quote(public_url, safe=""),
+                "sponsor_brief_url": root + "/sponsor/campaign/" + str(page.pk) + "/"
+                    if isinstance(page, CampaignPage) else None,
                 "approved_to_fundraise": bool(getattr(page, "ready_for_giving", False)),
                 "is_campaign": isinstance(page, CampaignPage),
             })

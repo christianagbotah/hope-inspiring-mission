@@ -7,12 +7,14 @@ from wagtail import urls as wagtail_urls
 from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.contrib.sitemaps.views import sitemap
 from mission import views as mission_views
+from mission.sponsor_views import sponsor_campaign_brief
 from search import views as search_views
 
 urlpatterns = [
     path("healthz/", mission_views.healthcheck, name="healthcheck"),
     path("robots.txt", mission_views.robots, name="robots"),
     path("sitemap.xml", sitemap, name="sitemap"),
+    path("sponsor/campaign/<int:campaign_id>/", sponsor_campaign_brief, name="sponsor_campaign_brief"),
     path("support/<str:channel>/", mission_views.outgoing_support, name="outgoing_support"),
     path("support/campaign/<int:campaign_id>/", mission_views.outgoing_support, {"channel": "campaign"}, name="outgoing_campaign_support"),
     path("api/contact/", mission_views.submit_enquiry, name="submit_enquiry"),

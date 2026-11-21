@@ -1,0 +1,94 @@
+{% load static wagtailimages_tags humanize %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Partnership discussion brief — {{ campaign.title }} — Hope Inspiring Mission</title>
+<link rel="stylesheet" href="{% static 'css/sponsor-brief.css' %}">
+</head>
+<body>
+<nav class="brief-toolbar" aria-label="Sponsor brief controls">
+  <a href="{{ canonical_campaign_url }}">View original campaign</a>
+  <a href="{{ partner_href }}">Enquire about partnership</a>
+  <button id="him-report-print" type="button">Print / Save PDF</button>
+</nav>
+<main class="sponsor-sheet">
+  <header class="sponsor-brand">
+    <img src="{% static 'img/tree-emblem.png' %}" alt="" width="62" height="62">
+    <div class="brand-names">
+      <strong>HOPE INSPIRING MISSION</strong>
+      <span>Education • Discipleship • Community Empowerment</span>
+    </div>
+    <span class="brand-document">PARTNERSHIP DISCUSSION BRIEF</span>
+  </header>
+
+  <section class="sponsor-intro">
+    <div class="sponsor-eyebrow">An invitation to collaborate</div>
+    <h1>{{ campaign.title }}</h1>
+    <p class="sponsor-summary">{{ campaign.summary|default:"Learn more about this programme directly from Hope Inspiring Mission." }}</p>
+    <div class="sponsor-tags">
+      <span>Community programme</span>
+      {% if giving_approved %}<span>Funding information approved</span>
+      {% else %}<span>Funding details under verification</span>{% endif %}
+    </div>
+  </section>
+
+  {% if campaign.cover_image %}
+  {% image campaign.cover_image width-1120 as cover %}
+  <div class="sponsor-cover"><img src="{{ cover.url }}" alt="{{ campaign.cover_image.title }}" width="{{ cover.width }}" height="{{ cover.height }}"></div>
+  {% endif %}
+
+  <div class="sponsor-body">
+    <section>
+      <h2>About this initiative</h2>
+      <p>{{ campaign.summary|default:"The mission can provide the latest details about the programme." }}</p>
+      <p>This brief introduces an existing published mission initiative. It is intended to start a conversation, not to replace a signed project proposal, due-diligence review or agreement.</p>
+      <p class="sponsor-read-more">Read the full project background: <a href="{{ canonical_campaign_url }}">{{ canonical_campaign_url }}</a></p>
+    </section>
+
+    <section class="sponsor-funding">
+      <h2>Project support and funding</h2>
+      {% if giving_approved %}
+        <p><strong>Mission-approved fundraising goal:</strong> {% if campaign.currency_code == "GHS" %}₵{% else %}USD {% endif %}{{ campaign.goal_amount|floatformat:2|intcomma }}</p>
+        <p><strong>Approved use of funds:</strong> {{ campaign.funding_use|linebreaksbr }}</p>
+        {% if campaign.beneficiary_group %}<p><strong>Intended beneficiaries:</strong> {{ campaign.beneficiary_group }}</p>{% endif %}
+        {% if campaign.fundraising_deadline %}<p><strong>Target date:</strong> {{ campaign.fundraising_deadline|date:"j F Y" }}</p>{% endif %}
+        <p class="sponsor-note">Funding figures reflect the mission's approved campaign details. Payment instructions and any legal sponsorship terms must still be confirmed with the mission.</p>
+      {% else %}
+        <p><strong>Funding requirements, budget, allocation and payment terms have not yet been approved for publication.</strong></p>
+        <p>The mission can discuss programme objectives, review potential support and provide a verified budget before asking a partner to make any commitment.</p>
+        <p class="sponsor-note">No specific amount is requested by this brief. Do not transfer funds based solely on this document.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="sponsor-options">
+    <h2>Potential ways to collaborate</h2>
+    <div class="option-grid">
+      <div><strong>Project sponsorship</strong><p>Discuss a defined budget and deliverables with the mission's authorized team.</p></div>
+      <div><strong>Materials and equipment</strong><p>Explore useful in-kind support after programme requirements are confirmed.</p></div>
+      <div><strong>Staff and skills</strong><p>Discuss volunteering, mentoring or technical support relevant to the initiative.</p></div>
+    </div>
+    <p class="sponsor-note">These are discussion options only. No sponsorship commitment, beneficiary outcome or budget is implied.</p>
+  </section>
+
+  <section class="sponsor-contact">
+    <div>
+      <span class="sponsor-eyebrow">Next step</span>
+      <h2>Start a partnership conversation</h2>
+      <p>Tell Hope Inspiring Mission how your organization would like to support this initiative. The enquiry is routed to the mission's private staff follow-up system.</p>
+      <p class="sponsor-url">{{ request.scheme }}://{{ request.get_host }}{{ partner_href }}</p>
+    </div>
+    <a class="sponsor-contact-button" href="{{ partner_href }}">Enquire about this initiative ↗</a>
+  </section>
+
+  <footer>
+    <span>Hope Inspiring Mission • Public project introduction</span>
+    <span>Prepared from the live website on {% now "j F Y" %}</span>
+  </footer>
+</main>
+<script src="{% static 'js/monthly-report.js' %}" defer></script>
+</body>
+</html>

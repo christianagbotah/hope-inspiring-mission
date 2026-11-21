@@ -19,6 +19,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from .models import Enquiry, NewsletterSubscriber, SubmissionAttempt, SupportClick, CampaignPage, SiteIdentity
 from .mail_config import delivery_enabled, unsubscribe_link
 from .lead_ops import follow_up_target
+from wagtail.models import Site
 
 
 class EnquiryForm(forms.Form):
@@ -27,12 +28,24 @@ class EnquiryForm(forms.Form):
     phone = forms.CharField(max_length=40, required=False)
     subject = forms.CharField(max_length=180, required=False)
     organization = forms.CharField(max_length=180, required=False)
+    interested_campaign = forms.ModelChoiceField(
+        queryset=CampaignPage.objects.live(), required=False
+    )
     referral_source = forms.ChoiceField(
         choices=Enquiry.SOURCE_CHOICES, required=False
     )
     outreach_campaign = forms.SlugField(max_length=80, required=False)
     message = forms.CharField(widget=forms.Textarea, min_length=10, max_length=4500)
     consent = forms.BooleanField(required=True)
+
+    def __init__(self, *args, site=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        campaign_qs = CampaignPage.objects.live()
+        if site is not None:
+            campaign_qs = campaign_qs.filter(path__startswith=site.root_page.path)
+        else:
+            campaign_qs = campaign_qs.none()
+        self.fields["interested_campaign"].queryset = campaign_qs
 
 
 class NewsletterForm(forms.Form):
@@ -78,7 +91,7 @@ def submit_enquiry(request):
         return HttpResponse("Invalid request", status=400)
     if not _throttle(request, "enquiry"):
         return HttpResponse("Too many requests; please try again later.", status=429)
-    form = EnquiryForm(request.POST)
+    form = EnquiryForm(request.POST, site=Site.find_for_request(request))
     if not form.is_valid():
         return HttpResponse("Please correct the required fields.", status=400)
     data = form.cleaned_data
@@ -89,6 +102,7 @@ def submit_enquiry(request):
         phone=data.get("phone", "").strip(),
         subject=data.get("subject", "").strip(),
         organization=data.get("organization", "").strip(),
+        interested_campaign=data.get("interested_campaign") if kind == "partnership" else None,
         referral_source=data.get("referral_source") or "unattributed",
         outreach_campaign=data.get("outreach_campaign") or "",
         message=data["message"].strip(),

@@ -15,6 +15,9 @@
         <p>Tell us how you would like to collaborate. Our team will review your enquiry and contact you directly.</p>
       </div>
       {% for block in page.body %}<div class="content-block">{% include_block block %}</div>{% endfor %}
+      {% if selected_campaign %}
+        <p class="partner-campaign-note"><strong>Selected initiative:</strong> {{ selected_campaign.title }}. Funding terms will be confirmed directly by the mission.</p>
+      {% endif %}
       {% if request.GET.sent == "1" %}<p class="form-feedback success" role="status">Thank you. Your partnership enquiry was received. Our team will follow up.</p>{% endif %}
       <form class="him-form" method="post" action="/api/contact/">
         {% csrf_token %}
@@ -30,6 +33,16 @@
           <label>Organisation / company<input name="organization" maxlength="180" autocomplete="organization"></label>
           <label>Telephone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
         </div>
+        {% if sponsorable_campaigns %}
+        <label>Which mission campaign interests you?
+          <select name="interested_campaign">
+            <option value="">Mission-wide or general partnership</option>
+            {% for campaign in sponsorable_campaigns %}
+              <option value="{{ campaign.pk }}"{% if campaign.pk == selected_campaign_id %} selected{% endif %}>{{ campaign.title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endif %}
         <label>Partnership interest
           <select name="subject">
             <option value="Project sponsorship">Project sponsorship</option>

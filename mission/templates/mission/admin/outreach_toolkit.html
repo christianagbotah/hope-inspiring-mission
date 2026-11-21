@@ -40,6 +40,7 @@
           <span style="font-size:12px;color:#596e6f">{{ item.type }}</span>
           <h3 style="font-size:1.18rem;margin:6px 0 10px">{{ item.title }}</h3>
           {% if item.is_campaign %}
+          <p><a href="{{ item.sponsor_brief_url }}" rel="noopener noreferrer" target="_blank"><strong>View / print corporate sponsorship brief ↗</strong></a></p>
           <p style="font-size:12px;font-weight:700;color:#54756d">
           {% if item.approved_to_fundraise %}Campaign reviewed and approved for giving
           {% else %}Fundraising details not yet approved — share for information or partnership discussion only{% endif %}
