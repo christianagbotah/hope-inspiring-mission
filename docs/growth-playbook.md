@@ -471,3 +471,9 @@ DJANGO_SETTINGS_MODULE=himsite.settings.production .venv/bin/python manage.py re
 ```
 
 Only the explicitly requested `refresh_archival_summaries --apply` mutates archived content; all commands above are read-only or use isolated SQLite test data.
+
+### Outbound email deliverability observation — 21 November 2026
+
+One controlled live message was submitted by the configured SMTP transport to the authorised website administrator's Gmail inbox. SMTP accepted one message, and Gmail received it, but classified it as **Spam**. Gmail's message authentication results reported **SPF pass, DKIM pass and DMARC pass** for the current sender domain, `lightworldtech.com`. The current sender is `no-reply@lightworldtech.com`, which is not the organisation's own domain.
+
+This demonstrates that SMTP connectivity and successful domain authentication **do not guarantee inbox placement**. Do not mark production newsletter/inquiry email deliverability as verified until a real recipient confirms receipt in the intended inbox. Leave the existing functioning outbound provider in place until the NGO authorises a branded sending address and its SPF, DKIM, DMARC and return-path configuration has been validated. Never alter domain DNS or spoof `@hopeinspiringmission.org` as the From address without mailbox/provider authorisation and authentication. Staff should check Spam while the sending reputation is being resolved. No subscriber data should be used for diagnostic bulk emails.
