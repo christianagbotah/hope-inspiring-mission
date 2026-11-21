@@ -261,3 +261,12 @@ button{cursor:pointer}
   .nav-list{gap:12px}
   .nav-donate{white-space:nowrap;flex-shrink:0}
 }
+
+/* No-script social sharing on programmes, campaigns and mission stories. */
+.hope-share{margin:34px 0 0;padding:22px 24px;border-top:3px solid #24735c;background:#f2f7f4;border-radius:0 0 11px 11px}
+.hope-share h2{font-size:clamp(1.15rem,2.5vw,1.45rem);margin:0 0 7px;color:#183d3c}
+.hope-share p{color:#506d68;font-size:.92rem;line-height:1.55;margin:0 0 15px}
+.hope-share-links{display:flex;flex-wrap:wrap;gap:9px}
+.hope-share-links a{display:inline-flex;min-height:42px;align-items:center;border-radius:7px;padding:9px 13px;border:1px solid #c2d9ce;background:#fff;color:#16604e;font-size:.86rem;font-weight:700;text-decoration:none}
+.hope-share-links a:hover,.hope-share-links a:focus-visible{background:#deede6;border-color:#458973}
+@media(max-width:560px){.hope-share{padding:18px}.hope-share-links a{width:100%;justify-content:center}}

@@ -27,6 +27,10 @@ class EnquiryForm(forms.Form):
     phone = forms.CharField(max_length=40, required=False)
     subject = forms.CharField(max_length=180, required=False)
     organization = forms.CharField(max_length=180, required=False)
+    referral_source = forms.ChoiceField(
+        choices=Enquiry.SOURCE_CHOICES, required=False
+    )
+    outreach_campaign = forms.SlugField(max_length=80, required=False)
     message = forms.CharField(widget=forms.Textarea, min_length=10, max_length=4500)
     consent = forms.BooleanField(required=True)
 
@@ -85,6 +89,8 @@ def submit_enquiry(request):
         phone=data.get("phone", "").strip(),
         subject=data.get("subject", "").strip(),
         organization=data.get("organization", "").strip(),
+        referral_source=data.get("referral_source") or "unattributed",
+        outreach_campaign=data.get("outreach_campaign") or "",
         message=data["message"].strip(),
         follow_up_on=follow_up_target(timezone.localdate(),kind),
     )

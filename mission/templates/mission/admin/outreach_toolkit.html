@@ -1,0 +1,75 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static %}
+{% block titletag %}Outreach Toolkit — Hope Inspiring Mission{% endblock %}
+{% block content %}
+<div class="nice-padding">
+  <div class="him-outreach" style="max-width:1250px;margin:0 auto;padding:24px 0 72px">
+    <p style="font-weight:700;letter-spacing:.13em;font-size:12px;color:#277467">HOPE INSPIRING MISSION · GROW YOUR REACH</p>
+    <h1 style="font-size:2.2rem;color:#17383d;margin:8px 0 14px">Outreach Toolkit</h1>
+    <p>Share genuine programmes and send people directly to the appropriate enquiry form. Links can carry a source label, allowing the Growth dashboard to show <strong>indicative enquiry referrals</strong> without installing visitor-tracking cookies.</p>
+    <div style="background:#f0f6f3;border-left:4px solid #257d6b;padding:15px 18px;margin:20px 0 27px">
+      <strong>Important:</strong> Source tags are supplied by the visitor's link and are not independently verified. They measure recorded enquiries, <em>not</em> page views, unique visitors, donations or proven campaign attribution. No social media posts or emails are sent automatically.
+    </div>
+
+    <section aria-labelledby="outreach-actions">
+      <h2 id="outreach-actions" style="font-size:1.5rem;margin:16px 0">Ready-to-share action links</h2>
+      <p>Choose the channel and copy its link into an approved social post, WhatsApp message, email or printed QR code. The link opens a real form.</p>
+      {% for section in outreach_sections %}
+      <div style="padding:18px 20px;background:#fff;border:1px solid #dce8e3;border-radius:12px;margin:16px 0">
+        <h3 style="font-size:1.15rem;margin:0 0 8px">{{ section.name }}</h3>
+        <p style="margin:0 0 12px">{{ section.description }}</p>
+        <div style="display:grid;gap:9px">
+          {% for link in section.links %}
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <strong style="width:100px">{{ link.channel }}</strong>
+            <code style="flex:1;min-width:210px;word-break:break-all;font-size:12px">{{ link.url }}</code>
+            <button type="button" class="button button-secondary him-copy-link" data-copy-url="{{ link.url }}">Copy link</button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section aria-labelledby="outreach-programmes" style="margin-top:34px">
+      <h2 id="outreach-programmes" style="font-size:1.5rem">Share published programme pages</h2>
+      <p>These summaries come from the live Wagtail CMS. You can share them to introduce the mission's work; a listed campaign is <strong>not</strong> automatically approved to accept donations.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px">
+        {% for item in cards %}
+        <article style="min-width:0;padding:20px;background:#fff;border:1px solid #dce8e3;border-radius:12px">
+          <span style="font-size:12px;color:#596e6f">{{ item.type }}</span>
+          <h3 style="font-size:1.18rem;margin:6px 0 10px">{{ item.title }}</h3>
+          {% if item.is_campaign %}
+          <p style="font-size:12px;font-weight:700;color:#54756d">
+          {% if item.approved_to_fundraise %}Campaign reviewed and approved for giving
+          {% else %}Fundraising details not yet approved — share for information or partnership discussion only{% endif %}
+          </p>
+          {% endif %}
+          <p style="font-size:13px;line-height:1.6;word-break:break-word">{{ item.message }}</p>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;margin:10px 0">
+            <a href="{{ item.public_url }}" rel="noopener noreferrer" target="_blank">View page</a>
+            <a href="{{ item.share_whatsapp }}" rel="noopener noreferrer" target="_blank">Share to WhatsApp</a>
+            <a href="{{ item.share_linkedin }}" rel="noopener noreferrer" target="_blank">Share to LinkedIn</a>
+          </div>
+          <button type="button" class="button button-secondary him-copy-link" data-copy-url="{{ item.message }}">Copy suggested message</button>
+          <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:650">Track partnership interest from this programme</summary>
+            <p style="font-size:12px">Send a tagged partnership form link. It identifies the programme in the enquiry if submitted.</p>
+            {% for link in item.links %}
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0">
+              <span style="width:80px">{{ link.channel }}</span>
+              <button type="button" class="button button-secondary him-copy-link" data-copy-url="{{ link.url }}">Copy referral link</button>
+            </div>
+            {% endfor %}
+          </details>
+        </article>
+        {% empty %}
+        <p>No relevant programme or news pages have been published yet. Publish approved content in Wagtail first.</p>
+        {% endfor %}
+      </div>
+    </section>
+    <p style="margin:28px 0"><a href="/admin/growth/">View resulting enquiries and referral labels in Growth &amp; Impact</a></p>
+    <p id="him-outreach-copy-status" role="status" aria-live="polite" style="color:#17624f;font-weight:650"></p>
+  </div>
+</div>
+<script src="{% static 'js/outreach-copy.js' %}" defer></script>
+{% endblock %}

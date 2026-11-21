@@ -3,6 +3,7 @@ from django.urls import path, reverse
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 from .growth_views import growth_dashboard, download_growth_report
+from .outreach_views import outreach_toolkit
 
 
 class GrowthMenuItem(MenuItem):
@@ -15,6 +16,7 @@ def growth_admin_urls():
     return [
         path("growth/", growth_dashboard, name="mission_growth_dashboard"),
         path("growth/export.csv", download_growth_report, name="mission_growth_export"),
+        path("outreach/", outreach_toolkit, name="mission_outreach_toolkit"),
     ]
 
 
@@ -24,4 +26,14 @@ def growth_menu_item():
         "Growth & Impact",
         reverse("mission_growth_dashboard"),
         icon_name="chart", order=375
+    )
+
+
+
+@hooks.register("register_admin_menu_item")
+def outreach_menu_item():
+    return GrowthMenuItem(
+        "Outreach Toolkit",
+        reverse("mission_outreach_toolkit"),
+        icon_name="link", order=376
     )

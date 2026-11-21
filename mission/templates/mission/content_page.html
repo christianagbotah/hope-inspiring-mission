@@ -5,6 +5,17 @@
  <article class="prose">
  {% if page.cover_image %}{% image page.cover_image width-1000 as cover %}<img class="detail-feature-image" src="{{ cover.url }}" alt="{{ page.cover_image.title }}" width="{{ cover.width }}" height="{{ cover.height }}" loading="eager">{% endif %}
  {% for block in page.body %}<div class="content-block">{% include_block block %}</div>{% endfor %}
+ {% if page.content_type.model == "campaignpage" or page.content_type.model == "programpage" or page.content_type.model == "articlepage" or page.content_type.model == "impactstorypage" %}
+ <div class="hope-share" aria-label="Share this mission page">
+  <h2>Help others discover this work</h2>
+  <p>Share this page with someone who may be interested in supporting or learning about Hope Inspiring Mission.</p>
+  <div class="hope-share-links">
+   <a href="https://wa.me/?text={{ page.title|urlencode }}%20{{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a>
+   <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on LinkedIn ↗</a>
+   <a href="https://www.facebook.com/sharer/sharer.php?u={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on Facebook ↗</a>
+  </div>
+ </div>
+ {% endif %}
  </article>
  <aside class="detail-sidebar">
  <h3>{% if page.role %}Our people{% elif page.venue %}Event information{% elif page.verified_donation_url %}Support this cause{% else %}Get involved{% endif %}</h3>

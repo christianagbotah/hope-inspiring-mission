@@ -19,6 +19,8 @@
       <form class="him-form" method="post" action="/api/contact/">
         {% csrf_token %}
         <input type="hidden" name="kind" value="partnership">
+        <input type="hidden" name="referral_source" value="{{ request.GET.src|default:'unattributed' }}">
+        <input type="hidden" name="outreach_campaign" value="{{ request.GET.campaign|default:'' }}">
         <div class="honeypot" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="form-row">
           <label>Full name <span>*</span><input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
@@ -40,7 +42,7 @@
         <label>How would you like to work with us? <span>*</span>
           <textarea name="message" required minlength="10" maxlength="4500" rows="5" placeholder="Tell us about your partnership idea, the project or community, and your proposed support."></textarea>
         </label>
-        <label class="check-label"><input type="checkbox" name="consent" required><span>I agree to be contacted about this partnership enquiry.</span></label>
+        <label class="check-label"><input type="checkbox" name="consent" required><span>I agree to be contacted about this partnership enquiry. A referral tag, if present, may be recorded to help us understand outreach performance.</span></label>
         <button class="button button-primary" type="submit">Submit partnership enquiry ↗</button>
       </form>
       <p class="legacy-note">Submitting this enquiry is not a pledge or payment. Funding terms and outcomes are confirmed directly with the mission.</p>

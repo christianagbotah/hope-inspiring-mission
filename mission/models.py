@@ -396,6 +396,24 @@ class Enquiry(models.Model):
     subject = models.CharField(max_length=180, blank=True)
     organization = models.CharField(max_length=180, blank=True)
     stage = models.CharField(max_length=24, choices=STAGE_CHOICES, default="new", db_index=True)
+    SOURCE_CHOICES = [
+        ("unattributed", "Unattributed"),
+        ("whatsapp", "WhatsApp outreach link"),
+        ("facebook", "Facebook outreach link"),
+        ("linkedin", "LinkedIn outreach link"),
+        ("email", "Email outreach link"),
+        ("qr", "QR / printed outreach link"),
+        ("other", "Other tagged outreach"),
+    ]
+    referral_source = models.CharField(
+        max_length=18, choices=SOURCE_CHOICES,
+        default="unattributed", db_index=True,
+        help_text="Unverified referral tag supplied with the visitor's form; it is not proof of the actual traffic source."
+    )
+    outreach_campaign = models.SlugField(
+        max_length=80, blank=True,
+        help_text="Optional outreach tag, supplied in the enquiry link and not independently verified."
+    )
     staff_notes = models.TextField(blank=True, help_text="Internal only; never shown publicly.")
     assigned_to = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True,
@@ -416,7 +434,8 @@ class Enquiry(models.Model):
     read = models.BooleanField(default=False)
     panels = [FieldPanel("kind"), FieldPanel("name"), FieldPanel("email"),
               FieldPanel("phone"), FieldPanel("subject"), FieldPanel("organization"),
-              FieldPanel("stage"), FieldPanel("assigned_to"),
+              FieldPanel("stage"), FieldPanel("referral_source"),
+              FieldPanel("outreach_campaign"), FieldPanel("assigned_to"),
               FieldPanel("follow_up_on"), FieldPanel("contacted_at"),
               FieldPanel("staff_notes"), FieldPanel("message"), FieldPanel("read")]
 

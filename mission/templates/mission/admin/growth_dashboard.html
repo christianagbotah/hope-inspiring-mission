@@ -10,7 +10,8 @@
     <div style="background:#f1f7f4;border-left:4px solid #237667;padding:17px 20px;margin:24px 0">
       <strong>Measurement began with this module.</strong> Historical traffic, past donations, sponsorships and visitor uniqueness cannot be reconstructed from these counters. Outbound donation clicks are <em>not</em> payments.
     </div>
-    <p><a class="button button-secondary" href="/admin/growth/export.csv">Download this month's CSV report</a></p>
+    <p><a class="button button-secondary" href="/admin/growth/export.csv">Download this month's CSV report</a>
+    <a class="button button-secondary" href="/admin/outreach/">Open Outreach Toolkit</a></p>
     <h2 style="font-size:1.5rem;margin:30px 0 14px">Fundraising</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
       {% for row in donations %}
@@ -92,6 +93,20 @@
       {% endfor %}
       </tbody></table></div>
     {% endif %}
+    <h2 style="font-size:1.5rem;margin:35px 0 14px">Enquiry source tags — last 30 days</h2>
+    <p>These figures reflect tags supplied with submitted forms, not confirmed visitor acquisition or unique people. Unattributed means no source label was supplied.</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%">
+        <thead><tr><th align="left">Outreach source</th><th align="left">Enquiries recorded</th></tr></thead>
+        <tbody>
+        {% for item in lead_source_counts %}
+          <tr><td>{{ item.referral_source|title }}</td><td>{{ item.count }}</td></tr>
+        {% empty %}
+          <tr><td colspan="2">No enquiries have been recorded during this period.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
     <h2 style="font-size:1.5rem;margin:35px 0 14px">Supporter actions — last 30 days</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
       <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">

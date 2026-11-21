@@ -52,6 +52,13 @@ def growth_dashboard(request):
         .values("channel").annotate(count=Count("id"))
     }
 
+    tagged_sources = list(
+        Enquiry.objects.filter(received_at__gte=new_since)
+        .values("referral_source")
+        .annotate(count=Count("pk"))
+        .order_by("-count", "referral_source")
+    )
+
     sponsor_stats = {
         row["stage"]: row["count"] for row in
         Enquiry.objects.filter(kind="partnership")
@@ -68,6 +75,7 @@ def growth_dashboard(request):
         "reversed_gifts": VerifiedGift.objects.filter(status="reversed").count(),
         "support_click_count": sum(outbound.values()),
         "support_clicks": outbound,
+        "lead_source_counts": tagged_sources,
         "approved_impact_count": ImpactResult.objects.filter(status="approved").count(),
         "pending_impact_count": ImpactResult.objects.filter(status="draft").count(),
         "recent_approved_outcomes": ImpactResult.objects.filter(status="approved")
@@ -131,6 +139,14 @@ def download_growth_report(request):
             kind=kind, received_at__gte=start, received_at__lt=end
         ).count()
         rows.append(("new_enquiries",kind,leads,"enquiries","Not completed programme outcomes"))
+    for row in (
+        Enquiry.objects.filter(received_at__gte=start, received_at__lt=end)
+        .values("referral_source").annotate(count=Count("pk"))
+    ):
+        rows.append((
+            "enquiry_referral_tag",row["referral_source"],row["count"],
+            "enquiries","Visitor-submitted outreach tags; not independently verified"
+        ))
     for currency in ("USD", "GHS"):
         gifts = VerifiedGift.objects.filter(
             status="verified", received_on__gte=start.date(),

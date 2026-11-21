@@ -251,3 +251,60 @@ Notes:
   arrive.
 - The local server uses UTC for this daily schedule. Adjust the timer if
   the authorized mission mailbox needs another working-hours schedule.
+
+## Release 5 — Outreach Toolkit and tagged enquiries (November 21, 2026)
+
+This release equips Hope Inspiring Mission to distribute approved programme
+content and measure the *enquiries submitted* from simple, tagged links,
+without requiring a Google Analytics account or setting a tracking cookie.
+
+### Staff workflow
+
+1. Sign in to Wagtail and select **Outreach Toolkit**.
+2. Pick the action: find a partner, recruit volunteers, or invite contact.
+3. Choose a channel (WhatsApp, Facebook, LinkedIn, email or QR/print).
+4. Copy the channel-specific public form link; share it with genuinely relevant
+   people, partners and organizations. Do not mass-message strangers.
+5. For individual programmes, use the suggested factual share text, which is
+   taken from the current published Wagtail programme/page title and summary.
+   No unverifiable achievement, fundraising target or donation promise is
+   fabricated.
+6. For a specific programme, use the "Track partnership interest" section to
+   copy the matching tagged partnership enquiry form link.
+7. After real enquiries arrive, open **Growth & Impact** and inspect
+   "Enquiry source tags — last 30 days", follow-up dates, staff assignments and
+   partnership stages. The monthly CSV also includes per-source enquiry counts.
+
+### Interpreting the numbers responsibly
+
+- Every form records only an **optional source tag and outreach campaign
+  slug** supplied in its form URL. There is no device fingerprinting, visitor
+  cookie or raw IP tracking for attribution.
+- These tags are *unverified and user-editable*, so label resulting counts
+  "tagged enquiries", **never verified conversions, traffic, unique people or
+  guaranteed leads from that platform**.
+- An "unattributed" enquiry had no supplied source label.
+- A visitor may receive a tagged link and never submit the form; **there
+  will be no record of that person or visit**.
+- All existing safeguards remain: consent checkbox, CSRF, honeypot,
+  rate limiting and staff-only enquiry details.
+- The page share buttons use native outbound WhatsApp, LinkedIn and Facebook
+  share endpoints only when the visitor actually clicks a button.
+- Google Search Console/GA4 remain separately configurable, but no GA4 code
+  loads on the public site without the organization adding its own real
+  measurement ID and the visitor opting in.
+
+### Distribution ideas for a mission employee
+
+- Weekly: choose one real programme or impact story and create one approved
+  social post, with a suitable photograph and a direct invitation to enquire.
+- Monthly: ask at least one partner or supporter for permission to share a
+  genuine success story; include a clear next action.
+- After outreach: follow up with every incoming lead via the private Enquiry
+  workflow, and mark outcomes only after they happen.
+- Show the owner the monthly report: tagged enquiries, contacted and
+  qualified partners, volunteer applications and externally verified gifts.
+
+The toolkit does NOT post to social networks, send marketing campaigns or
+generate fake followers. Those actions remain under the control of the
+mission's authorized staff.
