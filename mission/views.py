@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import ipaddress
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 from django import forms
 from django.conf import settings
@@ -55,9 +56,17 @@ class NewsletterForm(forms.Form):
 
 def _safe_redirect(request, fallback):
     referer = request.headers.get("Referer", "")
-    if referer and url_has_allowed_host_and_scheme(
+    # Preserve a valid same-site public-page return URL (also used by the
+    # newsletter on the homepage), but NEVER redirect to a POST-only API
+    # endpoint after a visitor corrects an invalid enquiry submission.
+    # Admin and private URLs are not public form landing destinations.
+    referer_path = urlsplit(referer).path
+    if (referer and url_has_allowed_host_and_scheme(
         referer, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-    ):
+    ) and referer_path.startswith("/")
+            and not referer_path.startswith((
+                "/api/", "/admin/", "/django-admin/", "/documents/"
+            ))):
         destination = referer.split("?", 1)[0]
     else:
         destination = fallback
@@ -93,7 +102,8 @@ def submit_enquiry(request):
         return HttpResponse("Too many requests; please try again later.", status=429)
     form = EnquiryForm(request.POST, site=Site.find_for_request(request))
     if not form.is_valid():
-        return HttpResponse("Please correct the required fields.", status=400)
+        from .enquiry_feedback import render_enquiry_errors
+        return render_enquiry_errors(request, kind, form)
     data = form.cleaned_data
     enquiry = Enquiry.objects.create(
         kind=kind,

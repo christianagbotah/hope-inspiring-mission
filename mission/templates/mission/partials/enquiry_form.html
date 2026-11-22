@@ -1,14 +1,50 @@
-{% if request.GET.sent == "1" %}<div class="form-feedback success" role="status">Thank you. Your enquiry was received.</div>{% endif %}
-<form class="him-form" method="post" action="/api/contact/">
- {% csrf_token %}<input type="hidden" name="kind" value="{{ form_kind }}">
-        <input type="hidden" name="referral_source" value="{{ request.GET.src|default:'unattributed' }}">
-        <input type="hidden" name="outreach_campaign" value="{{ request.GET.campaign|default:'' }}">
+{% load static %}
+{% if enquiry_form_has_errors %}
+<div id="enquiry-errors" class="form-feedback error" role="alert" tabindex="-1">
+  <strong>Your enquiry has not been sent.</strong> Please review the highlighted fields below. We kept your entries so you can make corrections.
+  {% if enquiry_form_hidden_reset %}<p>Invalid outreach link details were cleared. Your message can still be submitted.</p>{% endif %}
+</div>
+{% elif request.GET.sent == "1" %}<div class="form-feedback success" role="status">Thank you. Your enquiry was received.</div>{% endif %}
+<form id="enquiry-{{ form_kind }}" class="him-form" method="post" action="/api/contact/">
+ {% csrf_token %}
+ <input type="hidden" name="kind" value="{{ form_kind }}">
+ {% if enquiry_form_has_errors %}
+ <input type="hidden" name="referral_source" value="{{ enquiry_form_source }}">
+ <input type="hidden" name="outreach_campaign" value="{{ enquiry_form_campaign_tag }}">
+ {% else %}
+ <input type="hidden" name="referral_source" value="{{ request.GET.src|default:'unattributed' }}">
+ <input type="hidden" name="outreach_campaign" value="{{ request.GET.campaign|default:'' }}">
+ {% endif %}
  <div class="honeypot" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
- <div class="form-row"><label>Full name <span>*</span><input name="name" type="text" required maxlength="120" autocomplete="name"></label>
- <label>Email <span>*</span><input name="email" type="email" required maxlength="180" autocomplete="email"></label></div>
- <div class="form-row"><label>Phone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
- <label>{% if form_kind == "volunteer" %}Area of interest{% else %}Subject{% endif %}<input name="subject" type="text" maxlength="180"></label></div>
- <label>Message <span>*</span><textarea name="message" minlength="10" maxlength="4500" rows="5" required></textarea></label>
- <label class="check-label"><input name="consent" type="checkbox" required><span>I agree to be contacted about this enquiry. Information will be used to respond, including an outreach referral tag if present.</span></label>
+ <div class="form-row">
+   <label>Full name <span>*</span>
+     <input name="name" type="text" required minlength="2" maxlength="120" autocomplete="name" value="{{ enquiry_form_values.name|default:'' }}"{% if enquiry_form_errors.name %} aria-invalid="true" aria-describedby="enquiry-name-error"{% endif %}>
+     {% if enquiry_form_errors.name %}<small id="enquiry-name-error" class="field-error">{{ enquiry_form_errors.name }}</small>{% endif %}
+   </label>
+   <label>Email <span>*</span>
+     <input name="email" type="email" required maxlength="180" autocomplete="email" value="{{ enquiry_form_values.email|default:'' }}"{% if enquiry_form_errors.email %} aria-invalid="true" aria-describedby="enquiry-email-error"{% endif %}>
+     {% if enquiry_form_errors.email %}<small id="enquiry-email-error" class="field-error">{{ enquiry_form_errors.email }}</small>{% endif %}
+   </label>
+ </div>
+ <div class="form-row">
+   <label>Phone
+     <input name="phone" type="tel" maxlength="40" autocomplete="tel" value="{{ enquiry_form_values.phone|default:'' }}"{% if enquiry_form_errors.phone %} aria-invalid="true" aria-describedby="enquiry-phone-error"{% endif %}>
+     {% if enquiry_form_errors.phone %}<small id="enquiry-phone-error" class="field-error">{{ enquiry_form_errors.phone }}</small>{% endif %}
+   </label>
+   <label>{% if form_kind == "volunteer" %}Area of interest{% else %}Subject{% endif %}
+     <input name="subject" type="text" maxlength="180" value="{{ enquiry_form_values.subject|default:'' }}"{% if enquiry_form_errors.subject %} aria-invalid="true" aria-describedby="enquiry-subject-error"{% endif %}>
+     {% if enquiry_form_errors.subject %}<small id="enquiry-subject-error" class="field-error">{{ enquiry_form_errors.subject }}</small>{% endif %}
+   </label>
+ </div>
+ <label>Message <span>*</span>
+   <textarea name="message" minlength="10" maxlength="4500" rows="5" required{% if enquiry_form_errors.message %} aria-invalid="true" aria-describedby="enquiry-message-error"{% endif %}>{{ enquiry_form_values.message|default:'' }}</textarea>
+   {% if enquiry_form_errors.message %}<small id="enquiry-message-error" class="field-error">{{ enquiry_form_errors.message }}</small>{% endif %}
+ </label>
+ <label class="check-label">
+   <input name="consent" type="checkbox" required{% if enquiry_form_values.consent %} checked{% endif %}{% if enquiry_form_errors.consent %} aria-invalid="true" aria-describedby="enquiry-consent-error"{% endif %}>
+   <span>I agree to be contacted about this enquiry. Information will be used to respond, including an outreach referral tag if present.</span>
+ </label>
+ {% if enquiry_form_errors.consent %}<small id="enquiry-consent-error" class="field-error">{{ enquiry_form_errors.consent }}</small>{% endif %}
  <button class="button button-primary" type="submit">Send enquiry ↗</button>
 </form>
+{% if enquiry_form_has_errors %}<script src="{% static 'js/enquiry-recovery.js' %}" defer></script>{% endif %}

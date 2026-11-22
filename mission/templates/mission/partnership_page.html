@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load wagtailcore_tags %}
+{% load wagtailcore_tags static %}
 {% block main %}
 <main id="main">
   <section class="page-hero"><div class="container page-hero-inner">
@@ -18,46 +18,78 @@
       {% if selected_campaign %}
         <p class="partner-campaign-note"><strong>Selected initiative:</strong> {{ selected_campaign.title }}. Funding terms will be confirmed directly by the mission.</p>
       {% endif %}
-      {% if request.GET.sent == "1" %}<p class="form-feedback success" role="status">Thank you. Your partnership enquiry was received. Our team will follow up.</p>{% endif %}
+      {% if enquiry_form_has_errors %}
+        <div id="enquiry-errors" class="form-feedback error" role="alert" tabindex="-1">
+          <strong>Your partnership enquiry has not been sent.</strong> Please review the highlighted fields. We kept your entries so you can correct them.
+          {% if enquiry_form_hidden_reset %}<p>Invalid outreach link details were cleared. You can still submit your enquiry.</p>{% endif %}
+        </div>
+      {% elif request.GET.sent == "1" %}
+        <p class="form-feedback success" role="status">Thank you. Your partnership enquiry was received. Our team will follow up.</p>
+      {% endif %}
       <form id="partner-enquiry" class="him-form" method="post" action="/api/contact/">
         {% csrf_token %}
         <input type="hidden" name="kind" value="partnership">
+        {% if enquiry_form_has_errors %}
+        <input type="hidden" name="referral_source" value="{{ enquiry_form_source }}">
+        <input type="hidden" name="outreach_campaign" value="{{ enquiry_form_campaign_tag }}">
+        {% else %}
         <input type="hidden" name="referral_source" value="{{ request.GET.src|default:'unattributed' }}">
         <input type="hidden" name="outreach_campaign" value="{{ request.GET.campaign|default:'' }}">
+        {% endif %}
         <div class="honeypot" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="form-row">
-          <label>Full name <span>*</span><input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
-          <label>Work email <span>*</span><input name="email" type="email" required maxlength="180" autocomplete="email"></label>
+          <label>Full name <span>*</span>
+            <input name="name" required minlength="2" maxlength="120" autocomplete="name" value="{{ enquiry_form_values.name|default:'' }}"{% if enquiry_form_errors.name %} aria-invalid="true" aria-describedby="partner-name-error"{% endif %}>
+            {% if enquiry_form_errors.name %}<small id="partner-name-error" class="field-error">{{ enquiry_form_errors.name }}</small>{% endif %}
+          </label>
+          <label>Work email <span>*</span>
+            <input name="email" type="email" required maxlength="180" autocomplete="email" value="{{ enquiry_form_values.email|default:'' }}"{% if enquiry_form_errors.email %} aria-invalid="true" aria-describedby="partner-email-error"{% endif %}>
+            {% if enquiry_form_errors.email %}<small id="partner-email-error" class="field-error">{{ enquiry_form_errors.email }}</small>{% endif %}
+          </label>
         </div>
         <div class="form-row">
-          <label>Organisation / company<input name="organization" maxlength="180" autocomplete="organization"></label>
-          <label>Telephone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+          <label>Organisation / company
+            <input name="organization" maxlength="180" autocomplete="organization" value="{{ enquiry_form_values.organization|default:'' }}"{% if enquiry_form_errors.organization %} aria-invalid="true" aria-describedby="partner-organization-error"{% endif %}>
+            {% if enquiry_form_errors.organization %}<small id="partner-organization-error" class="field-error">{{ enquiry_form_errors.organization }}</small>{% endif %}
+          </label>
+          <label>Telephone
+            <input name="phone" type="tel" maxlength="40" autocomplete="tel" value="{{ enquiry_form_values.phone|default:'' }}"{% if enquiry_form_errors.phone %} aria-invalid="true" aria-describedby="partner-phone-error"{% endif %}>
+            {% if enquiry_form_errors.phone %}<small id="partner-phone-error" class="field-error">{{ enquiry_form_errors.phone }}</small>{% endif %}
+          </label>
         </div>
         {% if sponsorable_campaigns %}
         <label>Which mission campaign interests you?
-          <select name="interested_campaign">
-            <option value="">Mission-wide or general partnership</option>
+          <select name="interested_campaign"{% if enquiry_form_errors.interested_campaign %} aria-invalid="true" aria-describedby="partner-campaign-error"{% endif %}>
+            <option value=""{% if not selected_campaign_id %} selected{% endif %}>Mission-wide or general partnership</option>
             {% for campaign in sponsorable_campaigns %}
               <option value="{{ campaign.pk }}"{% if campaign.pk == selected_campaign_id %} selected{% endif %}>{{ campaign.title }}</option>
             {% endfor %}
           </select>
+          {% if enquiry_form_errors.interested_campaign %}<small id="partner-campaign-error" class="field-error">{{ enquiry_form_errors.interested_campaign }}</small>{% endif %}
         </label>
         {% endif %}
         <label>Partnership interest
-          <select name="subject">
-            <option value="Project sponsorship">Project sponsorship</option>
-            <option value="Education and skills">Education and skills</option>
-            <option value="Corporate social responsibility">Corporate social responsibility</option>
-            <option value="Church or community partnership">Church or community partnership</option>
-            <option value="Other collaboration">Other collaboration</option>
+          <select name="subject"{% if enquiry_form_errors.subject %} aria-invalid="true" aria-describedby="partner-subject-error"{% endif %}>
+            <option value="Project sponsorship"{% if enquiry_form_values.subject == "Project sponsorship" %} selected{% endif %}>Project sponsorship</option>
+            <option value="Education and skills"{% if enquiry_form_values.subject == "Education and skills" %} selected{% endif %}>Education and skills</option>
+            <option value="Corporate social responsibility"{% if enquiry_form_values.subject == "Corporate social responsibility" %} selected{% endif %}>Corporate social responsibility</option>
+            <option value="Church or community partnership"{% if enquiry_form_values.subject == "Church or community partnership" %} selected{% endif %}>Church or community partnership</option>
+            <option value="Other collaboration"{% if enquiry_form_values.subject == "Other collaboration" %} selected{% endif %}>Other collaboration</option>
           </select>
+          {% if enquiry_form_errors.subject %}<small id="partner-subject-error" class="field-error">{{ enquiry_form_errors.subject }}</small>{% endif %}
         </label>
         <label>How would you like to work with us? <span>*</span>
-          <textarea name="message" required minlength="10" maxlength="4500" rows="5" placeholder="Tell us about your partnership idea, the project or community, and your proposed support."></textarea>
+          <textarea name="message" required minlength="10" maxlength="4500" rows="5" placeholder="Tell us about your partnership idea, the project or community, and your proposed support."{% if enquiry_form_errors.message %} aria-invalid="true" aria-describedby="partner-message-error"{% endif %}>{{ enquiry_form_values.message|default:'' }}</textarea>
+          {% if enquiry_form_errors.message %}<small id="partner-message-error" class="field-error">{{ enquiry_form_errors.message }}</small>{% endif %}
         </label>
-        <label class="check-label"><input type="checkbox" name="consent" required><span>I agree to be contacted about this partnership enquiry. A referral tag, if present, may be recorded to help us understand outreach performance.</span></label>
+        <label class="check-label">
+          <input type="checkbox" name="consent" required{% if enquiry_form_values.consent %} checked{% endif %}{% if enquiry_form_errors.consent %} aria-invalid="true" aria-describedby="partner-consent-error"{% endif %}>
+          <span>I agree to be contacted about this partnership enquiry. A referral tag, if present, may be recorded to help us understand outreach performance.</span>
+        </label>
+        {% if enquiry_form_errors.consent %}<small id="partner-consent-error" class="field-error">{{ enquiry_form_errors.consent }}</small>{% endif %}
         <button class="button button-primary" type="submit">Submit partnership enquiry ↗</button>
       </form>
+      {% if enquiry_form_has_errors %}<script src="{% static 'js/enquiry-recovery.js' %}" defer></script>{% endif %}
       <p class="legacy-note">Submitting this enquiry is not a pledge or payment. Funding terms and outcomes are confirmed directly with the mission.</p>
     </div>
     <aside class="detail-sidebar">

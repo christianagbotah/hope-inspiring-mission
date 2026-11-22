@@ -631,3 +631,20 @@ Read-only November 22, 2026 observations:
 3. Publish the provider-appropriate **single** SPF, DKIM selectors and a reviewed DMARC policy; wait for DNS propagation; inspect the actual headers of a controlled test to confirm SPF, DKIM, DMARC alignment and human-observed inbox placement.
 4. Only after passing those checks change `MAIL_FROM` / outbound settings using the secured production environment; avoid sending addresses/passwords through the public website or a GitHub commit.
 5. Until then, check the private Growth response desk daily and use owner-only manual email drafts to ensure potential partners get genuine follow-up.
+
+## Release 16 — Recoverable public enquiry validation
+
+Contact, volunteer and partnership enquiries now return a **fully rendered, accessible Wagtail form with the visitor's existing entries intact** if server validation fails, rather than a plain-text error page that forces visitors to type everything again. This is especially important for detailed partnership proposals sent from a phone.
+
+- Field-level error text is linked using `aria-describedby` and invalid inputs receive `aria-invalid=true` and a visible focus/border treatment. The form error summary has `role=alert` and an external, no-tracking helper script focuses and scrolls to it on error responses; there is no analytics collection from this script.
+- The visitor's name, email, telephone, organisation, subject, proposal and consent checkbox state are preserved only within the **single no-store HTML error response**. No personal form data is put into the URL, cookie, Django session, mail log or analytics event. Django autoescaping prevents submitted HTML being interpreted as executable markup.
+- For an invalid partnership enquiry, a valid published project choice and referral tags remain selected. A campaign belonging to a different Wagtail site cannot be selected, and tampered hidden source tags are discarded instead of echoed. There is no invented sponsor, verified donation or impact result.
+- The error form returns HTTP 400 with `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow`. A successfully corrected submission follows the pre-existing server-validated, CSRF-protected save-and-redirect path, with the normal thank-you response.
+- Anti-spam throttling and the honeypot remain in place; rejected requests do not create enquiry records or send notifications. Invalid `kind` and honeypot submissions still receive a generic error for anti-abuse reasons, and rate-limited submissions still receive HTTP 429.
+- Editors do not need to configure a new paid service or rebuild their content; normal Wagtail form page content is preserved.
+
+### Smoke test
+
+In a browser, open `/contact/`, `/volunteer/` or `/partner-with-us/`; enter a long sample enquiry with an invalid email or a missing required field (HTML5 built-in browser validation may catch common mistakes first). The server-side fallback should preserve the message, highlight the exact issue and not show a success notification. Correct the field, submit and confirm the public thank-you and corresponding private enquiry. Do **not** send arbitrary real test submissions to the public database during automated verification.
+
+This release improves form recovery and conversion usability; it does **not** confirm the mail provider can reach every recipient's inbox. Keep reviewing the private staff response desk while sender DNS remains pending.

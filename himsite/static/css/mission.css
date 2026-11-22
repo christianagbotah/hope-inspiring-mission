@@ -10,3 +10,11 @@
 .form-feedback{margin-bottom:25px}
 @media(max-width:800px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.photo-grid{grid-template-columns:1fr}}
+
+/* Accessible, recoverable validation on contact, volunteer and partner forms. */
+.him-form :is(input,textarea,select)[aria-invalid="true"]{border-color:#ad3427;background:#fff9f7;outline-offset:2px}
+.him-form :is(input,textarea,select)[aria-invalid="true"]:focus{outline:2px solid #c44a3e}
+.him-form .field-error{display:block;margin-top:6px;font-size:12px;line-height:1.55;font-weight:600;color:#8b361e}
+.him-form .check-label[aria-invalid="true"]{color:#8b361e}
+#enquiry-errors{scroll-margin-top:110px;border-left:4px solid #ad3427}
+#partner-enquiry,.him-form[id^="enquiry-"]{scroll-margin-top:110px}

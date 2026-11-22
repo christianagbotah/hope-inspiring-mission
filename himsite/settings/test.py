@@ -21,6 +21,12 @@ CSRF_TRUSTED_ORIGINS = [
     "https://www.hopeinspiringmission.org",
     "https://localhost",
 ]
+# Tests must resolve newly authored static assets without touching or relying on
+# the live production hashed manifest created by collectstatic.
+STORAGES = {
+    **STORAGES,
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 HIM_STAGING = True
 HIM_EMAIL_DELIVERY_ENABLED = False
