@@ -603,3 +603,31 @@ The private `/admin/growth/` dashboard now aggregates these statuses for enquiri
 **What still needs action:** The current SMTP sender is the existing Lightworld domain; a controlled administrator-to-Gmail test on 21 November 2026 authenticated successfully but landed in Spam. A read-only Exim audit on 22 November counted three server-wide mail items around four days old, with historical deferral, timeout and rejection diagnostics. That queue is shared across hosted apps and cannot be attributed to Hope Inspiring Mission from the count alone. Neither DNS nor queued items were modified by this release.
 
 Review the Growth response desk daily even when notifications show accepted. Mission-owned mailboxes and provider-approved SPF/DKIM/DMARC must be established and independently tested before switching to a branded `@hopeinspiringmission.org` sender. The site currently has an MX record but lacks discoverable SPF and DMARC records for the mission domain; configuring those requires verified control and an authoritative sending-provider policy.
+
+## Release 15 — Safer manual responses and more precise mail-DNS diagnostics
+
+### Staff-facing manual response
+
+In the superuser-only Growth & Impact response desk, an enquiry assigned to the signed-in owner has a **Draft email reply** link. The link opens a pre-addressed mail draft in the owner's default email application, with a neutral subject and friendly reply template appropriate to the enquiry type. It deliberately does **not** quote the visitor's private proposal, add CC/BCC addresses, promise dates, solicit payments, auto-send a message, change the enquiry stage, or create a misleading "contacted" event. The staff member must review/edit the draft, send it manually, and then use **Record contact** only after actual outreach.
+
+The draft action appears only for an assigned owner on the private response desk, not public pages, unassigned enquiries or a different superuser. Invalid historical email strings are rejected rather than placed in a `mailto:` URL. Staff should still review the full private enquiry and confirm the requested form of contact; opening a draft is not evidence that the recipient was contacted.
+
+### Mail DNS and handover audit
+
+The existing read-only command, `manage.py audit_mission_mail_dns --json`, now also reports the parsed live mail exchanger names, whether each exchanger resolves via A/AAAA, counts of root SPF and domain DMARC policies, and warnings for **multiple** conflicting SPF/DMARC records. It correctly treats RFC 7505 `MX 0 .` as **no mail exchanger**. This command makes live DNS requests only when invoked by an operator, never during the public visitor or Wagtail admin page render, and does not modify DNS or send an email.
+
+Read-only November 22, 2026 observations:
+- Cloudflare nameservers: `desiree.ns.cloudflare.com` and `lennox.ns.cloudflare.com`.
+- `hopeinspiringmission.org` MX: `10 mail.hopeinspiringmission.org.`; the exchanger's A record resolves to `163.245.212.15`.
+- The VPS Exim listener exists on 25, 465 and 587. Generic `postmaster` routing returned a local virtual mailbox/delivery route. This is **not** proof that the mission has an authorised, tested recipient mailbox or that outside senders can reach the inbox.
+- No apex `v=spf1` policy nor `_dmarc.hopeinspiringmission.org` policy was observed. This needs authoritative work with the NGO's Cloudflare zone and actual sending platform before changing the current `lightworldtech.com` sender. **Never paste a guessed SPF value or create more than one root SPF policy.** Validate DKIM signing and aligned Return-Path too; DKIM selector names cannot be inferred from mere DNS presence.
+- The existing local Exim outbound service can accept a message without proving its external recipient received it. The previously verified Lightworld sender authenticated in a controlled 21 November test, yet landed in Gmail Spam; do not label it verified reliable.
+- No unsolicited bulk tests, queue deletion/retry, DNS modifications or unapproved mailbox switch are part of this release.
+
+### Operational acceptance
+
+1. Obtain the organisation's authorised mailbox/provider choice and the DNS zone owner.
+2. Verify the mailbox can **receive** from outside and staff can securely log in, separately from sending.
+3. Publish the provider-appropriate **single** SPF, DKIM selectors and a reviewed DMARC policy; wait for DNS propagation; inspect the actual headers of a controlled test to confirm SPF, DKIM, DMARC alignment and human-observed inbox placement.
+4. Only after passing those checks change `MAIL_FROM` / outbound settings using the secured production environment; avoid sending addresses/passwords through the public website or a GitHub commit.
+5. Until then, check the private Growth response desk daily and use owner-only manual email drafts to ensure potential partners get genuine follow-up.

@@ -35,20 +35,47 @@ def _lookup(record_type, name):
             for line in proc.stdout.splitlines() if line.strip()]
 
 
+def _mx_hosts(records):
+    """Ignore RFC 7505 null MX and malformed exchanger answers."""
+    hosts = []
+    for record in records:
+        parts = record.split()
+        if len(parts) != 2 or not parts[0].isdigit():
+            continue
+        host = parts[1].lower().rstrip(".")
+        if host and re.fullmatch(r"[a-z0-9.-]{1,253}", host):
+            if host not in hosts:
+                hosts.append(host)
+    return hosts
+
+
 def assess_mail_dns(organization_domain, sender_domain, lookup=_lookup):
     records = lookup("TXT", organization_domain)
     dmarc = lookup("TXT", "_dmarc." + organization_domain)
     mx = lookup("MX", organization_domain)
+    mx_hosts = _mx_hosts(mx)
+    # This CLI runs on demand, not during the admin dashboard request.
+    mx_dns_resolves = bool(mx_hosts) and all(
+        lookup("A", host) or lookup("AAAA", host) for host in mx_hosts
+    )
     sender_spf = lookup("TXT", sender_domain) if sender_domain != organization_domain else records
     sender_dmarc = lookup("TXT", "_dmarc." + sender_domain) if sender_domain != organization_domain else dmarc
-    has_spf = any(x.lower().startswith("v=spf1") for x in records)
-    has_dmarc = any(x.lower().startswith("v=dmarc1") for x in dmarc)
+    spf_count = sum(x.lower().startswith("v=spf1") for x in records)
+    dmarc_count = sum(x.lower().startswith("v=dmarc1") for x in dmarc)
+    has_spf = spf_count == 1
+    has_dmarc = dmarc_count == 1
     has_sender_spf = any(x.lower().startswith("v=spf1") for x in sender_spf)
     has_sender_dmarc = any(x.lower().startswith("v=dmarc1") for x in sender_dmarc)
     return {
         "organization_domain": organization_domain,
         "outbound_sender_domain": sender_domain,
-        "organization_mx_present": bool(mx),
+        "organization_mx_present": bool(mx_hosts),
+        "organization_mx_hosts": mx_hosts,
+        "organization_mx_host_dns_resolves": mx_dns_resolves,
+        "organization_spf_record_count": spf_count,
+        "organization_dmarc_record_count": dmarc_count,
+        "organization_spf_has_multiple_records": spf_count > 1,
+        "organization_dmarc_has_multiple_records": dmarc_count > 1,
         "organization_spf_present": has_spf,
         "organization_dmarc_present": has_dmarc,
         "sender_spf_present": has_sender_spf,
@@ -59,9 +86,10 @@ def assess_mail_dns(organization_domain, sender_domain, lookup=_lookup):
         ),
         "needs_sender_dns_setup": not (has_spf and has_dmarc),
         "limitations": (
-            "DNS lookup is read-only. SPF/DMARC presence does not verify mailbox "
-            "ownership, DKIM signing, TLS between servers, delivery to inbox, "
-            "or an approved sending policy."
+            "DNS lookup is read-only. MX and A/AAAA presence do not verify an "
+            "existing mailbox or inbound delivery; SPF/DMARC presence does not "
+            "verify approved sending policy, DKIM signing, server TLS, inbox "
+            "placement or message receipt. Multiple SPF/DMARC policies are unsafe."
         ),
     }
 

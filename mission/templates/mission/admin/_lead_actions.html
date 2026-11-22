@@ -1,3 +1,4 @@
+{% load mission_followup %}
 {# Reused for overdue, upcoming and unscheduled private leads. #}
 <a href="/admin/snippets/mission/enquiry/edit/{{ enquiry.pk }}/">Full details</a>
 {% if not enquiry.assigned_to_id %}
@@ -7,6 +8,11 @@
   <button type="submit" class="button button-small">Assign to me</button>
 </form>
 {% elif enquiry.assigned_to_id == request.user.pk %}
+{% with draft_url=enquiry|manual_reply_link %}
+{% if draft_url %}
+<p style="margin:6px 0"><a href="{{ draft_url }}" rel="noopener noreferrer">Draft email reply</a> <span style="font-size:12px;color:#5b7071">(opens your mail app; nothing is sent yet)</span></p>
+{% endif %}
+{% endwith %}
 <details style="margin-top:6px">
   <summary style="cursor:pointer">Quick follow-up</summary>
   <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
