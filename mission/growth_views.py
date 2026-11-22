@@ -6,7 +6,7 @@ from django.db.models import Count, Sum
 from django.shortcuts import render
 from django.utils import timezone
 from .models import (
-    CampaignPage, Enquiry, ImpactResult, NewsletterSubscriber, SupportClick,
+    CampaignPage, Enquiry, EnquiryStaffAction, ImpactResult, NewsletterSubscriber, SupportClick,
     VerifiedGift,
 )
 
@@ -106,6 +106,9 @@ def growth_dashboard(request):
         "new_leads_unassigned": unassigned_new.count(),
         "new_leads_for_triage": unassigned_new.order_by("received_at")[:10],
         "follow_up_queue": follow_up_queue,
+        "recent_followup_actions": EnquiryStaffAction.objects.select_related(
+            "actor", "enquiry"
+        ).order_by("-occurred_at", "-pk")[:8],
         "enquiries_month": Enquiry.objects.filter(received_at__gte=new_since).count(),
         "new_volunteers": Enquiry.objects.filter(kind="volunteer", received_at__gte=new_since).count(),
         "new_partners": Enquiry.objects.filter(kind="partnership", received_at__gte=new_since).count(),

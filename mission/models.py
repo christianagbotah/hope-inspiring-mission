@@ -472,6 +472,36 @@ class Enquiry(models.Model):
         return f"{self.kind}: {self.name} ({self.received_at:%Y-%m-%d})"
 
 
+class EnquiryStaffAction(models.Model):
+    """Private event audit for staff-driven follow-up actions.
+
+    This table excludes message text, visitor addresses and sensitive notes.
+    It does not imply the visitor received any email.
+    """
+    ACTION_CHOICES = [
+        ("claim", "Assigned to staff member"),
+        ("schedule", "Follow-up date changed"),
+        ("contacted", "Staff confirmed actual contact"),
+    ]
+    enquiry = models.ForeignKey(
+        "mission.Enquiry", on_delete=models.CASCADE, related_name="staff_actions"
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+        related_name="hope_enquiry_actions",
+    )
+    action = models.CharField(max_length=16, choices=ACTION_CHOICES)
+    previous_follow_up_on = models.DateField(null=True, blank=True)
+    new_follow_up_on = models.DateField(null=True, blank=True)
+    occurred_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-occurred_at", "-pk"]
+
+    def __str__(self):
+        return f"Enquiry #{self.enquiry_id} — {self.get_action_display()}"
+
+
 @register_snippet
 class NewsletterSubscriber(models.Model):
     email = models.EmailField(unique=True)

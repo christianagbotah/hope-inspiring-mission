@@ -477,3 +477,35 @@ Only the explicitly requested `refresh_archival_summaries --apply` mutates archi
 One controlled live message was submitted by the configured SMTP transport to the authorised website administrator's Gmail inbox. SMTP accepted one message, and Gmail received it, but classified it as **Spam**. Gmail's message authentication results reported **SPF pass, DKIM pass and DMARC pass** for the current sender domain, `lightworldtech.com`. The current sender is `no-reply@lightworldtech.com`, which is not the organisation's own domain.
 
 This demonstrates that SMTP connectivity and successful domain authentication **do not guarantee inbox placement**. Do not mark production newsletter/inquiry email deliverability as verified until a real recipient confirms receipt in the intended inbox. Leave the existing functioning outbound provider in place until the NGO authorises a branded sending address and its SPF, DKIM, DMARC and return-path configuration has been validated. Never alter domain DNS or spoof `@hopeinspiringmission.org` as the From address without mailbox/provider authorisation and authentication. Staff should check Spam while the sending reputation is being resolved. No subscriber data should be used for diagnostic bulk emails.
+
+## Release 10 — Audited, staff-operated lead response desk
+
+The private Wagtail **Growth & Impact** area now offers a quick, auditable follow-up workflow, addressing the gap between receiving an enquiry and taking meaningful action.
+
+- Staff with existing superuser authorisation can select **Assign to me** on unassigned open enquiries. A second identical assignment does not create another audit entry.
+- A small **Quick follow-up** expander on the due/overdue queue allows a responsible staff member to set a follow-up date from today to 180 days ahead.
+- **Record contact** is available only after the staff member explicitly confirms that they *actually contacted* the person. It also requires a next-contact date. This changes the enquiry to `contacted`, assigns it to that staff member and records the real action time. It does not send an email.
+- Assigned enquiries cannot be silently taken away from another staff account. Closed/established enquiries cannot be modified by these buttons.
+- Every successful change creates a private `EnquiryStaffAction` event with the actor, type, previous/next follow-up dates and timestamp; it does **not** store the visitor's email, message, phone number or internal notes.
+- The eight latest staff action events appear in the private dashboard. Existing Snippets → Enquiries editing remains available for full-record changes; the quick controls are a convenience, not a replacement.
+- Only authorised superusers may call these CSRF-protected, POST-only endpoints. Validation rejects invalid and out-of-range dates. Responses do not expose visitor data, and changes never trigger automated external correspondence.
+- This records staff activity, not an independently verified partnership outcome. Follow-up calls and emails must still be made by authorised people.
+
+### Operational guide
+
+1. Visit `/admin/growth/#follow-up-queue` and review overdue, due, unassigned and unscheduled counts.
+2. Click **Assign to me** on an open request requiring action.
+3. Open **Full details** to read the original enquiry and check the visitor's requested contact method and consent.
+4. Contact the visitor using the organisation's authorised communication channel.
+5. After *actually* contacting them, record the contact confirmation and set the next follow-up date; otherwise only change the date.
+6. Check **Recent staff follow-up activity** and periodically reconcile claimed outcomes with genuine correspondence.
+7. Because the current SMTP sender authenticated yet one controlled Gmail test landed in Spam, administrators must also review the Wagtail queue directly; do not rely solely on email notification delivery.
+
+### Regression command
+
+```sh
+DJANGO_SETTINGS_MODULE=himsite.settings.test .venv/bin/python manage.py test \
+    mission.response_desk_tests --noinput
+```
+
+The development suite uses an isolated SQLite test database, not production PostgreSQL. Deploy the code and run the new migration `mission.0012_add_enquiry_staff_action` before restarting the website services.

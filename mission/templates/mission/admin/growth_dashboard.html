@@ -160,7 +160,8 @@
         <p style="font-size:13px;color:#657776">Payment providers remain the source of truth for money actually received.</p>
       </section>
     </div>
-    <h2 style="font-size:1.5rem;margin:35px 0 12px">Follow-up queue</h2>
+    <h2 id="follow-up-queue" style="font-size:1.5rem;margin:35px 0 12px">Follow-up response desk</h2>
+    <p>Assign responsibility, schedule next contact and record actual conversations. Changes are logged with the staff account and time. No emails or other messages are sent by these controls.</p>
     <p><strong>{{ follow_up_overdue }} overdue</strong> · <strong>{{ follow_up_due_today }} due today</strong> · <strong>{{ new_leads_unassigned }} new, unassigned</strong> · {{ follow_up_unscheduled }} without a follow-up date.</p>
     <p style="font-size:13px;color:#546b6b">New partnership requests receive an internal target of one working day; new volunteer and general enquiries receive two working days. These are operational targets, not guarantees to visitors.</p>
     {% if new_leads_for_triage %}
@@ -174,7 +175,13 @@
             <td>{{ lead.get_kind_display }}</td>
             <td>{{ lead.name }}</td>
             <td>{{ lead.follow_up_on|date:"j M Y"|default:"Set date" }}</td>
-            <td><a href="/admin/snippets/mission/enquiry/edit/{{ lead.pk }}/">Assign and follow up</a></td>
+            <td>
+              <form action="/admin/growth/enquiries/{{ lead.pk }}/action/" method="post" style="display:inline-block;margin-right:8px">
+                {% csrf_token %}<input type="hidden" name="action" value="claim">
+                <button type="submit" class="button button-small">Assign to me</button>
+              </form>
+              <a href="/admin/snippets/mission/enquiry/edit/{{ lead.pk }}/">Full details</a>
+            </td>
           </tr>
         {% endfor %}</tbody>
       </table>
@@ -191,7 +198,32 @@
             <td>{{ enquiry.get_kind_display }}</td>
             <td>{{ enquiry.name }}</td>
             <td>{% if enquiry.assigned_to %}{{ enquiry.assigned_to.get_username }}{% else %}Unassigned{% endif %}</td>
-            <td><a href="/admin/snippets/mission/enquiry/edit/{{ enquiry.pk }}/">Update follow-up</a></td>
+            <td>
+              <a href="/admin/snippets/mission/enquiry/edit/{{ enquiry.pk }}/">Full details</a>
+              {% if enquiry.assigned_to_id == request.user.pk or not enquiry.assigned_to_id %}
+              <details style="margin-top:6px"><summary style="cursor:pointer">Quick follow-up</summary>
+                {% if not enquiry.assigned_to_id %}
+                <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:8px 0">
+                  {% csrf_token %}<input type="hidden" name="action" value="claim">
+                  <button type="submit" class="button button-small">Assign to me</button>
+                </form>
+                {% endif %}
+                <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
+                  {% csrf_token %}<input type="hidden" name="action" value="schedule">
+                  <label for="schedule-{{ enquiry.pk }}">Next contact date</label>
+                  <input id="schedule-{{ enquiry.pk }}" type="date" name="follow_up_on" value="{{ enquiry.follow_up_on|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}" required style="max-width:190px">
+                  <button type="submit" class="button button-small">Save date</button>
+                </form>
+                <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
+                  {% csrf_token %}<input type="hidden" name="action" value="contacted">
+                  <label for="contact-{{ enquiry.pk }}">Next contact after speaking</label>
+                  <input id="contact-{{ enquiry.pk }}" type="date" name="follow_up_on" min="{{ today|date:'Y-m-d' }}" required style="max-width:190px">
+                  <label style="display:block"><input type="checkbox" name="contact_confirm" value="yes" required> I actually contacted this person</label>
+                  <button type="submit" class="button button-small">Record contact</button>
+                </form>
+              </details>
+              {% endif %}
+            </td>
           </tr>
           {% empty %}
           <tr><td colspan="5">No enquiries are currently overdue or due today.</td></tr>
@@ -199,6 +231,12 @@
         </tbody>
       </table>
     </div>
+    <h3 style="margin:22px 0 10px">Recent staff follow-up activity</h3>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">When</th><th align="left">Action</th><th align="left">Enquiry</th><th align="left">Staff</th><th align="left">Next contact</th></tr></thead><tbody>
+      {% for activity in recent_followup_actions %}
+        <tr><td>{{ activity.occurred_at|date:"j M Y, H:i" }}</td><td>{{ activity.get_action_display }}</td><td><a href="/admin/snippets/mission/enquiry/edit/{{ activity.enquiry_id }}/">#{{ activity.enquiry_id }}</a></td><td>{{ activity.actor.get_username|default:"Deactivated account" }}</td><td>{{ activity.new_follow_up_on|date:"j M Y"|default:"—" }}</td></tr>
+      {% empty %}<tr><td colspan="5">No staff actions have been recorded yet.</td></tr>{% endfor %}
+    </tbody></table></div>
     <h2 style="font-size:1.5rem;margin:36px 0 12px">Recent enquiries</h2>
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Date</th><th align="left">Category</th><th align="left">Name</th><th align="left">Organization</th><th align="left">Status</th><th align="left">Next contact</th></tr></thead><tbody>
