@@ -85,6 +85,22 @@
 <p class="fine">A click is not a completed payment; repeat clicks may be counted.</p>
 </section>
 </div>
+<h2>3A. Which outreach messages received enquiries?</h2>
+<p class="fine">The Outreach Toolkit adds optional campaign tags to partnership, volunteer and contact forms. The counts below describe submissions with those tags during this month; they cannot prove the visitor actually came from that channel or that an enquiry led to a donation. Current staff-entered partnership status may change after the month closes.</p>
+<div class="metrics">
+ <section><span>Campaign-tagged enquiries</span><strong>{% if selected.measurement_available %}{{ selected.outreach_campaign_response.tagged_enquiries }}{% else %}—{% endif %}</strong><small>Submitted forms with campaign tags</small></section>
+ <section><span>Without a campaign tag</span><strong>{% if selected.measurement_available %}{{ selected.outreach_campaign_response.untagged_enquiries }}{% else %}—{% endif %}</strong><small>Not evidence of untracked visits</small></section>
+ <section><span>Other tagged enquiries</span><strong>{% if selected.measurement_available %}{{ selected.outreach_campaign_response.other_tagged_enquiries }}{% else %}—{% endif %}</strong><small>Outside the 12 most frequent labels below</small></section>
+</div>
+<div class="report-scroll"><table class="outreach-responses"><thead><tr><th>Shared outreach tag</th><th>Enquiries</th><th>Partner interest</th><th>Volunteer interest</th><th>General interest</th><th>Partners now marked established</th></tr></thead>
+<tbody>
+{% if selected.measurement_available %}
+  {% for item in selected.outreach_campaign_response.rows %}
+  <tr><td><code>{{ item.outreach_campaign }}</code></td><td>{{ item.enquiries }}</td><td>{{ item.partnership }}</td><td>{{ item.volunteer }}</td><td>{{ item.contact }}</td><td>{{ item.partnerships_marked_established }}</td></tr>
+  {% empty %}<tr><td colspan="6">No tagged enquiries recorded for the reporting month.</td></tr>{% endfor %}
+{% else %}<tr><td colspan="6">No reliable pre-launch baseline.</td></tr>{% endif %}
+</tbody></table></div>
+<p class="fine">Only the top 12 campaign labels are shown here. The accompanying CSV includes all campaign labels recorded during the month.</p>
 <h2>4. Subscriber and partnership follow-through</h2>
 <div class="metrics">
  <section><span>Subscribers joining this month, still active</span><strong>{% if selected.measurement_available %}{{ selected.new_active_subscribers }}{% else %}—{% endif %}</strong></section>

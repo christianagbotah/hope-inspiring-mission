@@ -17,6 +17,7 @@ def growth_dashboard(request):
     from .models import SiteIdentity
     from .editorial_health import editorial_health_for_site
     from .mail_readiness import email_readiness_for_site
+    from .outreach_measurement import campaign_response_summary
     site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
     identity = SiteIdentity.for_site(site)
     now = timezone.now()
@@ -97,6 +98,9 @@ def growth_dashboard(request):
         "support_click_count": sum(outbound.values()),
         "support_clicks": outbound,
         "lead_source_counts": tagged_sources,
+        "outreach_campaign_response": campaign_response_summary(
+            Enquiry.objects.filter(received_at__gte=new_since)
+        ),
         "approved_impact_count": ImpactResult.objects.filter(status="approved").count(),
         "pending_impact_count": ImpactResult.objects.filter(status="draft").count(),
         "recent_approved_outcomes": ImpactResult.objects.filter(status="approved")
@@ -142,6 +146,7 @@ def download_growth_report(request):
     import calendar
     import csv
     import re
+    from .outreach_measurement import campaign_response_summary
     from datetime import datetime, date
     from django.http import HttpResponse
 
@@ -188,6 +193,25 @@ def download_growth_report(request):
             row["interested_campaign__slug"], row["count"],
             "enquiries", "Selected published campaign, not a sponsorship agreement"
         ))
+    campaign_tags = campaign_response_summary(
+        Enquiry.objects.filter(received_at__gte=start, received_at__lt=end),
+        limit=None,  # Export the full tag breakdown; dashboard/report show top 12.
+    )
+    for row in campaign_tags["rows"]:
+        for kind in ("enquiries", "partnership", "volunteer", "contact", "partnerships_marked_established"):
+            rows.append((
+                "outreach_campaign_" + kind,
+                row["outreach_campaign"], row[kind], "enquiries",
+                "Visitor-submitted tag, not verified campaign attribution or resulting revenue; "
+                "established counts reflect current staff-entered status"
+            ))
+    rows.append(("outreach_campaign_tagged", "all_campaigns", campaign_tags["tagged_enquiries"],
+                 "enquiries", "All tagged enquiry submissions during month, not unique visitors"))
+    rows.append(("outreach_campaign_untagged", "none", campaign_tags["untagged_enquiries"],
+                 "enquiries", "Submissions without a campaign tag"))
+    rows.append(("outreach_campaign_other_top_12", "other",
+                 sum(row["enquiries"] for row in campaign_tags["rows"][12:]),
+                 "enquiries", "Tagged enquiries beyond the 12 displayed campaign tags; all tag labels are exported above"))
     for currency in ("USD", "GHS"):
         gifts = VerifiedGift.objects.filter(
             status="verified", received_on__gte=start.date(),

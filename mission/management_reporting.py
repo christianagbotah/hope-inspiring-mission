@@ -10,6 +10,8 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 from wagtail.models import Page
 
+from .outreach_measurement import campaign_response_summary
+
 from .models import (
     Enquiry, ImpactResult, NewsletterSubscriber, SupportClick,
     VerifiedGift, WebsiteExpense, CampaignPage,
@@ -110,6 +112,7 @@ def collected_month(month):
         "enquiries": leads.count(),
         "leads_by_kind": lead_breakdown,
         "sources": source_breakdown,
+        "outreach_campaign_response": campaign_response_summary(leads),
         "support_clicks": clicks.count(),
         "paypal_clicks": clicks.filter(channel="paypal").count(),
         "cashapp_clicks": clicks.filter(channel="cashapp").count(),

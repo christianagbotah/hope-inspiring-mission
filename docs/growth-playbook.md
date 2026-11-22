@@ -542,3 +542,30 @@ DJANGO_SETTINGS_MODULE=himsite.settings.test .venv/bin/python manage.py test \
 ```
 
 Domain DNS observations can change. The CLI performs live read-only DNS checks and should be rerun after the authorised DNS/mailbox work; it is not a guarantee of inbox placement.
+
+## Release 12 — Outreach response evidence for website-renewal reviews
+
+The mission already provides tagged links through the Outreach Toolkit. The Growth & Impact dashboard and the monthly management report now show **which tagged campaigns led to actual form submissions**:
+
+- Last 30 days on the private dashboard: campaign tag, total enquiries, partnership interest, volunteer interest, general enquiries and partnerships currently marked "established" by staff.
+- The printable, monthly management report adds a campaign-response table and counts of submitted enquiries with or without campaign tags. It shows up to twelve of the most frequently submitted tags, with an "other tagged enquiries" count.
+- The private monthly CSV export includes **every campaign tag recorded in that calendar month**, not only the top 12, with individual aggregated counts for each enquiry type.
+- All numbers come from the existing `Enquiry` records. No new visitor-tracking cookies, hidden third-party scripts, duplicate databases or extra paid SaaS services are required.
+- Campaign/source tags are supplied with the visitor's link/form, and may be copied or modified. They are **not verified acquisition** or unique visitors; partnership stages are entered by staff and are **not** independently validated outcomes. A website payment-page click remains distinct from externally confirmed gifts.
+- The tables and CSV contain no visitor names, addresses, private messages or internal notes; only authorised superusers can open the associated routes. Monthly aggregation is based on enquiry reception time, while established-stage counts reflect **current status** when the report is generated.
+- The report's six-column table scrolls horizontally on small screens and remains print-friendly. All historical data before 20 November 2026 remains explicitly marked as unavailable/partial.
+
+### Suggested use
+
+1. Share approved, genuine programme links from `/admin/outreach/` through real authorised channels.
+2. Review `/admin/growth/` weekly for what **submitted an enquiry**, not mere social reach. Ask staff to follow up on every real enquiry.
+3. Produce `/admin/growth/report/?month=YYYY-MM` at month-end and download the matching `/admin/growth/export.csv?month=YYYY-MM` when a full campaign-tag breakdown is required.
+4. Record reviewed expenses, genuinely verified gifts and reviewed programme outcomes separately in Wagtail. Do not interpret tag counts as financial ROI or credit gifts to a campaign unless payment provenance is established independently.
+5. In addition, obtain the mission's permission for an organisation-controlled Google Analytics and Search Console property to measure audience reach and search impressions; this system only counts explicitly submitted forms.
+
+### Test command
+
+```sh
+DJANGO_SETTINGS_MODULE=himsite.settings.test .venv/bin/python manage.py test \
+ mission.outreach_measurement_tests mission.monthly_report_tests mission.outreach_tests --noinput
+```

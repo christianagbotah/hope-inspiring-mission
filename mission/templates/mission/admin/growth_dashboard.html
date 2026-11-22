@@ -114,6 +114,31 @@
         </tbody>
       </table>
     </div>
+    <h2 style="font-size:1.5rem;margin:35px 0 14px">Outreach campaigns generating enquiries — last 30 days</h2>
+    <p>These are actual submitted enquiries carrying a visitor-supplied campaign tag from links such as those in the <a href="/admin/outreach/">Outreach Toolkit</a>. Tags are not verified acquisition, unique people, or proof that any funding resulted.</p>
+    <p><strong>{{ outreach_campaign_response.tagged_enquiries }} tagged submissions</strong> · {{ outreach_campaign_response.untagged_enquiries }} without a campaign tag. "Established" refers only to partnership records currently marked established by staff.</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr><th align="left">Shared campaign tag</th><th align="right">Enquiries</th><th align="right">Partners</th><th align="right">Volunteers</th><th align="right">General</th><th align="right">Partners marked established</th></tr></thead>
+        <tbody>
+        {% for item in outreach_campaign_response.rows %}
+          <tr>
+            <td><code style="overflow-wrap:anywhere">{{ item.outreach_campaign }}</code></td>
+            <td align="right">{{ item.enquiries }}</td>
+            <td align="right">{{ item.partnership }}</td>
+            <td align="right">{{ item.volunteer }}</td>
+            <td align="right">{{ item.contact }}</td>
+            <td align="right">{{ item.partnerships_marked_established }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No campaign-tagged enquiries recorded in the last 30 days. Use approved outreach links to start measuring genuine responses.</td></tr>
+        {% endfor %}
+        {% if outreach_campaign_response.other_tagged_enquiries %}
+          <tr><td>Other tagged enquiries beyond the top 12</td><td align="right">{{ outreach_campaign_response.other_tagged_enquiries }}</td><td colspan="4">Open the monthly CSV for the reporting period.</td></tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
     <h2 style="font-size:1.5rem;margin:35px 0 14px">Supporter actions — last 30 days</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
       <div style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:20px">
