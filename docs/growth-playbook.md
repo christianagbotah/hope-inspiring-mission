@@ -509,3 +509,36 @@ DJANGO_SETTINGS_MODULE=himsite.settings.test .venv/bin/python manage.py test \
 ```
 
 The development suite uses an isolated SQLite test database, not production PostgreSQL. Deploy the code and run the new migration `mission.0012_add_enquiry_staff_action` before restarting the website services.
+
+## Release 11 — Email-authentication readiness and complete lead triage
+
+The read-only `manage.py audit_mission_mail_dns --json` command checks the organisation's and configured sender's public MX, SPF and DMARC records. It does not write any DNS records, send mail, or test an inbox. The Growth & Impact dashboard shows the configured sender domain and whether it matches the organisation's domain, with a correct distinction between a local mail handoff and external SMTP delivery.
+
+### Verified production configuration, 22 November 2026
+
+- Public website domain: `hopeinspiringmission.org`; email is currently sent as `no-reply@lightworldtech.com`.
+- The Django application hands outbound mail to a server-local MTA over `127.0.0.1:25`. Lack of TLS on **this loopback hop** is not by itself evidence that server-to-server mail is unencrypted; that downstream transport requires a separate MTA audit.
+- `hopeinspiringmission.org` has an MX record but no discoverable apex SPF record and no `_dmarc` policy at the time of the check. The existing `lightworldtech.com` sender does have SPF/DMARC policies, and Gmail's 21 November test reported SPF/DKIM/DMARC passes but placed one message in Spam.
+- The DNS condition **does not justify changing the From address today**. The mission must first authorise a branded mailbox and its sending provider and publish the provider-approved SPF, DKIM and DMARC configuration. Adding guessed or duplicate SPF records can break delivery. The mission's domain TXT verification and its Google account ownership must be confirmed separately from Wagtail's optional HTML-token setting.
+- The dashboard's mail readiness panel is **configuration-derived**, not a live inbox-delivery monitor. Keep reviewing the in-app enquiries regardless of email delivery.
+
+### Complete private response queue
+
+The Growth & Impact response desk now includes:
+
+1. **Overdue / due today** requests, as before.
+2. **Upcoming scheduled** requests after today (nearest first).
+3. **Unscheduled** open requests, including those previously difficult to find without opening the Snippets register.
+
+All three sections reuse the same CSRF-protected action component. Staff may claim unassigned requests and, once assigned, update their next-contact date or explicitly attest that actual contact occurred. Dates must be today to 180 days in the future. The backend continues enforcing permissions, avoiding duplicate records and auditing each change. Closed/established requests are excluded from all follow-up queues.
+
+The dashboard previews at most 12 records per section; the full Enquiries snippet remains the complete register. Staff must not claim that a visitor was contacted solely because a date was scheduled.
+
+### Tests
+
+```sh
+DJANGO_SETTINGS_MODULE=himsite.settings.test .venv/bin/python manage.py test \
+  mission.mail_readiness_tests mission.response_desk_tests --noinput
+```
+
+Domain DNS observations can change. The CLI performs live read-only DNS checks and should be rerun after the authorised DNS/mailbox work; it is not a guarantee of inbox placement.

@@ -16,6 +16,7 @@ def growth_dashboard(request):
     from wagtail.models import Site
     from .models import SiteIdentity
     from .editorial_health import editorial_health_for_site
+    from .mail_readiness import email_readiness_for_site
     site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
     identity = SiteIdentity.for_site(site)
     now = timezone.now()
@@ -30,6 +31,10 @@ def growth_dashboard(request):
     follow_up_queue = active_enquiries.filter(
         follow_up_on__lte=now.date()
     ).select_related("assigned_to").order_by("follow_up_on", "received_at")[:12]
+    upcoming_followups = active_enquiries.filter(
+        follow_up_on__gt=now.date()
+    ).select_related("assigned_to").order_by("follow_up_on", "received_at")[:12]
+    unscheduled_followups = unscheduled.select_related("assigned_to").order_by("received_at")[:12]
     site_campaigns = CampaignPage.objects.live().filter(
         path__startswith=site.root_page.path
     )
@@ -106,6 +111,10 @@ def growth_dashboard(request):
         "new_leads_unassigned": unassigned_new.count(),
         "new_leads_for_triage": unassigned_new.order_by("received_at")[:10],
         "follow_up_queue": follow_up_queue,
+        "upcoming_followups": upcoming_followups,
+        "unscheduled_followups": unscheduled_followups,
+        "follow_up_max_date": now.date() + timedelta(days=180),
+        "mail_readiness": email_readiness_for_site(site.hostname),
         "recent_followup_actions": EnquiryStaffAction.objects.select_related(
             "actor", "enquiry"
         ).order_by("-occurred_at", "-pk")[:8],

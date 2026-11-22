@@ -1,0 +1,36 @@
+{# Reused for overdue, upcoming and unscheduled private leads. #}
+<a href="/admin/snippets/mission/enquiry/edit/{{ enquiry.pk }}/">Full details</a>
+{% if not enquiry.assigned_to_id %}
+<form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:8px 0">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="claim">
+  <button type="submit" class="button button-small">Assign to me</button>
+</form>
+{% elif enquiry.assigned_to_id == request.user.pk %}
+<details style="margin-top:6px">
+  <summary style="cursor:pointer">Quick follow-up</summary>
+  <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="schedule">
+    <label for="schedule-{{ enquiry.pk }}">Next contact date</label>
+    <input id="schedule-{{ enquiry.pk }}" type="date" name="follow_up_on"
+      value="{{ enquiry.follow_up_on|date:'Y-m-d' }}"
+      min="{{ today|date:'Y-m-d' }}" max="{{ follow_up_max_date|date:'Y-m-d' }}"
+      required style="max-width:190px">
+    <button type="submit" class="button button-small">Save date</button>
+  </form>
+  <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="contacted">
+    <label for="contact-{{ enquiry.pk }}">Next contact after speaking</label>
+    <input id="contact-{{ enquiry.pk }}" type="date" name="follow_up_on"
+      min="{{ today|date:'Y-m-d' }}" max="{{ follow_up_max_date|date:'Y-m-d' }}"
+      required style="max-width:190px">
+    <label style="display:block">
+      <input type="checkbox" name="contact_confirm" value="yes" required>
+      I actually contacted this person
+    </label>
+    <button type="submit" class="button button-small">Record contact</button>
+  </form>
+</details>
+{% endif %}

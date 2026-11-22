@@ -198,37 +198,35 @@
             <td>{{ enquiry.get_kind_display }}</td>
             <td>{{ enquiry.name }}</td>
             <td>{% if enquiry.assigned_to %}{{ enquiry.assigned_to.get_username }}{% else %}Unassigned{% endif %}</td>
-            <td>
-              <a href="/admin/snippets/mission/enquiry/edit/{{ enquiry.pk }}/">Full details</a>
-              {% if enquiry.assigned_to_id == request.user.pk or not enquiry.assigned_to_id %}
-              <details style="margin-top:6px"><summary style="cursor:pointer">Quick follow-up</summary>
-                {% if not enquiry.assigned_to_id %}
-                <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:8px 0">
-                  {% csrf_token %}<input type="hidden" name="action" value="claim">
-                  <button type="submit" class="button button-small">Assign to me</button>
-                </form>
-                {% endif %}
-                <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
-                  {% csrf_token %}<input type="hidden" name="action" value="schedule">
-                  <label for="schedule-{{ enquiry.pk }}">Next contact date</label>
-                  <input id="schedule-{{ enquiry.pk }}" type="date" name="follow_up_on" value="{{ enquiry.follow_up_on|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}" required style="max-width:190px">
-                  <button type="submit" class="button button-small">Save date</button>
-                </form>
-                <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
-                  {% csrf_token %}<input type="hidden" name="action" value="contacted">
-                  <label for="contact-{{ enquiry.pk }}">Next contact after speaking</label>
-                  <input id="contact-{{ enquiry.pk }}" type="date" name="follow_up_on" min="{{ today|date:'Y-m-d' }}" required style="max-width:190px">
-                  <label style="display:block"><input type="checkbox" name="contact_confirm" value="yes" required> I actually contacted this person</label>
-                  <button type="submit" class="button button-small">Record contact</button>
-                </form>
-              </details>
-              {% endif %}
-            </td>
+            <td>{% include "mission/admin/_lead_actions.html" %}</td>
           </tr>
           {% empty %}
           <tr><td colspan="5">No enquiries are currently overdue or due today.</td></tr>
           {% endfor %}
         </tbody>
+      </table>
+    </div>
+    <h3 style="margin:22px 0 10px">Upcoming scheduled follow-ups</h3>
+    <p>Open enquiries scheduled after today; the nearest next-contact dates appear first. Staff can also review the complete register under Enquiries.</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr><th align="left">Next contact</th><th align="left">Type</th><th align="left">Contact</th><th align="left">Assigned staff</th><th align="left">Action</th></tr></thead>
+        <tbody>{% for enquiry in upcoming_followups %}
+          <tr><td>{{ enquiry.follow_up_on|date:"j M Y" }}</td><td>{{ enquiry.get_kind_display }}</td>
+            <td>{{ enquiry.name }}</td><td>{% if enquiry.assigned_to %}{{ enquiry.assigned_to.get_username }}{% else %}Unassigned{% endif %}</td>
+            <td>{% include "mission/admin/_lead_actions.html" %}</td></tr>
+        {% empty %}<tr><td colspan="5">No upcoming scheduled enquiries.</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <h3 style="margin:22px 0 10px">Open enquiries without a scheduled date</h3>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr><th align="left">Received</th><th align="left">Type</th><th align="left">Contact</th><th align="left">Assigned staff</th><th align="left">Action</th></tr></thead>
+        <tbody>{% for enquiry in unscheduled_followups %}
+          <tr><td>{{ enquiry.received_at|date:"j M Y" }}</td><td>{{ enquiry.get_kind_display }}</td>
+            <td>{{ enquiry.name }}</td><td>{% if enquiry.assigned_to %}{{ enquiry.assigned_to.get_username }}{% else %}Unassigned{% endif %}</td>
+            <td>{% include "mission/admin/_lead_actions.html" %}</td></tr>
+        {% empty %}<tr><td colspan="5">Every open enquiry has a next-contact date.</td></tr>{% endfor %}</tbody>
       </table>
     </div>
     <h3 style="margin:22px 0 10px">Recent staff follow-up activity</h3>
@@ -267,6 +265,16 @@
     {% if editorial_health.more_opportunities %}<p>{{ editorial_health.more_opportunities }} additional page{{ editorial_health.more_opportunities|pluralize }} can be reviewed under <a href="/admin/pages/">Pages</a>.</p>{% endif %}
     {% if not editorial_health.recent_news %}<p><strong>Publishing opportunity:</strong> no published News page has an editorial date in the last 90 days. Consider documenting a genuine recent activity with consented photographs.</p>{% endif %}
     {% if not editorial_health.upcoming_events %}<p><strong>Programme calendar:</strong> no future event is currently listed. Publish an event only when the mission has confirmed its details.</p>{% endif %}
+    <h2 style="font-size:1.5rem;margin:36px 0 12px">Email notification readiness</h2>
+    <p>The website saves enquiries in Wagtail independently of email. Review the response desk daily even when notifications are enabled.</p>
+    <p><strong>Outbound email feature:</strong> {% if mail_readiness.outbound_enabled %}Enabled (not proof of inbox delivery){% else %}Disabled{% endif %}.
+    <strong>Current sender domain:</strong> {{ mail_readiness.sender_domain|default:"Not configured" }}.
+    <strong>Organisation domain:</strong> {{ mail_readiness.organization_domain }}.</p>
+    {% if mail_readiness.sender_review_needed %}
+      <p><strong>Branded sender action needed:</strong> the sending domain differs from the organisation's domain. Verify an authorised mission mailbox and its DNS authentication before changing the sender. Do not spoof an unverified address.</p>
+    {% endif %}
+    <p>{{ mail_readiness.transport_note }}</p>
+    <p><strong>Delivery observation:</strong> a single administrator test on 21 November 2026 passed SPF, DKIM and DMARC for the existing Lightworld sender but was placed in Gmail Spam. Delivery to a real inbox is not yet proven reliable. This is a historical test, not live mailbox monitoring.</p>
     <h2 style="font-size:1.5rem;margin:36px 0 12px">Audience measurement setup</h2>
     <p><strong>Configured Wagtail site:</strong> {{ analytics_site_host }}. Choose the matching public site when editing settings.</p>
     <p><strong>Google Search Console:</strong> {% if search_console_token_present %}Verification token entered; confirm ownership with Google{% else %}No verification token supplied{% endif %}.</p>
