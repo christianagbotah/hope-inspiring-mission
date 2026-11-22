@@ -19,7 +19,7 @@
         <p class="partner-campaign-note"><strong>Selected initiative:</strong> {{ selected_campaign.title }}. Funding terms will be confirmed directly by the mission.</p>
       {% endif %}
       {% if request.GET.sent == "1" %}<p class="form-feedback success" role="status">Thank you. Your partnership enquiry was received. Our team will follow up.</p>{% endif %}
-      <form class="him-form" method="post" action="/api/contact/">
+      <form id="partner-enquiry" class="him-form" method="post" action="/api/contact/">
         {% csrf_token %}
         <input type="hidden" name="kind" value="partnership">
         <input type="hidden" name="referral_source" value="{{ request.GET.src|default:'unattributed' }}">

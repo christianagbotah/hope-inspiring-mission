@@ -21,14 +21,20 @@ CHANNELS = (
 )
 
 
-def outreach_links(root: str, destination: str, campaign: str):
+def outreach_links(root: str, destination: str, campaign: str, *, project_id=None):
     """Build tagged links without cookie or persistent visitor profiling."""
+    # For a published campaign, preserve the actual Wagtail project ID so
+    # the partnership form can associate enquiries with the right programme.
+    # This is not a commitment, transaction or proof of sponsorship.
+    query_base = {"campaign": campaign}
+    if project_id is not None:
+        query_base["project"] = str(project_id)
     return [
         {
             "channel": label,
             "code": code,
             "url": root + destination + "?" + urlencode({
-                "src": code, "campaign": campaign
+                "src": code, **query_base
             }),
         }
         for code, label in CHANNELS
@@ -71,7 +77,8 @@ def outreach_toolkit(request):
                 "message": message,
                 "tag": campaign_tag,
                 "links": outreach_links(
-                    root, "/partner-with-us/", campaign_tag
+                    root, "/partner-with-us/", campaign_tag,
+                    project_id=page.pk if isinstance(page, CampaignPage) else None,
                 ),
                 "share_whatsapp": "https://wa.me/?text=" + quote(message, safe=""),
                 "share_linkedin": "https://www.linkedin.com/sharing/share-offsite/?url="

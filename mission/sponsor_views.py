@@ -38,7 +38,7 @@ def sponsor_campaign_brief(request, campaign_id):
         "canonical_campaign_url": request.build_absolute_uri(
             campaign.get_url(request=request)
         ),
-        "partner_href": "/partner-with-us/?" + query,
+        "partner_href": "/partner-with-us/?" + query + "#partner-enquiry",
         "giving_approved": campaign.ready_for_giving,
         "source": source,
     }

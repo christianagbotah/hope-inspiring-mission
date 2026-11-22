@@ -569,3 +569,21 @@ The mission already provides tagged links through the Outreach Toolkit. The Grow
 DJANGO_SETTINGS_MODULE=himsite.settings.test .venv/bin/python manage.py test \
  mission.outreach_measurement_tests mission.monthly_report_tests mission.outreach_tests --noinput
 ```
+
+## Release 13 — Campaign-to-partnership conversion fixes
+
+An audit of the public website revealed an actionable gap: campaign-specific outreach links showed an interest form, but did not preserve the real CMS campaign ID; a visitor could submit an enquiry without the specific project being attached. Another gap was that approved fundraising campaigns displayed a payment button and a sponsor brief but lacked the same direct partnership-enquiry CTA available to unapproved campaigns.
+
+This release closes those two gaps without weakening fundraising approval rules:
+
+- The existing private Outreach Toolkit continues generating labelled referral URLs for WhatsApp, LinkedIn, Facebook, email and printed QR sharing. For a *published fundraising campaign*, its tagged partnership links now also carry `project=<published Wagtail campaign ID>`. General partnership and volunteer outreach links remain unrestricted to a single project.
+- The published partnership form already supports an explicitly selected, site-scoped campaign; linked campaign IDs now pre-select the correct option. Staff can identify the genuinely selected campaign on a submitted `Enquiry` record. Both referral source and tag remain **unverified self-submitted values**, not proof of marketing attribution or a pledge.
+- Every published campaign detail page now offers an explicit **Discuss a partnership for this project** action, irrespective of whether online giving is approved. It links to the relevant `project` and campaign tag and scrolls to the partnership form.
+- The public sponsorship brief also points to that form anchor, retaining its selected campaign and permitted source code. These pages do not automatically approve campaign fundraising, solicit payment, or invent impact or funding figures.
+- Existing form security, CSRF checks, anti-spam throttle, visitor consent, project site isolation, internal lead follow-up date and non-public enquiry storage remain intact.
+
+### Practical verification
+
+After deployment, visit `/admin/outreach/` and find a genuine published campaign. Copy its WhatsApp/QR/email *partnership referral link*. The visitor should see the matching campaign already selected in `/partner-with-us/`; a valid submitted enquiry should then appear in the secured CMS with both `interested_campaign` and the tagged outreach context.
+
+An authorised staff member must still contact the person, agree on terms and record the follow-up separately. An enquiry is not a payment, binding sponsorship or measured return on investment.

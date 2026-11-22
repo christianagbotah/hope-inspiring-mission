@@ -37,8 +37,9 @@
     <p><strong>Campaign-specific donations:</strong> Details are being verified by the mission.</p>
     <p>We are confirming the funding goal, proposed use of funds and approved donation destination before accepting online gifts dedicated to this campaign.</p>
     <a class="button button-primary" href="/sponsor/campaign/{{ page.id }}/">View sponsorship briefing ↗</a>
-    <p style="margin-top:10px"><a href="/partner-with-us/?project={{ page.id }}&amp;campaign=initiative-{{ page.slug }}">Discuss partnering on this project ↗</a></p>
   {% endif %}
+  <p style="margin-top:16px"><a class="button button-secondary" href="/partner-with-us/?project={{ page.id }}&amp;campaign=initiative-{{ page.slug }}#partner-enquiry">Discuss a partnership for this project ↗</a></p>
+  <p class="legacy-note">An enquiry is not a financial pledge. Partnership terms are agreed directly with the mission.</p>
  {% elif page.registration_url %}<a class="button button-primary" href="{{ page.registration_url }}" rel="noopener noreferrer">Event registration ↗</a>
  {% else %}<a class="button button-primary" href="/donate/">Support the mission ↗</a>{% endif %}
  </aside>
