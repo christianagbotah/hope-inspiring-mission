@@ -107,22 +107,28 @@ def submit_enquiry(request):
         outreach_campaign=data.get("outreach_campaign") or "",
         message=data["message"].strip(),
         follow_up_on=follow_up_target(timezone.localdate(),kind),
+        mail_handoff_status="attempting" if delivery_enabled() else "disabled",
     )
-    # The database record is durable even when outgoing mail is unavailable.
-    # Never write enquiry message bodies into server mail logs.
-    if delivery_enabled():
+    # The durable enquiry record is the source of truth even if SMTP fails.
+    # Mail acceptance only means the configured SMTP handoff accepted the
+    # message; this does not prove inbox receipt, reading, or spam placement.
+    # Never store SMTP exception text (potential addresses/credentials).
+    if enquiry.mail_handoff_status == "attempting":
+        handoff_at = timezone.now()
         try:
-            send_mail(
+            submitted = send_mail(
                 subject=f"[Hope Mission] New {kind} enquiry #{enquiry.pk}",
                 message=f"A new {kind} request has been received. Review it in Wagtail CMS (record {enquiry.pk}).",
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[settings.HIM_NOTIFICATION_EMAIL],
                 fail_silently=False,
             )
+            handoff_status = "accepted" if submitted == 1 else "failed"
         except Exception:
-            # Admins still have the enquiry in Wagtail; the website must not
-            # imply that an undelivered notification makes the enquiry vanish.
-            pass
+            handoff_status = "failed"
+        Enquiry.objects.filter(pk=enquiry.pk).update(
+            mail_handoff_status=handoff_status, mail_handoff_at=handoff_at,
+        )
     fallback = {
         "contact": "/contact/", "volunteer": "/volunteer/",
         "partnership": "/partner-with-us/"

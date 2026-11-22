@@ -300,6 +300,26 @@
     {% endif %}
     <p>{{ mail_readiness.transport_note }}</p>
     <p><strong>Delivery observation:</strong> a single administrator test on 21 November 2026 passed SPF, DKIM and DMARC for the existing Lightworld sender but was placed in Gmail Spam. Delivery to a real inbox is not yet proven reliable. This is a historical test, not live mailbox monitoring.</p>
+    <h3 style="font-size:1.2rem;margin-top:20px">Enquiry notification handoff — last 30 days</h3>
+    <p>These counts describe only the site's attempt to submit each new-enquiry notification to its configured mail server. <strong>Accepted does not mean received in an inbox.</strong> Failed, disabled, and unconfirmed entries still require staff to review the private enquiry record.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+      <section style="padding:14px;border:1px solid #dbe5e2;border-radius:9px"><div>Accepted by SMTP</div><strong style="font-size:24px">{{ mail_handoff_counts.accepted|default:0 }}</strong><p style="font-size:12px">Inbox placement unknown</p></section>
+      <section style="padding:14px;border:1px solid #dbe5e2;border-radius:9px"><div>Submission failed</div><strong style="font-size:24px">{{ mail_handoff_counts.failed|default:0 }}</strong><p style="font-size:12px">Check the enquiry in Wagtail</p></section>
+      <section style="padding:14px;border:1px solid #dbe5e2;border-radius:9px"><div>Disabled / not attempted</div><strong style="font-size:24px">{{ mail_handoff_counts.disabled|default:0 }}</strong><p style="font-size:12px">Enquiry still saved</p></section>
+      <section style="padding:14px;border:1px solid #dbe5e2;border-radius:9px"><div>Unconfirmed / historical</div><strong style="font-size:24px">{{ mail_handoff_counts.attempting|default:0 }} / {{ mail_handoff_counts.unknown|default:0 }}</strong><p style="font-size:12px">Pending / older unobserved records</p></section>
+    </div>
+    {% if mail_handoff_attention %}
+    <h3 style="font-size:1.1rem;margin-top:18px">Notifications requiring staff review</h3>
+    <p>This is a private, recent subset; open the full Enquiries register for all records. No automated resending occurs from this table.</p>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
+      <thead><tr><th align="left">Recorded</th><th align="left">Enquiry ID</th><th align="left">Type</th><th align="left">Mail handoff status</th><th align="left">Action</th></tr></thead>
+      <tbody>{% for item in mail_handoff_attention %}
+       <tr><td>{{ item.received_at|date:"j M Y, H:i" }}</td><td>#{{ item.pk }}</td><td>{{ item.get_kind_display }}</td>
+       <td>{{ item.get_mail_handoff_status_display }}</td>
+       <td><a href="/admin/snippets/mission/enquiry/edit/{{ item.pk }}/">Review enquiry</a></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% endif %}
     <h2 style="font-size:1.5rem;margin:36px 0 12px">Audience measurement setup</h2>
     <p><strong>Configured Wagtail site:</strong> {{ analytics_site_host }}. Choose the matching public site when editing settings.</p>
     <p><strong>Google Search Console:</strong> {% if search_console_token_present %}Verification token entered; confirm ownership with Google{% else %}No verification token supplied{% endif %}.</p>

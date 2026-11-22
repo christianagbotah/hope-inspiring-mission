@@ -455,6 +455,23 @@ class Enquiry(models.Model):
         help_text="Record the actual time of the last interaction, if known."
     )
     message = models.TextField()
+    # Only the configured SMTP submission result is observed here, never
+    # recipient inbox delivery. Existing historical entries remain unknown.
+    MAIL_HANDOFF_CHOICES = [
+        ("unknown", "Historical: not observed"),
+        ("disabled", "No attempt: notifications disabled"),
+        ("attempting", "Submission started: outcome unconfirmed"),
+        ("accepted", "Accepted by configured mail server (inbox unverified)"),
+        ("failed", "Mail-server submission failed"),
+    ]
+    mail_handoff_status = models.CharField(
+        max_length=16, choices=MAIL_HANDOFF_CHOICES,
+        default="unknown", db_index=True, editable=False,
+    )
+    mail_handoff_at = models.DateTimeField(
+        null=True, blank=True, editable=False,
+        help_text="Most recent submission attempt; not delivery or read time.",
+    )
     consent_at = models.DateTimeField(default=timezone.now)
     received_at = models.DateTimeField(auto_now_add=True)
     read = models.BooleanField(default=False)

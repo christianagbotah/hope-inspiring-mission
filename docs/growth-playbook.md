@@ -587,3 +587,19 @@ This release closes those two gaps without weakening fundraising approval rules:
 After deployment, visit `/admin/outreach/` and find a genuine published campaign. Copy its WhatsApp/QR/email *partnership referral link*. The visitor should see the matching campaign already selected in `/partner-with-us/`; a valid submitted enquiry should then appear in the secured CMS with both `interested_campaign` and the tagged outreach context.
 
 An authorised staff member must still contact the person, agree on terms and record the follow-up separately. An enquiry is not a payment, binding sponsorship or measured return on investment.
+
+## Release 14 — Enquiry email submission visibility
+
+This release adds **private per-enquiry mail handoff status** to the website's existing durable submission process. The status is *not* a claim of inbox delivery. On a new submitted enquiry, the website records:
+
+- `accepted`: Django's mail backend reported accepting exactly one message for the configured outbound SMTP service. A spam folder or subsequent relay rejection can still prevent actual inbox delivery.
+- `failed`: the mail submission threw an exception or returned a count other than one. The stored enquiry and follow-up date remain intact.
+- `disabled`: outbound notification was not attempted because delivery was disabled by configuration.
+- `attempting`: submission began, but no completed outcome was stored (for example, a worker stopped before the request completed). This warrants a staff review, not an assumption of failure or success.
+- `unknown`: records created before this field existed. The migration does **not** fabricate a historical mail-delivery result.
+
+The private `/admin/growth/` dashboard now aggregates these statuses for enquiries received in the past 30 days and shows a limited, non-sensitive table linking directly to the relevant Wagtail enquiry edit view when acceptance was not recorded. It deliberately avoids storing SMTP exception strings, visitor message bodies, mail passwords or target addresses in these status fields. No automatic resending is enabled, and status controls cannot be edited manually through the Enquiry model.
+
+**What still needs action:** The current SMTP sender is the existing Lightworld domain; a controlled administrator-to-Gmail test on 21 November 2026 authenticated successfully but landed in Spam. A read-only Exim audit on 22 November counted three server-wide mail items around four days old, with historical deferral, timeout and rejection diagnostics. That queue is shared across hosted apps and cannot be attributed to Hope Inspiring Mission from the count alone. Neither DNS nor queued items were modified by this release.
+
+Review the Growth response desk daily even when notifications show accepted. Mission-owned mailboxes and provider-approved SPF/DKIM/DMARC must be established and independently tested before switching to a branded `@hopeinspiringmission.org` sender. The site currently has an MX record but lacks discoverable SPF and DMARC records for the mission domain; configuring those requires verified control and an authoritative sending-provider policy.

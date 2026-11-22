@@ -80,6 +80,17 @@ def growth_dashboard(request):
         .order_by("-count", "referral_source")
     )
 
+    mail_handoff_counts = {
+        row["mail_handoff_status"]: row["count"] for row in
+        Enquiry.objects.filter(received_at__gte=new_since)
+        .values("mail_handoff_status").annotate(count=Count("pk"))
+    }
+    mail_handoff_attention = (
+        Enquiry.objects.filter(received_at__gte=new_since)
+        .exclude(mail_handoff_status="accepted")
+        .order_by("-received_at", "-pk")[:12]
+    )
+
     sponsor_stats = {
         row["stage"]: row["count"] for row in
         Enquiry.objects.filter(kind="partnership")
@@ -119,6 +130,8 @@ def growth_dashboard(request):
         "unscheduled_followups": unscheduled_followups,
         "follow_up_max_date": now.date() + timedelta(days=180),
         "mail_readiness": email_readiness_for_site(site.hostname),
+        "mail_handoff_counts": mail_handoff_counts,
+        "mail_handoff_attention": mail_handoff_attention,
         "recent_followup_actions": EnquiryStaffAction.objects.select_related(
             "actor", "enquiry"
         ).order_by("-occurred_at", "-pk")[:8],
