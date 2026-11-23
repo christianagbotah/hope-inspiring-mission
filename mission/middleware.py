@@ -14,7 +14,7 @@ class PublicSecurityHeaders:
             response["Cache-Control"] = "private, no-store"
             # Keep Wagtail's own scripts/styles functional while forbidding
             # plugin content and framing of the administrator interface.
-            response["Content-Security-Policy"] = "object-src 'none'; frame-ancestors 'none'"
+            response["Content-Security-Policy"] = "object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'"
         else:
             response["Referrer-Policy"] = "strict-origin-when-cross-origin"
             response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
