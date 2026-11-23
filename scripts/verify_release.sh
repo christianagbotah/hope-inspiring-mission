@@ -23,6 +23,9 @@ python -m unittest discover -s scripts -p 'test_backup.py' -v
 echo "== Read-only release parity regression (offline) =="
 python -m unittest discover -s scripts -p 'test_release_parity.py' -v
 
+echo "== Guarded production release safety (offline) =="
+python -m unittest discover -s scripts -p 'test_guarded_deploy.py' -v
+
 echo "== Django configuration =="
 python manage.py check
 
