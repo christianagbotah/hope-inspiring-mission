@@ -12,6 +12,9 @@ class PublicSecurityHeaders:
             response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
         if request.path.startswith(("/admin/", "/django-admin/")):
             response["Cache-Control"] = "private, no-store"
+            # Keep Wagtail's own scripts/styles functional while forbidding
+            # plugin content and framing of the administrator interface.
+            response["Content-Security-Policy"] = "object-src 'none'; frame-ancestors 'none'"
         else:
             response["Referrer-Policy"] = "strict-origin-when-cross-origin"
             response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
