@@ -8,6 +8,9 @@ export DJANGO_SETTINGS_MODULE=himsite.settings.test
 echo "== Python syntax =="
 python -m compileall -q home mission himsite search
 
+echo "== Read-only public audit regression (offline) =="
+python -m unittest discover -s scripts -p 'test_readonly_http.py' -v
+
 echo "== Django configuration =="
 python manage.py check
 
