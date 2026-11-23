@@ -1,6 +1,8 @@
 name: Hope Mission public-site audit
 
 on:
+  push:
+    branches: [main]
   schedule:
     # Daily, UTC. Read-only checks against already-public pages only.
     - cron: '15 6 * * *'
@@ -39,3 +41,6 @@ jobs:
           python scripts/audit_public_seo.py \
             --base https://www.hopeinspiringmission.org \
             --allow-indexing --max-pages 100
+
+      - name: Verify deployed worker matches this reviewed release
+        run: python scripts/check_release_parity.py --expected "${{ github.sha }}"
