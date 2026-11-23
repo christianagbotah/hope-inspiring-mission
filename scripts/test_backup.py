@@ -18,7 +18,7 @@ class BackupVerificationTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.snapshot = Path(self.tmp.name)
         (self.snapshot / "database.sql.gz").write_bytes(
-            gzip.compress(b"-- isolated test SQL fixture\\nSELECT 1;\\n")
+            gzip.compress(b"-- isolated test SQL fixture\nSELECT 1;\n")
         )
         with tarfile.open(self.snapshot / "media.tar.gz", "w:gz") as archive:
             payload = b"safe media fixture"
@@ -33,7 +33,7 @@ class BackupVerificationTests(unittest.TestCase):
             for name in ("database.sql.gz", "media.tar.gz")
         ]
         (self.snapshot / "SHA256SUMS").write_text(
-            "\\n".join(lines) + "\\n", encoding="utf-8"
+            "\n".join(lines) + "\n", encoding="utf-8"
         )
 
     def verify(self):
