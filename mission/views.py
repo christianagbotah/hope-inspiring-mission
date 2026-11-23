@@ -240,7 +240,15 @@ def healthcheck(request):
             cursor.fetchone()
     except Exception:
         return JsonResponse({"status": "unhealthy"}, status=503)
-    return JsonResponse({"status": "ok", "service": "hope-mission-wagtail"})
+    from .release_info import RUNNING_REVISION
+    response = JsonResponse({
+        "status": "ok",
+        "service": "hope-mission-wagtail",
+        "revision": RUNNING_REVISION,
+    })
+    response["Cache-Control"] = "no-store, max-age=0"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 @require_GET

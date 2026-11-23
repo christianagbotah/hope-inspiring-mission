@@ -20,6 +20,9 @@ python -m unittest discover -s scripts -p 'test_mail_dns.py' -v
 echo "== Atomic backup integrity regression (offline) =="
 python -m unittest discover -s scripts -p 'test_backup.py' -v
 
+echo "== Read-only release parity regression (offline) =="
+python -m unittest discover -s scripts -p 'test_release_parity.py' -v
+
 echo "== Django configuration =="
 python manage.py check
 
@@ -40,6 +43,7 @@ python manage.py test \
   mission.growth_tests \
   mission.impact_tests \
   mission.lead_ops_tests \
+  mission.release_info_tests \
   mission.mail_readiness_tests \
   mission.manual_followup_tests \
   mission.monthly_report_tests \
