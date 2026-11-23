@@ -31,6 +31,9 @@ jobs:
       - name: Read-only public HTTP and form presence audit
         run: python scripts/check_http.py --base https://www.hopeinspiringmission.org
 
+      - name: Read-only security headers audit
+        run: python scripts/check_security_headers.py --base https://www.hopeinspiringmission.org
+
       - name: Read-only crawl for SEO, canonical tags and images
         run: |
           python scripts/audit_public_seo.py \
