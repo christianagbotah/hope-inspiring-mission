@@ -66,3 +66,34 @@ remediation. If health reports `unavailable`, verify that the app directory
 is a Git checkout accessible at startup; do not manufacture a SHA. If the site
 cannot be reached, triage DNS/TLS/Nginx/services before claiming anything
 about deployment. Never auto-restart live services from public workflow code.
+
+
+## Guarded operator command (optional; never run from CI)
+
+For the single authorised VPS app checkout, use `scripts/deploy_production.sh`.
+It is deliberately non-interactive and refuses to apply a release without
+a full reviewed commit SHA, a clean `main` checkout, matching tracked
+`origin/main`, active Hope PostgreSQL service and private configuration.
+
+```bash
+# 1. Read-only: inspect HEAD, tracked origin/main, checkout and service states.
+bash scripts/deploy_production.sh --plan
+
+# 2. Once the exact commit has passed GitHub CI, the operator has updated
+#    the approved canonical checkout and inspected the plan, execute as root:
+bash scripts/deploy_production.sh --apply FULL_40_CHARACTER_REVIEWED_SHA
+```
+
+The apply command takes an exclusive deployment lock, runs the existing
+verified backup **before** schema migrations or service restart, then checks
+Django and migration drift, migrates, collects static files, restarts only the
+two Hope Wagtail services, and verifies the running revision, public page
+GETs, security headers and SEO. It never pulls code or adjusts DNS, mail,
+donation accounts or unrelated projects. An operator must inspect failure
+output and decide on any remediation; there is no automatic database rollback.
+
+`--help` and malformed arguments are safe to invoke anywhere. In CI, only
+Bash syntax and non-destructive refusal tests are executed; the real apply
+command must never be invoked by an untrusted workflow or an unreviewed
+automation. A passing deploy script and parity check do **not** replace
+the mission owner's editorial, finance, mailbox and MFA acceptance.
