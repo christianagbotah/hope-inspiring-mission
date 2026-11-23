@@ -22,11 +22,16 @@ def editorial_workspace(request):
 
     # Never expose a different Wagtail Site's pages, even when the database
     # is shared. A staff member sees only pages they are allowed to edit.
+    query = request.GET.get("q", "").strip()[:80]
     pages = []
+    available_count = 0
     for page in Page.objects.descendant_of(
         site.root_page, inclusive=True
     ).specific().order_by("path"):
         if not page.permissions_for_user(request.user).can_edit():
+            continue
+        available_count += 1
+        if query and query.casefold() not in page.title.casefold():
             continue
         public_url = page.get_url(request=request) if page.live else None
         pages.append({
@@ -40,13 +45,11 @@ def editorial_workspace(request):
             "last_published_at": page.last_published_at,
         })
 
-    root_permissions = site.root_page.permissions_for_user(request.user)
-    can_add_page = root_permissions.can_add_subpage()
     response = render(request, "mission/admin/editorial_workspace.html", {
         "pages": pages,
         "site_hostname": site.hostname,
-        "can_add_page": can_add_page,
-        "add_page_url": f"/admin/pages/{site.root_page.pk}/add_subpage/",
+        "query": query,
+        "available_page_count": available_count,
     })
     response["Cache-Control"] = "private, no-store"
     response["X-Robots-Tag"] = "noindex, nofollow"
