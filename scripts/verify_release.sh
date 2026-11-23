@@ -17,6 +17,9 @@ python -m unittest discover -s scripts -p 'test_security_headers.py' -v
 echo "== Read-only mail DNS inventory regression (offline) =="
 python -m unittest discover -s scripts -p 'test_mail_dns.py' -v
 
+echo "== Atomic backup integrity regression (offline) =="
+python -m unittest discover -s scripts -p 'test_backup.py' -v
+
 echo "== Django configuration =="
 python manage.py check
 
