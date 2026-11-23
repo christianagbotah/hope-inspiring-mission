@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Deterministic offline gate for the Wagtail/Django nonprofit site.
+# The isolated Django test settings use SQLite and never connect to the live VPS.
+set -Eeuo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+export DJANGO_SETTINGS_MODULE=himsite.settings.test
+
+echo "== Python syntax =="
+python -m compileall -q home mission himsite search
+
+echo "== Django configuration =="
+python manage.py check
+
+echo "== Model migration drift =="
+python manage.py makemigrations --check --dry-run
+
+echo "== Full regression suite (explicit *_tests.py modules) =="
+python manage.py test \
+  mission.tests \
+  mission.brand_tests \
+  mission.campaign_conversion_tests \
+  mission.editorial_health_tests \
+  mission.enquiry_mail_handoff_tests \
+  mission.first_response_metrics_tests \
+  mission.form_recovery_tests \
+  mission.growth_followup_tests \
+  mission.growth_tests \
+  mission.impact_tests \
+  mission.lead_ops_tests \
+  mission.mail_readiness_tests \
+  mission.manual_followup_tests \
+  mission.monthly_report_tests \
+  mission.outreach_measurement_tests \
+  mission.outreach_tests \
+  mission.response_desk_tests \
+  mission.sponsor_brief_tests \
+  home.tests \
+  --noinput --verbosity=1
+
+echo "== Analytics cannot load without visitor consent =="
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js is required to verify analytics consent." >&2
+  exit 1
+fi
+node scripts/test_analytics_consent.js
+
+echo "PASS: isolated release quality gate; no production data or email accessed."
