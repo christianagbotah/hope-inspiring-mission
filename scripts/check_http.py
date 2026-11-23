@@ -1,46 +1,92 @@
-import os, django, json, sys
+#!/usr/bin/env python3
+"""Read-only HTTP smoke test for Hope Inspiring Mission.
+
+GET-only public checks. Never import Django, create enquiries, modify database
+records, clear rate limits or send emails. Safe for GitHub Actions and laptops.
+"""
+import argparse
+import json
+from html.parser import HTMLParser
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-os.environ.setdefault("DJANGO_SETTINGS_MODULE","himsite.settings.production")
-django.setup()
-from wagtail.models import Site, Page
-from home.models import HomePage, HomeHeroSlide
-from mission.models import SectionIndexPage, ProgramPage, TeamMemberPage, CampaignPage, Enquiry, NewsletterSubscriber, SubmissionAttempt
-from wagtail.images import get_image_model
-from django.test import Client
-from django.conf import settings
-print("DB",settings.DATABASES["default"]["ENGINE"],settings.DATABASES["default"]["NAME"])
-print("PAGE_COUNTS",json.dumps({"all":Page.objects.count(),"programs":ProgramPage.objects.count(),"teams":TeamMemberPage.objects.count(),"campaigns":CampaignPage.objects.count(),"slides":HomeHeroSlide.objects.count(),"media":get_image_model().objects.count()}))
-home=HomePage.objects.first()
-if home is None: raise RuntimeError("Missing homepage")
-for slide in home.hero_slides.all():
-    changed=False
-    for name in ("primary_url","secondary_url"):
-        url=getattr(slide,name)
-        parsed=urlparse(url or "")
-        if parsed.hostname in ("www.hopeinspiringmission.org","hopeinspiringmission.org"):
-            setattr(slide,name,parsed.path or "/")
-            changed=True
-    if changed:slide.save()
-site=Site.objects.filter(is_default_site=True).first()
-print("SITE",site.hostname,site.root_page.title)
-print("HERO",list(home.hero_slides.order_by("sort_order").values_list("heading",flat=True)))
-client=Client(raise_request_exception=False,enforce_csrf_checks=True)
-urls=["/","/about-us/","/projects/","/projects/computer-literacy/","/causes/","/team/","/news/","/gallery/","/contact/","/volunteer/","/donate/","/newsletter/","/admin/login/","/healthz/","/robots.txt","/sitemap.xml","/static/css/site.css","/static/css/slider.css"]
-bad=[]
-for path in urls:
-    response=client.get(path,HTTP_HOST="hope-staging.lightworldtech.com",secure=True)
-    print("HTTP",response.status_code,path,len(response.content) if not response.streaming else -1)
-    if response.status_code!=200:bad.append((path,response.status_code,response.content[:180].decode(errors="replace")))
-r=client.get("/contact/",HTTP_HOST="hope-staging.lightworldtech.com",secure=True)
-token=client.cookies.get("csrftoken")
-print("CSRF_PRESENT",bool(token))
-if token and r.status_code==200:
-    form=client.post("/api/contact/",data={"kind":"contact","name":"Staging QA","email":"qa@example.invalid","subject":"QA form","message":"A test enquiry from automated staging QA.","consent":"on"},HTTP_HOST="hope-staging.lightworldtech.com",HTTP_X_CSRFTOKEN=token.value,HTTP_REFERER="https://hope-staging.lightworldtech.com/contact/",secure=True)
-    print("CONTACT_POST",form.status_code,form.get("Location",""))
-    if form.status_code!=302:bad.append(("contact form",form.status_code,form.content[:150].decode(errors="replace")))
-    Enquiry.objects.filter(email="qa@example.invalid").delete()
-    SubmissionAttempt.objects.filter(key__isnull=False).delete()
-if bad:
-    print("ERRORS",json.dumps(bad))
-    sys.exit(2)
-print("ALL_STAGING_QA_CHECKS_PASSED")
+from urllib.request import Request, urlopen
+
+PUBLIC_PATHS = (
+    "/", "/healthz/", "/projects/", "/causes/", "/team/", "/news/",
+    "/gallery/", "/contact/", "/volunteer/", "/partner-with-us/",
+    "/donate/", "/privacy-policy/", "/sitemap.xml", "/robots.txt",
+    "/admin/login/",
+)
+FORMS = ("/contact/", "/volunteer/", "/partner-with-us/")
+
+
+class FormParser(HTMLParser):
+    """Count only visible markup, not POST to a live server."""
+    def __init__(self):
+        super().__init__()
+        self.enquiry_forms = 0
+
+    def handle_starttag(self, tag, attrs):
+        properties = dict(attrs)
+        if tag == "form" and properties.get("action") == "/api/contact/":
+            self.enquiry_forms += 1
+
+
+def fetch(base, path, timeout):
+    req = Request(
+        base + path,
+        headers={"User-Agent": "HopeMissionReadOnlyQACheck/1.0"},
+        method="GET",
+    )
+    try:
+        with urlopen(req, timeout=timeout) as response:
+            return response.status, response.headers.get("Content-Type", ""), response.read()
+    except HTTPError as exc:
+        return exc.code, exc.headers.get("Content-Type", ""), b""
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--base", default="https://www.hopeinspiringmission.org")
+    cli.add_argument("--timeout", type=float, default=12)
+    args = cli.parse_args()
+    base = args.base.rstrip("/")
+    parsed = urlparse(base)
+    if parsed.scheme != "https" or parsed.hostname not in (
+        "hopeinspiringmission.org", "www.hopeinspiringmission.org",
+        "hope-staging.163.245.212.15.sslip.io",
+    ) or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        cli.error("Only HTTPS for the designated Hope Mission hostnames is permitted.")
+    if not 1 <= args.timeout <= 30:
+        cli.error("--timeout must be between 1 and 30 seconds.")
+    rows = []
+    failures = []
+    for path in PUBLIC_PATHS:
+        try:
+            status, content_type, body = fetch(base, path, args.timeout)
+            rows.append({"path": path, "status": status})
+            if status != 200:
+                failures.append(f"{path}: HTTP {status}, expected 200")
+            if path in FORMS and status == 200:
+                parser = FormParser()
+                parser.feed(body.decode("utf-8", errors="replace"))
+                if "text/html" not in content_type or parser.enquiry_forms != 1:
+                    failures.append(
+                        f"{path}: missing or duplicate public enquiry form"
+                    )
+        except (URLError, TimeoutError, OSError) as exc:
+            failures.append(f"{path}: request failed ({type(exc).__name__})")
+            rows.append({"path": path, "status": "unreachable"})
+    print(json.dumps({
+        "base": base,
+        "paths_checked": len(rows),
+        "checks": rows,
+        "issue_count": len(failures),
+        "issues": failures,
+        "read_only": True,
+    }, indent=2))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

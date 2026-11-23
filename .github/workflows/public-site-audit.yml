@@ -1,0 +1,38 @@
+name: Hope Mission public-site audit
+
+on:
+  schedule:
+    # Daily, UTC. Read-only checks against already-public pages only.
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hope-public-site-audit
+  cancel-in-progress: true
+
+jobs:
+  public-smoke:
+    name: Public HTTP and SEO smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out current published code
+        uses: actions/checkout@v4
+
+      - name: Python standard library runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Read-only public HTTP and form presence audit
+        run: python scripts/check_http.py --base https://www.hopeinspiringmission.org
+
+      - name: Read-only crawl for SEO, canonical tags and images
+        run: |
+          python scripts/audit_public_seo.py \
+            --base https://www.hopeinspiringmission.org \
+            --allow-indexing --max-pages 100
