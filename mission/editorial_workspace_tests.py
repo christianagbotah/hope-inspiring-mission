@@ -1,5 +1,6 @@
 """Permission, site scope and privacy checks for Wagtail editorial onboarding."""
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 from wagtail.models import Page, Site
@@ -51,7 +52,12 @@ class EditorialWorkspaceTests(TestCase):
             username="staff-without-editor-rights", password="test-only-password",
             is_staff=True,
         )
+        # Wagtail itself requires access_admin before rendering any admin page.
         self.client.force_login(staff)
+        self.assertEqual(self.client.get(self.url, **self.opts).status_code, 302)
+        staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label="wagtailadmin", codename="access_admin",
+        ))
         response = self.client.get(self.url, **self.opts)
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Editable Mission Story")
