@@ -648,3 +648,15 @@ Contact, volunteer and partnership enquiries now return a **fully rendered, acce
 In a browser, open `/contact/`, `/volunteer/` or `/partner-with-us/`; enter a long sample enquiry with an invalid email or a missing required field (HTML5 built-in browser validation may catch common mistakes first). The server-side fallback should preserve the message, highlight the exact issue and not show a success notification. Correct the field, submit and confirm the public thank-you and corresponding private enquiry. Do **not** send arbitrary real test submissions to the public database during automated verification.
 
 This release improves form recovery and conversion usability; it does **not** confirm the mail provider can reach every recipient's inbox. Keep reviewing the private staff response desk while sender DNS remains pending.
+
+## Release 17 — Evidence-based staff first-response metrics
+
+The private Growth & Impact dashboard now displays an enquiry receipt-cohort scorecard for the last 30 days, mirrored in the print-friendly monthly management report and monthly CSV export. These are *operational follow-through* measures for the mission's own website enquiries, **not** visitor traffic, unique donors, provider-confirmed message delivery or proven successful personal contact.
+
+- **First contact recorded** means the earliest `EnquiryStaffAction(action="contacted")` was explicitly saved by an authorised staff member for that enquiry. Merely opening an email draft, sending an SMTP notification, marking a CRM stage as contacted, or populating the last-contact field does not count.
+- **Without an audit after 48 elapsed hours** means the enquiry is at least 48 hours old, with no valid staff contact audit as of report generation. This is a prompt to check the response desk, not proof that no conversation happened.
+- **Median hours to first recorded response** uses the earliest valid staff contact audit per enquiry, never the most recent call; omit the metric when there are no valid timings instead of inventing 0 hours.
+- **Within 48 hours among matured enquiries** uses only enquiries at least 48 elapsed hours old as the denominator, preventing recently submitted enquiries from falsely depressing the percentage. Elapsed hours are distinct from the organisation's working-day scheduling targets.
+- The 30-day dashboard and calendar-month reports count individual enquiry submissions, not deduplicated visitors. Monthly output is a *current-as-of-generated audit snapshot for enquiries received in the month*, not a historic immutable SLA record. Staff action audits can be added later. Dates and first-contact timestamps that are inconsistent (earlier than receipt or in the future) are not interpreted as a fast response.
+
+No personal contact details, message bodies, subject texts, or tracking cookies are added to CSV metrics. The scorecard is private and only visible to authenticated superusers, as with all existing Growth reporting. No new mail or DNS changes are required and no fake enquiries are created in production.

@@ -185,6 +185,16 @@
         <p style="font-size:13px;color:#657776">Payment providers remain the source of truth for money actually received.</p>
       </section>
     </div>
+    <h2 style="font-size:1.5rem;margin:35px 0 12px">First recorded responses — last 30 days</h2>
+    <p>Based only on the first audited <strong>staff-confirmed contact</strong> for enquiries received in this 30-day period. Sending an email to SMTP, opening a reply draft or manually changing a stage is <strong>not</strong> proof of actual contact. Values describe staff records, not independently verified recipient responses. The 48-hour measure is elapsed time, not working days.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px">
+      <section style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:18px"><div>New enquiries (30d)</div><strong style="font-size:26px">{{ first_response_30d.enquiries }}</strong><div>Submitted forms, not unique people</div></section>
+      <section style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:18px"><div>First contact recorded</div><strong style="font-size:26px">{{ first_response_30d.first_contact_recorded }}</strong><div>Staff-attested audit entries</div></section>
+      <section style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:18px"><div>No contact recorded after 48h</div><strong style="font-size:26px">{{ first_response_30d.without_contact_over_48h }}</strong><div>Review response desk</div></section>
+      <section style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:18px"><div>Median recorded first response</div><strong style="font-size:26px">{% if first_response_30d.median_recorded_response_hours is not None %}{{ first_response_30d.median_recorded_response_hours }} h{% else %}—{% endif %}</strong><div>Only records with valid audit times</div></section>
+      <section style="border:1px solid #dbe5e2;border-radius:10px;background:white;padding:18px"><div>Within 48h, matured enquiries</div><strong style="font-size:26px">{{ first_response_30d.matured_within_48h }} / {{ first_response_30d.matured_48h }}</strong><div>{% if first_response_30d.matured_48h_pct is not None %}{{ first_response_30d.matured_48h_pct }}%{% else %}No matured cohort yet{% endif %}</div></section>
+    </div>
+    <p style="font-size:13px;color:#657776">This is a current snapshot of staff audit records for submissions in the last 30 days. It can change if staff subsequently record follow-up. Enquiries without an audit entry are <em>not proven uncontacted</em>; they are missing verifiable staff records.</p>
     <h2 id="follow-up-queue" style="font-size:1.5rem;margin:35px 0 12px">Follow-up response desk</h2>
     <p>Assign responsibility, schedule next contact and record actual conversations. Changes are logged with the staff account and time. No emails or other messages are sent by these controls.</p>
     <p><strong>{{ follow_up_overdue }} overdue</strong> · <strong>{{ follow_up_due_today }} due today</strong> · <strong>{{ new_leads_unassigned }} new, unassigned</strong> · {{ follow_up_unscheduled }} without a follow-up date.</p>

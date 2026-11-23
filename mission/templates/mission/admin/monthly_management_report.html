@@ -101,6 +101,14 @@
 {% else %}<tr><td colspan="6">No reliable pre-launch baseline.</td></tr>{% endif %}
 </tbody></table></div>
 <p class="fine">Only the top 12 campaign labels are shown here. The accompanying CSV includes all campaign labels recorded during the month.</p>
+<h2>3B. Staff-recorded first response for enquiries received this month</h2>
+<p class="fine">Only the earliest audited staff-confirmed contact is counted. A newsletter, draft email, mail-server handoff, or changed enquiry status does not establish a response. All figures reflect staff records as of report generation; elapsed 48 hours means clock time, not business days. Older records may lack an audit trail.</p>
+<div class="metrics">
+ <section><span>Enquiries with first staff contact logged</span><strong>{{ selected.first_response.first_contact_recorded }} / {{ selected.first_response.enquiries }}</strong><small>Not independently verified recipient contact</small></section>
+ <section><span>Over 48h without a contact audit</span><strong>{{ selected.first_response.without_contact_over_48h }}</strong><small>Follow up and record genuine conversations</small></section>
+ <section><span>Median time to first logged contact</span><strong>{% if selected.first_response.median_recorded_response_hours is not None %}{{ selected.first_response.median_recorded_response_hours }} hours{% else %}—{% endif %}</strong><small>Only valid, staff-attested timestamps</small></section>
+ <section><span>Within 48h among matured enquiries</span><strong>{{ selected.first_response.matured_within_48h }} / {{ selected.first_response.matured_48h }}</strong><small>{% if selected.first_response.matured_48h_pct is not None %}{{ selected.first_response.matured_48h_pct }}%{% else %}No matured cohort{% endif %}</small></section>
+</div>
 <h2>4. Subscriber and partnership follow-through</h2>
 <div class="metrics">
  <section><span>Subscribers joining this month, still active</span><strong>{% if selected.measurement_available %}{{ selected.new_active_subscribers }}{% else %}—{% endif %}</strong></section>

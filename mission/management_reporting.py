@@ -11,6 +11,7 @@ from django.utils import timezone
 from wagtail.models import Page
 
 from .outreach_measurement import campaign_response_summary
+from .first_response_metrics import first_response_summary
 
 from .models import (
     Enquiry, ImpactResult, NewsletterSubscriber, SupportClick,
@@ -113,6 +114,7 @@ def collected_month(month):
         "leads_by_kind": lead_breakdown,
         "sources": source_breakdown,
         "outreach_campaign_response": campaign_response_summary(leads),
+        "first_response": first_response_summary(leads),
         "support_clicks": clicks.count(),
         "paypal_clicks": clicks.filter(channel="paypal").count(),
         "cashapp_clicks": clicks.filter(channel="cashapp").count(),

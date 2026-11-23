@@ -18,6 +18,7 @@ def growth_dashboard(request):
     from .editorial_health import editorial_health_for_site
     from .mail_readiness import email_readiness_for_site
     from .outreach_measurement import campaign_response_summary
+    from .first_response_metrics import first_response_summary
     site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
     identity = SiteIdentity.for_site(site)
     now = timezone.now()
@@ -109,6 +110,10 @@ def growth_dashboard(request):
         "support_click_count": sum(outbound.values()),
         "support_clicks": outbound,
         "lead_source_counts": tagged_sources,
+        "first_response_30d": first_response_summary(
+            Enquiry.objects.filter(received_at__gte=new_since, received_at__lte=now),
+            as_of=now,
+        ),
         "outreach_campaign_response": campaign_response_summary(
             Enquiry.objects.filter(received_at__gte=new_since)
         ),
@@ -160,6 +165,7 @@ def download_growth_report(request):
     import csv
     import re
     from .outreach_measurement import campaign_response_summary
+    from .first_response_metrics import first_response_summary
     from datetime import datetime, date
     from django.http import HttpResponse
 
@@ -174,7 +180,18 @@ def download_growth_report(request):
     start = timezone.make_aware(datetime(year, number, 1))
     end = timezone.make_aware(datetime.combine(following, datetime.min.time()))
 
-    rows = []
+    response_stats = first_response_summary(
+        Enquiry.objects.filter(received_at__gte=start, received_at__lt=end),
+    )
+    rows = [
+        ("staff_first_response_" + name, "enquiry_receipt_cohort", value,
+         "enquiries" if name not in ("median_recorded_response_hours", "matured_48h_pct") else
+         ("hours" if name == "median_recorded_response_hours" else "percent"),
+         "Audited staff-attested contact only; as of export, not proof of delivery. "
+         "48-hour clock measures elapsed time, not business days; blank means no valid denominator.")
+        for name, value in response_stats.items()
+        if name not in ("invalid_timing",)
+    ]
     for channel in ("paypal", "cashapp", "campaign"):
         clicks = SupportClick.objects.filter(
             channel=channel, created_at__gte=start, created_at__lt=end
