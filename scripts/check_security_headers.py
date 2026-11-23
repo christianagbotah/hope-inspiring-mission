@@ -21,7 +21,8 @@ def validate_base(base):
 
 def check_headers(path, headers):
     """Check meaningful protections without exposing cookies or server details."""
-    get = lambda name: (headers.get(name) or "").strip().lower()
+    normalized = {str(key).lower(): str(value).strip().lower() for key, value in headers.items()}
+    get = lambda name: normalized.get(name.lower(), "")
     failures = []
     if get("x-content-type-options") != "nosniff":
         failures.append("Missing X-Content-Type-Options: nosniff")
