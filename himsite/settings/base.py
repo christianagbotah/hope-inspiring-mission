@@ -18,7 +18,7 @@ CSRF_TRUSTED_ORIGINS = [host.strip() for host in os.getenv("DJANGO_CSRF_TRUSTED_
 
 INSTALLED_APPS = [
     "home",
-    "mission",
+    "mission.apps.MissionConfig",
     "search",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
