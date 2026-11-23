@@ -1,0 +1,87 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Editorial Workspace — Hope Inspiring Mission{% endblock %}
+{% block content %}
+<div class="nice-padding">
+  <div style="max-width:1180px;margin:0 auto;padding:22px 0 70px">
+    <p style="font-size:13px;letter-spacing:.08em;color:#447569;font-weight:700">HOPE INSPIRING MISSION · CONTENT MANAGEMENT</p>
+    <h1 style="margin:10px 0;color:#153e43">Editorial Workspace</h1>
+    <p style="font-size:1.06rem;max-width:800px">
+      Find the website page you want to update, edit its content in Wagtail,
+      preview your changes, then publish when they are approved.
+      Only pages you have permission to edit appear below.
+    </p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin:22px 0">
+      <a class="button button-primary" href="/admin/pages/">Open page tree</a>
+      <a class="button button-secondary" href="/admin/images/">Manage images</a>
+      <a class="button button-secondary" href="/admin/snippets/">Manage shared content</a>
+      <a class="button button-secondary" href="/admin/">CMS settings menu</a>
+    </div>
+    <h2 style="margin:28px 0 13px">Publish content in three steps</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+      <section style="border:1px solid #dce8e4;border-radius:10px;padding:18px;background:white">
+        <h3 style="margin:0 0 8px">1. Choose a page</h3>
+        <p>Use the directory below or the page tree. For new news, events or campaigns, select the appropriate parent section in <strong>Pages</strong>, then choose <strong>Add child page</strong>.</p>
+      </section>
+      <section style="border:1px solid #dce8e4;border-radius:10px;padding:18px;background:white">
+        <h3 style="margin:0 0 8px">2. Edit and preview</h3>
+        <p>Update headings, text, images and content blocks using the Wagtail editor. Select <strong>Preview</strong> in the edit screen to see unpublished changes before making them public.</p>
+      </section>
+      <section style="border:1px solid #dce8e4;border-radius:10px;padding:18px;background:white">
+        <h3 style="margin:0 0 8px">3. Save or publish</h3>
+        <p>Use <strong>Save draft</strong> while editing. Use <strong>Publish</strong> only after checking facts, image rights, dates and any approvals. Editors without publish permission must request a publisher's review.</p>
+      </section>
+    </div>
+
+    <p style="padding:14px 17px;margin:20px 0;border-left:4px solid #246b60;background:#eff7f4">
+      <strong>About visual editing:</strong> Wagtail uses structured content blocks and page previews, not an Elementor-style drag-and-drop canvas.
+      The public preview link shows the published version. To preview unpublished work, open <strong>Edit</strong> and use Wagtail's own <strong>Preview</strong>.
+      New page types and major layouts still require developer implementation.
+    </p>
+
+    <h2 style="margin:29px 0 11px">Editable pages</h2>
+    <form method="get" action="/admin/editorial/" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px">
+      <label for="editorial-search" style="display:grid;gap:6px;min-width:min(320px,100%);flex:1">
+        Search page titles
+        <input id="editorial-search" type="search" name="q" maxlength="80" value="{{ query }}"
+          placeholder="e.g. Volunteer, News, Projects"
+          style="width:100%;padding:11px;border:1px solid #c6d5d1;border-radius:7px">
+      </label>
+      <button class="button button-primary" type="submit">Find page</button>
+      {% if query %}<a class="button button-secondary" href="/admin/editorial/">Clear search</a>{% endif %}
+    </form>
+    <p style="color:#4b6264">{{ pages|length }} shown of {{ available_page_count }} editable page{{ available_page_count|pluralize }} on {{ site_hostname }}.</p>
+    <div style="overflow-x:auto;border:1px solid #dce8e4;border-radius:10px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead style="background:#f0f6f4">
+          <tr><th align="left" style="padding:13px">Page title</th><th align="left" style="padding:13px">Type</th><th align="left" style="padding:13px">Status</th><th align="left" style="padding:13px">Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for item in pages %}
+            <tr style="border-top:1px solid #e1ebe8">
+              <td style="padding:13px"><strong>{{ item.title }}</strong></td>
+              <td style="padding:13px">{{ item.page_type }}</td>
+              <td style="padding:13px">
+                {% if item.is_live %}Published{% else %}Draft / not public{% endif %}
+                {% if item.has_unpublished_changes %}<span style="display:block;font-size:12px;color:#825800">New edits awaiting publication</span>{% endif %}
+              </td>
+              <td style="padding:13px;white-space:nowrap">
+                <a href="{{ item.edit_url }}">Edit</a>
+                {% if item.public_url %} · <a href="{{ item.public_url }}" target="_blank" rel="noopener noreferrer">View public page</a>{% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td style="padding:18px" colspan="4">No pages match this search, or your account does not have page-edit permissions. Contact the site administrator if you need access.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin:20px 0;color:#536b6e">
+      Tip: To edit the homepage slider, open the homepage and find its <strong>Homepage hero slider</strong> panel.
+      To update contact details or approved giving links, use <strong>Settings</strong>.
+      Published content is visible to everyone; drafts stay private in Wagtail.
+    </p>
+  </div>
+</div>
+{% endblock %}

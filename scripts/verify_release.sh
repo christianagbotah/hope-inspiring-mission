@@ -23,6 +23,7 @@ python manage.py test \
   mission.brand_tests \
   mission.campaign_conversion_tests \
   mission.editorial_health_tests \
+  mission.editorial_workspace_tests \
   mission.enquiry_mail_handoff_tests \
   mission.first_response_metrics_tests \
   mission.form_recovery_tests \
