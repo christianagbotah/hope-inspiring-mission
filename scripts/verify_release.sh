@@ -43,6 +43,7 @@ python manage.py test \
   mission.outreach_measurement_tests \
   mission.outreach_tests \
   mission.response_desk_tests \
+  mission.security_headers_tests \
   mission.sponsor_brief_tests \
   home.tests \
   --noinput --verbosity=1
