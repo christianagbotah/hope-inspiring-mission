@@ -11,6 +11,9 @@ python -m compileall -q home mission himsite search
 echo "== Read-only public audit regression (offline) =="
 python -m unittest discover -s scripts -p 'test_readonly_http.py' -v
 
+echo "== Read-only mail DNS inventory regression (offline) =="
+python -m unittest discover -s scripts -p 'test_mail_dns.py' -v
+
 echo "== Django configuration =="
 python manage.py check
 
