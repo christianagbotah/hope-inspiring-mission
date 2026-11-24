@@ -21,11 +21,16 @@ urlpatterns = [
     path("api/newsletter/", mission_views.subscribe_newsletter, name="subscribe_newsletter"),
     path("api/newsletter/confirm/<str:token>/", mission_views.confirm_newsletter, name="confirm_newsletter"),
     path("api/newsletter/unsubscribe/<str:token>/", mission_views.unsubscribe_newsletter, name="unsubscribe_newsletter"),
-    path("django-admin/", admin.site.urls),
+
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
     path("search/", search_views.search, name="search"),
 ]
+# Wagtail 2FA cannot verify the separate Django admin's session.
+# While the MFA pilot is enabled, close that alternate password-only entry
+# rather than leaving an administrator access path outside the OTP flow.
+if not getattr(settings, "HIM_ADMIN_MFA_ENABLED", False):
+    urlpatterns += [path("django-admin/", admin.site.urls)]
 if settings.HIM_SERVE_MEDIA:
     urlpatterns += [
         path("media/<path:path>", static_serve, {"document_root": settings.MEDIA_ROOT}),
