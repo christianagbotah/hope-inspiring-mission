@@ -91,7 +91,7 @@ def render_markdown(results):
     lines = [
         "### Hope Mission — synthetic browser audit",
         "",
-        "Read-only Chrome Lighthouse runs against public pages. **These are lab scores, not real-user Core Web Vitals, comprehensive WCAG conformance or production acceptance.**",
+        "Read-only Chrome Lighthouse runs against public pages. **This is not a WCAG certification, not a measure of real-user Core Web Vitals, and not production acceptance.**",
         "",
         "| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |",
         "| --- | ---: | ---: | ---: | ---: | --- | --- | --- |",
