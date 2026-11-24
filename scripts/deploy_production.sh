@@ -68,6 +68,11 @@ fi
 [[ "$EUID" -eq 0 ]] || die "Apply requires authorised root operator"
 [[ "$HEAD_SHA" == "$EXPECTED_SHA" && "$REMOTE_SHA" == "$EXPECTED_SHA" ]] \
   || die "Checkout or origin/main differs from reviewed release SHA"
+# The app's isolated venv must contain the reviewed, pinned MFA library
+# before a release can start; changing requirements never implicitly installs
+# packages during a production deployment.
+.venv/bin/python -c 'from importlib.metadata import version; assert version("wagtail-2fa") == "2.0.0"' \
+  || die "Install reviewed wagtail-2fa==2.0.0 in the Hope venv before applying this release"
 [[ -f "$PRODUCTION_ENV" && -r "$PRODUCTION_ENV" ]] || die "Private production env missing"
 [[ -f "$PUBLIC_ENV" && -r "$PUBLIC_ENV" ]] || die "Private public-site env missing"
 systemctl is-active --quiet "$DATABASE_SERVICE" || die "Hope PostgreSQL is not active"

@@ -31,15 +31,18 @@ using authorised server access; do not expose attempts publicly.
 
 Administrator password throttling is not MFA. The next step is to install
 and safely test Wagtail-compatible TOTP authentication in an isolated
-environment. The current maintained `wagtail-2fa` integration documents
-Wagtail/Django 8.x/5.2 support and uses `django-otp`. **Do not enable
-mandatory MFA blindly**, as forcing verification before the owner and staff
-enrol authenticator devices and verify recovery options can lock them out.
+environment. The pinned `wagtail-2fa==2.0.0` integration supports
+Wagtail/Django 8.x/5.2 and uses `django-otp`. **Enrollment** is opt-in and
+nonblocking; only `HIM_ADMIN_MFA_REQUIRED=true` enforces authentication for
+all staff using the strict verification middleware. Do not enable mandatory
+MFA before supervised device enrollment and recovery validation. See
+`docs/mfa-owner-activation.md`.
 
 A controlled rollout should involve an authorised owner administrator:
 1. Verify the owner's existing Wagtail login and password-reset route.
-2. Test installation and migrations in an isolated copy and verify role
-   access and session policies, then promote through the guarded release.
+2. Test the enrollment and strict enforcement modes in separate isolated
+   test passes, then promote the disabled-by-default integration through
+   the guarded release.
 3. Enrol at least one authorised owner with TOTP on a device they control;
    store recovery details securely outside the website.
 4. Test login, logout, password resets, session expiry, lost-device recovery,

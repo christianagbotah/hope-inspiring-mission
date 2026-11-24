@@ -61,6 +61,7 @@ python manage.py test \
   mission.release_info_tests \
   mission.mail_readiness_tests \
   mission.mail_smoke_tests \
+  mission.mfa_config_tests \
   mission.staff_followups_tests \
   mission.newsletter_confirmation_tests \
   mission.navigation_tests \
@@ -76,6 +77,24 @@ python manage.py test \
   mission.sponsor_brief_tests \
   search.tests \
   home.tests \
+  --noinput --verbosity=1
+
+echo "== Staged MFA enrollment and administrator access regressions (isolated) =="
+# Run this only with *test* database settings. Production MFA remains disabled
+# unless its private owner-controlled environment explicitly enables it.
+HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=false \
+  python manage.py check
+HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=false \
+  python manage.py makemigrations --check --dry-run
+HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=false \
+  python manage.py test mission.mfa_config_tests mission.mfa_enrollment_tests \
+  --noinput --verbosity=1
+
+echo "== MFA required mode: every editor must verify (isolated SQLite) =="
+HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=true \
+  python manage.py check
+HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=true \
+  python manage.py test mission.mfa_config_tests mission.mfa_enforcement_tests \
   --noinput --verbosity=1
 
 echo "== Analytics cannot load without visitor consent =="

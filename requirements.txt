@@ -6,3 +6,5 @@ psycopg==3.3.9
 gunicorn==25.3.0
 whitenoise==6.12.0
 python-dotenv==1.2.4
+# Owner-controlled TOTP enrollment; integration remains disabled until explicitly activated.
+wagtail-2fa==2.0.0

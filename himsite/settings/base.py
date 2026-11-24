@@ -120,6 +120,40 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 WAGTAIL_SITE_NAME = "Hope Inspiring Mission"
+
+# MFA rollout is opt-in at the *deployment* level. Do not enable this just
+# because the package is installed: even group-optional verification requires
+# superusers to enroll an authenticator before continuing.
+HIM_ADMIN_MFA_ENABLED = os.getenv("HIM_ADMIN_MFA_ENABLED", "false").lower() == "true"
+HIM_ADMIN_MFA_REQUIRED = os.getenv("HIM_ADMIN_MFA_REQUIRED", "false").lower() == "true"
+if HIM_ADMIN_MFA_REQUIRED and not HIM_ADMIN_MFA_ENABLED:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        "HIM_ADMIN_MFA_REQUIRED cannot be true while HIM_ADMIN_MFA_ENABLED is false"
+    )
+if HIM_ADMIN_MFA_ENABLED:
+    # The integration must precede Wagtail's admin app for template overrides.
+    index = INSTALLED_APPS.index("wagtail.admin")
+    INSTALLED_APPS[index:index] = [
+        "wagtail_2fa",
+        "django_otp",
+        "django_otp.plugins.otp_totp",
+    ]
+    auth_index = MIDDLEWARE.index(
+        "django.contrib.auth.middleware.AuthenticationMiddleware"
+    )
+    # Enrollment phase: integrations and device management, no enforced OTP.
+    # Required phase: VerifyUserMiddleware enforces OTP for *all* Wagtail
+    # staff, instead of the group-permissions variant which could leave
+    # non-enrolled editors outside enforcement.
+    middleware = (
+        "wagtail_2fa.middleware.VerifyUserMiddleware"
+        if HIM_ADMIN_MFA_REQUIRED
+        else "wagtail_2fa.middleware.VerifyUserPermissionsMiddleware"
+    )
+    MIDDLEWARE.insert(auth_index + 1, middleware)
+    WAGTAIL_2FA_REQUIRED = HIM_ADMIN_MFA_REQUIRED
+    WAGTAIL_2FA_OTP_TOTP_NAME = WAGTAIL_SITE_NAME
 WAGTAILADMIN_BASE_URL = os.getenv("WAGTAIL_SITE_URL", "http://127.0.0.1:3089")
 WAGTAILSEARCH_BACKENDS = {"default": {"BACKEND": "wagtail.search.backends.database"}}
 WAGTAILDOCS_EXTENSIONS = ["pdf", "docx", "xlsx", "txt", "csv"]
