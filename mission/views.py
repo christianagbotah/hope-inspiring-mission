@@ -30,7 +30,7 @@ class EnquiryForm(forms.Form):
     subject = forms.CharField(max_length=180, required=False)
     organization = forms.CharField(max_length=180, required=False)
     interested_campaign = forms.ModelChoiceField(
-        queryset=CampaignPage.objects.live().public(), required=False
+        queryset=CampaignPage.objects.none(), required=False
     )
     referral_source = forms.ChoiceField(
         choices=Enquiry.SOURCE_CHOICES, required=False
@@ -41,6 +41,8 @@ class EnquiryForm(forms.Form):
 
     def __init__(self, *args, site=None, **kwargs):
         super().__init__(*args, **kwargs)
+        # Wagtail's .public() inspects restriction tables immediately.
+        # Build it at request time, never during Django URL/form import.
         campaign_qs = CampaignPage.objects.live().public()
         if site is not None:
             campaign_qs = campaign_qs.filter(path__startswith=site.root_page.path)
