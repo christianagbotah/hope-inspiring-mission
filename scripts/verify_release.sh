@@ -50,6 +50,7 @@ python manage.py test \
   mission.form_recovery_tests \
   mission.growth_followup_tests \
   mission.growth_tests \
+  mission.giving_approval_tests \
   mission.impact_tests \
   mission.lead_ops_tests \
   mission.release_info_tests \
