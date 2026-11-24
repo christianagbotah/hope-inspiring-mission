@@ -1,13 +1,58 @@
 {% extends "base.html" %}{% load wagtailcore_tags wagtailsettings_tags %}
 {% get_settings %}
-{% block main %}<main id="main"><section class="page-hero"><div class="container page-hero-inner"><div class="breadcrumb"><a href="/">HOME</a><span>/</span>DONATE</div><h1>Give hope. Make a difference.</h1><p>Support education, discipleship and community initiatives.</p></div></section>
-<section class="inner-section"><div class="container">
-<div class="section-heading"><span class="eyebrow">WAYS TO GIVE</span><h2>Support the mission through our existing channels.</h2><p>We do not collect bank card details on this website.</p></div>
-<div class="donation-options">
-<div class="donation-option"><h3>PayPal</h3><p>Make your contribution through the official PayPal page.</p><a rel="noopener noreferrer" href="/support/paypal/">Give with PayPal ↗</a></div>
-<div class="donation-option"><h3>Cash App</h3><p>Support the mission through Cash App.</p><a rel="noopener noreferrer" href="/support/cashapp/">Cash App $HIMFI ↗</a></div>
-<div class="donation-option"><h3>Zelle / Check</h3><p>Zelle: {{ settings.mission.SiteIdentity.zelle_email|default:'hopeinspiringmission@gmail.com' }}</p><p>For checks, please contact the organization for current instructions.</p></div>
-</div><p class="legacy-note">Donation methods should be reconfirmed with the organization before accepting funds. Verified campaign financial figures will only be published after approval. We count anonymous donation-link visits to improve this website; a visit is not proof of a gift.</p>
-<div class="section-heading"><h2>Prefer to support a particular project?</h2><p>Explore our active causes and contact the mission to confirm how a contribution will be allocated.</p>
-<p><a class="button button-dark" href="/causes/">Browse fundraising causes ↗</a></p></div>
-</div></section></main>{% endblock %}
+{% block main %}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero-inner">
+      <div class="breadcrumb"><a href="/">HOME</a><span aria-hidden="true">/</span>DONATE</div>
+      <h1>Give hope. Make a difference.</h1>
+      <p>Support education, discipleship and community initiatives through verified mission channels.</p>
+    </div>
+  </section>
+  <section class="inner-section">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">WAYS TO GIVE</span>
+        <h2>Support the mission safely.</h2>
+        <p>We do not collect payment card details on this website. Each external giving destination is displayed only after the mission verifies its ownership and approves it for use.</p>
+      </div>
+      <div class="donation-options">
+        <div class="donation-option">
+          <h3>PayPal</h3>
+          {% if settings.mission.SiteIdentity.paypal_approved and settings.mission.SiteIdentity.paypal_url %}
+          <p>Continue to the organisation's approved PayPal page.</p>
+          <a href="/support/paypal/" rel="noopener noreferrer">Give with PayPal ↗</a>
+          {% else %}
+          <p>PayPal giving is pending recipient-account verification. Please contact the mission before sending funds.</p>
+          {% endif %}
+        </div>
+        <div class="donation-option">
+          <h3>Cash App</h3>
+          {% if settings.mission.SiteIdentity.cashapp_approved and settings.mission.SiteIdentity.cashapp_url %}
+          <p>Continue to the organisation's approved Cash App account.</p>
+          <a href="/support/cashapp/" rel="noopener noreferrer">Give with Cash App ↗</a>
+          {% else %}
+          <p>Cash App giving is pending recipient-account verification. Please contact the mission before sending funds.</p>
+          {% endif %}
+        </div>
+        <div class="donation-option">
+          <h3>Zelle / Check</h3>
+          {% if settings.mission.SiteIdentity.zelle_approved and settings.mission.SiteIdentity.zelle_email %}
+          <p>Approved Zelle recipient: {{ settings.mission.SiteIdentity.zelle_email }}</p>
+          {% else %}
+          <p>Zelle recipient details are being verified and are not published yet.</p>
+          {% endif %}
+          <p>For checks, please contact the organisation for current approved instructions.</p>
+        </div>
+      </div>
+      <p class="legacy-note">Only give through accounts confirmed directly by Hope Inspiring Mission. An external link click is not proof of a donation. We publish verified campaign financial totals only after reconciliation and approval.</p>
+      <div class="section-heading">
+        <h2>Prefer to support a particular project?</h2>
+        <p>Explore the mission's causes and contact the team to confirm how your contribution would be used.</p>
+        <p><a class="button button-dark" href="/causes/">Browse mission causes ↗</a></p>
+        <p><a href="/contact/">Contact Hope Inspiring Mission to verify giving details</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
