@@ -44,6 +44,7 @@ python manage.py makemigrations --check --dry-run
 echo "== Full regression suite (explicit *_tests.py modules) =="
 python manage.py test \
   mission.tests \
+  mission.admin_login_guard_tests \
   mission.brand_tests \
   mission.campaign_conversion_tests \
   mission.editorial_health_tests \
