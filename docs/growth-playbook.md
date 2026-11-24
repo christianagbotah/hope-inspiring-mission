@@ -687,3 +687,24 @@ For accurate SEO:
 
 The release gate includes tests for multi-site separation, changes made
 through the CMS, and malicious markup within editable identity fields.
+
+
+## Newsletter confirmation is an explicit consent action
+
+Newsletter signups stay **inactive** after the signup form is sent.
+The signed confirmation link expires after 48 hours and now opens a
+private, no-cache confirmation page rather than activating the address
+merely because somebody (or a mail-security scanner) visited the link.
+The subscriber must select **Yes, confirm my subscription**, which
+submits a CSRF-protected POST. Unsubscribe likewise requires a positive
+form confirmation, so link-prefetching cannot opt someone out.
+
+The confirmation and unsubscribe pages do not include the signed URL
+in public canonical/OG metadata, do not load optional analytics, and
+send `Referrer-Policy: no-referrer`. They do not display the email
+address, and have `noindex` and `no-store` headers. Invalid, expired
+and unknown-subscriber links cannot activate a record.
+
+These software controls do **not** certify the outbound SMTP or DNS
+sender. Do not enable newsletters until the nonprofit authorises the
+sender, email authentication and actual inbox-receipt verification.
