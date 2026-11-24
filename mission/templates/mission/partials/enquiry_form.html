@@ -12,8 +12,8 @@
  <input type="hidden" name="referral_source" value="{{ enquiry_form_source }}">
  <input type="hidden" name="outreach_campaign" value="{{ enquiry_form_campaign_tag }}">
  {% else %}
- <input type="hidden" name="referral_source" value="{{ request.GET.src|default:'unattributed' }}">
- <input type="hidden" name="outreach_campaign" value="{{ request.GET.campaign|default:'' }}">
+ <input type="hidden" name="referral_source" value="{% if selected_event %}other{% else %}{{ request.GET.src|default:'unattributed' }}{% endif %}">
+ <input type="hidden" name="outreach_campaign" value="{% if selected_event %}{{ event_enquiry_tag }}{% else %}{{ request.GET.campaign|default:'' }}{% endif %}">
  {% endif %}
  <div class="honeypot" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
  <div class="form-row">
@@ -32,7 +32,7 @@
      {% if enquiry_form_errors.phone %}<small id="enquiry-phone-error" class="field-error">{{ enquiry_form_errors.phone }}</small>{% endif %}
    </label>
    <label>{% if form_kind == "volunteer" %}Area of interest{% else %}Subject{% endif %}
-     <input name="subject" type="text" maxlength="180" value="{{ enquiry_form_values.subject|default:'' }}"{% if enquiry_form_errors.subject %} aria-invalid="true" aria-describedby="enquiry-subject-error"{% endif %}>
+     <input name="subject" type="text" maxlength="180" value="{{ enquiry_form_values.subject|default:event_enquiry_subject|default:'' }}"{% if enquiry_form_errors.subject %} aria-invalid="true" aria-describedby="enquiry-subject-error"{% endif %}>
      {% if enquiry_form_errors.subject %}<small id="enquiry-subject-error" class="field-error">{{ enquiry_form_errors.subject }}</small>{% endif %}
    </label>
  </div>
