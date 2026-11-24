@@ -186,3 +186,110 @@ class ScopedStaffFollowupTests(TestCase):
             response, 'max="' + (self.today + timedelta(days=180)).isoformat() + '"',
         )
         self.assertNotContains(response, self.other_case.message)
+
+    def test_every_assigned_case_is_reachable_beyond_first_hundred(self):
+        # Previously the queryset slice made cases beyond 100 inaccessible.
+        records = [
+            Enquiry(
+                kind="contact", name=f"Queue case {i:03d}",
+                email=f"case{i:03d}@example.invalid",
+                message="A private case for queue pagination.",
+                assigned_to=self.handler,
+                follow_up_on=self.today + timedelta(days=7),
+            )
+            for i in range(105)
+        ]
+        Enquiry.objects.bulk_create(records)
+        names = set()
+        for page in range(1, 6):
+            response = self.client.get(self.url, {"page": page})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context["total_open"], 106)
+            self.assertLessEqual(len(response.context["rows"]), 25)
+            names.update(lead.name for lead in response.context["rows"])
+            self.assertNotContains(response, "Not For This Staff")
+        self.assertEqual(len(names), 106)
+        self.assertIn("Queue case 104", names)
+        self.assertContains(self.client.get(self.url), "Next page")
+        self.assertContains(self.client.get(self.url, {"page": 5}), "Previous page")
+
+    def test_due_date_filters_remain_scoped_to_assigned_cases(self):
+        overdue = Enquiry.objects.create(
+            kind="contact", name="Overdue owned",
+            email="overdue@example.invalid", message="Overdue message",
+            assigned_to=self.handler,
+            follow_up_on=self.today - timedelta(days=1),
+        )
+        future = Enquiry.objects.create(
+            kind="contact", name="Upcoming owned",
+            email="upcoming@example.invalid", message="Upcoming message",
+            assigned_to=self.handler,
+            follow_up_on=self.today + timedelta(days=3),
+        )
+        unscheduled = Enquiry.objects.create(
+            kind="contact", name="Unscheduled owned",
+            email="unscheduled@example.invalid", message="Unscheduled message",
+            assigned_to=self.handler,
+        )
+        self.other_case.follow_up_on = self.today - timedelta(days=2)
+        self.other_case.save(update_fields=["follow_up_on"])
+        expected = {
+            "overdue": [overdue.pk], "today": [self.owned.pk],
+            "upcoming": [future.pk], "unscheduled": [unscheduled.pk],
+        }
+        for category, ids in expected.items():
+            with self.subTest(category=category):
+                response = self.client.get(self.url, {"filter": category})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual([lead.pk for lead in response.context["rows"]], ids)
+                self.assertEqual(response.context["active_filter"], category)
+                self.assertNotContains(response, self.other_case.message)
+                self.assertIn("no-store", response["Cache-Control"])
+                self.assertContains(response, 'aria-current="page"')
+        self.assertEqual(self.client.get(self.url).context["upcoming"], 1)
+
+    def test_bad_filter_and_page_never_echo_untrusted_query(self):
+        injected = '<img src=x onerror=alert(1)>'
+        response = self.client.get(self.url, {
+            "filter": injected, "page": "not-an-integer",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["active_filter"], "all")
+        self.assertEqual(response.context["page_obj"].number, 1)
+        self.assertNotContains(response, injected)
+        last = self.client.get(self.url, {"page": "999999"})
+        self.assertEqual(last.status_code, 200)
+        self.assertEqual(last.context["page_obj"].number, 1)
+
+    def test_action_returns_to_validated_filter_and_page(self):
+        token = self._csrf()
+        future = self.today + timedelta(days=4)
+        response = self.client.post(
+            self.action_url(self.owned),
+            {"action": "schedule", "follow_up_on": future.isoformat(),
+             "desk_filter": "upcoming", "desk_page": "3"},
+            HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response["Location"], self.url + "?filter=upcoming&page=3"
+        )
+        self.assertEqual(EnquiryStaffAction.objects.count(), 1)
+        response = self.client.post(
+            self.action_url(self.owned),
+            {"action": "schedule",
+             "follow_up_on": (future + timedelta(days=1)).isoformat(),
+             "desk_filter": "https://example.invalid",
+             "desk_page": "//evil"},
+            HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], self.url)
+        self.assertEqual(EnquiryStaffAction.objects.count(), 2)
+
+    def test_mobile_cards_have_headers_and_pagination_landmarks(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "him-followup-table")
+        self.assertContains(response, "data-label=\"Next action\"")
+        self.assertContains(response, 'aria-label="Filter assigned follow-ups"')
+        self.assertContains(response, 'aria-label="Follow-up pages"')
