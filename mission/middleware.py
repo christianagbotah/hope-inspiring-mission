@@ -26,10 +26,10 @@ class PublicSecurityHeaders:
                 "font-src 'self' data:; "
                 "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com"
             )
-        # Signed newsletter links contain recipient-specific tokens in the URL.
-        # Refuse to send those URLs as a Referer even to same-origin scripts or
-        # links. Analytics on these pages is separately disabled in the view.
-        if request.path.startswith((
+        # Signed newsletter URLs and user-entered search terms may be private.
+        # Refuse to forward them as Referer, even to same-origin links or scripts.
+        # Analytics on both types of pages is separately disabled in the views.
+        if request.path == "/search/" or request.path.startswith((
             "/api/newsletter/confirm/", "/api/newsletter/unsubscribe/"
         )):
             response["Referrer-Policy"] = "no-referrer"
