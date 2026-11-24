@@ -5,7 +5,7 @@
  <article class="prose">
  {% if page.cover_image %}{% image page.cover_image width-1000 as cover %}<img class="detail-feature-image" src="{{ cover.url }}" alt="{{ page.cover_image.title }}" width="{{ cover.width }}" height="{{ cover.height }}" loading="eager">{% endif %}
  {% for block in page.body %}<div class="content-block">{% include_block block %}</div>{% endfor %}
- {% if page.content_type.model == "campaignpage" or page.content_type.model == "programpage" or page.content_type.model == "articlepage" or page.content_type.model == "impactstorypage" %}
+ {% if page.content_type.model == "campaignpage" or page.content_type.model == "programpage" or page.content_type.model == "articlepage" or page.content_type.model == "impactstorypage" or page.content_type.model == "eventpage" %}
  <div class="hope-share" aria-label="Share this mission page">
   <h2>Help others discover this work</h2>
   <p>Share this page with someone who may be interested in supporting or learning about Hope Inspiring Mission.</p>
@@ -40,7 +40,15 @@
   {% endif %}
   <p style="margin-top:16px"><a class="button button-secondary" href="/partner-with-us/?project={{ page.id }}&amp;campaign=initiative-{{ page.slug }}#partner-enquiry">Discuss a partnership for this project ↗</a></p>
   <p class="legacy-note">An enquiry is not a financial pledge. Partnership terms are agreed directly with the mission.</p>
- {% elif page.registration_url %}<a class="button button-primary" href="{{ page.registration_url }}" rel="noopener noreferrer">Event registration ↗</a>
+ {% elif page.content_type.model == "eventpage" %}
+  {% if page.registration_url %}
+    <a class="button button-primary" href="{{ page.registration_url }}" rel="noopener noreferrer">External event registration ↗</a>
+    <p style="font-size:.86rem">Registration is handled on an external website. Confirm event details with the mission before sharing personal information.</p>
+  {% else %}
+    <p>Registration information has not been published for this event.</p>
+  {% endif %}
+  <p>Questions about attending, participating or future programmes?</p>
+  <a class="button button-secondary" href="/contact/?event={{ page.pk }}#enquiry-contact">Ask about this event ↗</a>
  {% else %}<a class="button button-primary" href="/donate/">Support the mission ↗</a>{% endif %}
  </aside>
 </div></section></main>
