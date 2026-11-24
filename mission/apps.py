@@ -12,3 +12,4 @@ class MissionConfig(AppConfig):
         # an old worker that first receives /healthz/ after git pull from
         # presenting the new checkout as if it had restarted.
         from . import release_info  # noqa: F401
+        from . import admin_login_guard  # noqa: F401
