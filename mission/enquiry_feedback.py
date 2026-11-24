@@ -34,7 +34,7 @@ def render_enquiry_errors(request, kind, form):
     model = PAGES.get(kind)
     if model is None:
         return HttpResponse(VALIDATION_FALLBACK, status=400)
-    page = model.objects.live().filter(
+    page = model.objects.live().public().filter(
         path__startswith=site.root_page.path
     ).order_by("path").first()
     if page is None:
