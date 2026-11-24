@@ -142,10 +142,16 @@ if HIM_ADMIN_MFA_ENABLED:
     auth_index = MIDDLEWARE.index(
         "django.contrib.auth.middleware.AuthenticationMiddleware"
     )
-    MIDDLEWARE.insert(
-        auth_index + 1,
-        "wagtail_2fa.middleware.VerifyUserPermissionsMiddleware",
+    # Enrollment phase: integrations and device management, no enforced OTP.
+    # Required phase: VerifyUserMiddleware enforces OTP for *all* Wagtail
+    # staff, instead of the group-permissions variant which could leave
+    # non-enrolled editors outside enforcement.
+    middleware = (
+        "wagtail_2fa.middleware.VerifyUserMiddleware"
+        if HIM_ADMIN_MFA_REQUIRED
+        else "wagtail_2fa.middleware.VerifyUserPermissionsMiddleware"
     )
+    MIDDLEWARE.insert(auth_index + 1, middleware)
     WAGTAIL_2FA_REQUIRED = HIM_ADMIN_MFA_REQUIRED
     WAGTAIL_2FA_OTP_TOTP_NAME = WAGTAIL_SITE_NAME
 WAGTAILADMIN_BASE_URL = os.getenv("WAGTAIL_SITE_URL", "http://127.0.0.1:3089")
