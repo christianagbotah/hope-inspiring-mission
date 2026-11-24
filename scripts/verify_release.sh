@@ -54,6 +54,7 @@ python manage.py test \
   mission.lead_ops_tests \
   mission.release_info_tests \
   mission.mail_readiness_tests \
+  mission.ngo_schema_tests \
   mission.manual_followup_tests \
   mission.monthly_report_tests \
   mission.outreach_measurement_tests \

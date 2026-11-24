@@ -660,3 +660,30 @@ The private Growth & Impact dashboard now displays an enquiry receipt-cohort sco
 - The 30-day dashboard and calendar-month reports count individual enquiry submissions, not deduplicated visitors. Monthly output is a *current-as-of-generated audit snapshot for enquiries received in the month*, not a historic immutable SLA record. Staff action audits can be added later. Dates and first-contact timestamps that are inconsistent (earlier than receipt or in the future) are not interpreted as a fast response.
 
 No personal contact details, message bodies, subject texts, or tracking cookies are added to CSV metrics. The scorecard is private and only visible to authenticated superusers, as with all existing Growth reporting. No new mail or DNS changes are required and no fake enquiries are created in production.
+
+
+## Keep public identity and search engine data consistent
+
+The homepage NGO structured data now reads the same site-scoped Wagtail
+`SiteIdentity` record used by the footer. An authorised editor can update the
+organisation's email, phone, US/Ghana addresses, mission description and
+social profiles in the CMS; there is no separate hardcoded search-schema
+address to edit in code.
+
+For accurate SEO:
+
+1. Verify the official office/mailing addresses and legal organisational
+   details with the nonprofit owner before editing.
+2. Open Wagtail **Settings → Site identity** and update approved contact and
+   profile fields. Leave a missing address blank rather than publishing an
+   invented location.
+3. Publish/save the approved setting, then inspect the public homepage's
+   structured data and footer for agreement. Only HTTPS social profile URLs
+   appear in the JSON-LD. The JSON-LD never includes donor payment links,
+   individual beneficiary claims or internal enquiry data.
+4. Keep search indexing and Search Console ownership separate from identity
+   publication. An SEO validation passing does not prove a Google ranking,
+   donation, audience or verified contact delivery.
+
+The release gate includes tests for multi-site separation, changes made
+through the CMS, and malicious markup within editable identity fields.
