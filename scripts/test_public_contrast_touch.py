@@ -15,16 +15,17 @@ CSS = (Path(__file__).resolve().parent.parent /
 
 def declaration(selector, property_name):
     pattern = re.escape(selector) + r"\{([^{}]*)\}"
-    match = re.search(pattern, CSS)
-    if match is None:
+    matches = re.findall(pattern, CSS)
+    if not matches:
         raise AssertionError(f"Missing CSS selector: {selector}")
-    property_match = re.search(
-        r"(?:^|;)\s*" + re.escape(property_name) + r"\s*:\s*([^;{}]+)",
-        match.group(1),
-    )
-    if property_match is None:
-        raise AssertionError(f"Missing {property_name} in {selector}")
-    return property_match.group(1).strip()
+    for declarations in matches:
+        property_match = re.search(
+            r"(?:^|;)\s*" + re.escape(property_name) + r"\s*:\s*([^;{}]+)",
+            declarations,
+        )
+        if property_match is not None:
+            return property_match.group(1).strip()
+    raise AssertionError(f"Missing {property_name} in {selector}")
 
 
 def rgb(color):
