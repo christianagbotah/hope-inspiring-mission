@@ -1,9 +1,58 @@
 {% extends "base.html" %}{% load wagtailcore_tags %}
 {% block main %}
-<main id="main"><section class="page-hero"><div class="container page-hero-inner"><div class="breadcrumb"><a href="/">HOME</a><span>/</span><span>{{ page.title|upper }}</span></div><h1>{{ page.title }}</h1><p>{{ page.intro|default:page.search_description }}</p></div></section>
-<section class="inner-section"><div class="container">
-{% if cards %}<div class="card-grid">{% for item in cards %}{% include "mission/partials/card.html" with item=item %}{% endfor %}</div>
-{% else %}<p class="empty-note">There are no published items in this section yet. Please check back soon.</p>{% endif %}
-</div></section>
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero-inner">
+      <div class="breadcrumb"><a href="/">HOME</a><span>/</span><span>{{ page.title|upper }}</span></div>
+      <h1>{{ page.title }}</h1>
+      <p>{{ page.intro|default:page.search_description }}</p>
+    </div>
+  </section>
+  <section class="inner-section">
+    <div class="container">
+      {% if cards %}
+        <p class="him-section-count" role="status">
+          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+          of {{ page_obj.paginator.count }} published item{{ page_obj.paginator.count|pluralize }}.
+        </p>
+        {% if section_kind == "events" %}
+          {% for group in event_groups %}
+            <section class="him-event-group" aria-labelledby="him-event-group-{{ forloop.counter }}">
+              <div class="him-event-heading">
+                <h2 id="him-event-group-{{ forloop.counter }}">{{ group.title }}</h2>
+                <p>{{ group.description }}</p>
+              </div>
+              <div class="card-grid">
+                {% for item in group.cards %}
+                  {% include "mission/partials/card.html" with item=item %}
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+        {% else %}
+          <div class="card-grid">
+            {% for item in cards %}{% include "mission/partials/card.html" with item=item %}{% endfor %}
+          </div>
+        {% endif %}
+        {% if page_obj.paginator.num_pages > 1 %}
+          <nav class="him-section-pages" aria-label="{{ page.title }} pages">
+            <div>
+              {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" rel="prev">Previous page</a>
+              {% endif %}
+            </div>
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            <div>
+              {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" rel="next">Next page</a>
+              {% endif %}
+            </div>
+          </nav>
+        {% endif %}
+      {% else %}
+        <p class="empty-note">There are no published items in this section yet. Please check back soon.</p>
+      {% endif %}
+    </div>
+  </section>
 </main>
 {% endblock %}
