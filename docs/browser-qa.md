@@ -57,3 +57,45 @@ mandatory: keyboard-only navigation, visible focus, screen reader on a real
 device, 200–400% zoom/reflow, non-mouse form corrections, reduced-motion
 settings, and actual consent-controlled enquiry workflow. Do not claim
 complete accessibility or performance solely from a green workflow.
+
+
+## First measured live-site baseline — 24 November 2026
+
+The first GitHub-hosted Chrome audit ran successfully on the public site
+([run 45303286291](https://github.com/christianagbotah/hope-inspiring-mission/actions/runs/45303286291))
+and recorded these synthetic lab scores:
+
+| Page / device | Performance | Accessibility | Best practices | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| Home / mobile | 97 | 93 | 92 | 100 |
+| Home / desktop | 100 | 93 | 92 | 100 |
+| Contact / mobile | 99 | 96 | 92 | 100 |
+| Volunteer / mobile | 99 | 96 | 92 | 100 |
+| Partnership / mobile | 99 | 96 | 92 | 100 |
+
+Lighthouse reported **zero layout shift and zero total blocking time** in
+those runs, with home-mobile lab LCP at approximately 2.3 seconds.
+These measurements do **not** reflect real-user field Core Web Vitals, and
+the code checked by GitHub may be newer than the deployed public revision.
+
+The retained short-lived Lighthouse JSON identified concrete accessibility
+issues:
+
+- Quick-action captions had approximately 4.22:1 contrast on white.
+- Muted text in feature summaries and sidebars had approximately 4.38:1
+  contrast on pale backgrounds.
+- Breadcrumb text had approximately 3.61:1 contrast, and its links
+  approximately 4.44:1, both below 4.5:1 for small text.
+- The partnership legacy note had approximately 3.32:1 contrast on white.
+- The homepage newsletter consent checkbox had a measured 13px × 13px
+  target and insufficient separation from neighbouring form controls.
+
+The targeted CSS update darkens only those muted text and breadcrumb colours
+while preserving the mission brand. Its new 24px × 24px checkbox and label
+spacing improve the newsletter touch target. Source-level contrast and sizing
+tests are included in the CI gate, but **actual browser remeasurement must
+wait until those CSS changes are deployed to the live site**. A green
+source-code workflow cannot be substituted for the live Lighthouse rerun.
+
+These findings concern only machine-testable checks; manual keyboard,
+screen-reader, zoom/reflow and form reviews remain essential.
