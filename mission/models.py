@@ -528,6 +528,9 @@ class Enquiry(models.Model):
 
     class Meta:
         ordering = ["-received_at"]
+        permissions = [
+            ("handle_assigned_enquiries", "Can handle only assigned Hope Mission enquiries"),
+        ]
 
     def __str__(self):
         return f"{self.kind}: {self.name} ({self.received_at:%Y-%m-%d})"

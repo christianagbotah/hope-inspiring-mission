@@ -1,0 +1,97 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}My Follow-ups — Hope Inspiring Mission{% endblock %}
+{% block content %}
+<div class="nice-padding">
+  <div style="max-width:1200px;margin:0 auto;padding:20px 0 65px">
+    <p style="font-size:13px;font-weight:750;color:#246b60;letter-spacing:.08em">
+      HOPE INSPIRING MISSION · PRIVATE ENQUIRY FOLLOW-UP
+    </p>
+    <h1 style="margin:12px 0">My Follow-ups</h1>
+    <p style="max-width:850px">
+      This list contains only open enquiries assigned directly to you.
+      Personal details are confidential: use them only to respond to the
+      original enquiry. No action here sends email or SMS automatically.
+    </p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 25px">
+      <div style="background:#eef7f3;border-radius:8px;padding:14px 18px"><strong>{{ total_open }}</strong> assigned open</div>
+      <div style="background:#fff3e6;border-radius:8px;padding:14px 18px"><strong>{{ overdue }}</strong> overdue</div>
+      <div style="background:#eef7f3;border-radius:8px;padding:14px 18px"><strong>{{ due_today }}</strong> due today</div>
+      <div style="background:#f4f5f6;border-radius:8px;padding:14px 18px"><strong>{{ unscheduled }}</strong> unscheduled</div>
+    </div>
+    <p style="padding:12px 16px;border-left:4px solid #287266;background:#f2f8f6">
+      <strong>Privacy and accountability:</strong> Follow-up dates are planning reminders, not
+      proof that you spoke to someone. Select <strong>Record actual contact</strong> only after
+      communicating with the enquirer, and explicitly tick the attestation box.
+      For unassigned enquiries, ask the designated site administrator to assign them.
+    </p>
+    <div style="overflow-x:auto;background:white;border:1px solid #dce8e4;border-radius:9px">
+      <table style="width:100%;min-width:970px;border-collapse:collapse">
+        <thead style="background:#eef6f2">
+          <tr>
+            <th scope="col" style="padding:12px;text-align:left">Enquirer</th>
+            <th scope="col" style="padding:12px;text-align:left">Request</th>
+            <th scope="col" style="padding:12px;text-align:left">Current status</th>
+            <th scope="col" style="padding:12px;text-align:left">Next action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lead in rows %}
+          <tr style="border-top:1px solid #e2ece8">
+            <td style="padding:12px;vertical-align:top;max-width:270px">
+              <strong>{{ lead.name }}</strong>
+              <span style="display:block">{{ lead.email }}</span>
+              {% if lead.phone %}<span style="display:block">{{ lead.phone }}</span>{% endif %}
+              {% if lead.organization %}<small>{{ lead.organization }}</small>{% endif %}
+            </td>
+            <td style="padding:12px;vertical-align:top;max-width:300px">
+              <strong>{{ lead.get_kind_display }}</strong>
+              {% if lead.subject %}<p>{{ lead.subject }}</p>{% endif %}
+              <p style="white-space:pre-line;overflow-wrap:anywhere">{{ lead.message|truncatechars:320 }}</p>
+              <small>Received {{ lead.received_at|date:"j M Y, H:i" }} UTC</small>
+            </td>
+            <td style="padding:12px;vertical-align:top">
+              <strong>{{ lead.get_stage_display }}</strong>
+              <p>Follow-up:
+                {% if lead.follow_up_on %}{{ lead.follow_up_on|date:"j M Y" }}{% else %}Not scheduled{% endif %}
+              </p>
+              {% if lead.contacted_at %}
+                <small>Last recorded contact {{ lead.contacted_at|date:"j M Y, H:i" }} UTC</small>
+              {% endif %}
+            </td>
+            <td style="padding:12px;vertical-align:top">
+              <form method="post" action="{% url 'mission_my_followup_action' lead.pk %}" style="display:grid;gap:10px;max-width:265px">
+                {% csrf_token %}
+                <label for="lead-date-{{ lead.pk }}">Next follow-up date</label>
+                <input id="lead-date-{{ lead.pk }}" type="date" name="follow_up_on"
+                  min="{{ today|date:'Y-m-d' }}" max="{{ max_followup_date|date:'Y-m-d' }}"
+                  value="{{ lead.follow_up_on|date:'Y-m-d' }}"
+                  required style="padding:10px;border:1px solid #bbcfc8;border-radius:6px">
+                <button class="button button-secondary" type="submit" name="action" value="schedule">
+                  Save follow-up date
+                </button>
+                <label style="display:flex;gap:8px;align-items:center;line-height:1.4">
+                  <input type="checkbox" name="contact_confirm" value="yes"
+                    style="width:22px;height:22px;flex:none">
+                  I personally contacted this enquirer
+                </label>
+                <button class="button button-primary" type="submit"
+                  name="action" value="contacted">Record actual contact</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="padding:22px">
+            No open enquiries are currently assigned to you. Your administrator
+            can assign a new enquiry through the Wagtail CMS.
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p style="color:#536b6e;margin-top:17px">
+      Showing up to 100 assigned open enquiries. The authorised administrator
+      can manage assignment, closed cases and organisation-wide reports.
+    </p>
+  </div>
+</div>
+{% endblock %}
