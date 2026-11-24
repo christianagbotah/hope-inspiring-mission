@@ -5,7 +5,7 @@ register = template.Library()
 
 
 @register.simple_tag
-def navigation_state(current_page, menu_page):
+def navigation_state(current_page, menu_page, exact_only=False):
     """Return 'page' for exact match, 'location' for a descendant, else ''.
 
     Wagtail's materialised-tree path distinguishes /news/ from /newsletter/
@@ -21,7 +21,8 @@ def navigation_state(current_page, menu_page):
         if current_page.pk == menu_page.pk:
             return "page"
         if (
-            current_page.depth > menu_page.depth
+            not exact_only
+            and current_page.depth > menu_page.depth
             and current_page.path.startswith(menu_page.path)
         ):
             return "location"
