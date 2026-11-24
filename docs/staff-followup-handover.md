@@ -7,12 +7,12 @@ donation reconciliation or access to all visitors' private enquiries.
 ## What the new desk does
 
 Under `/admin/my-followups/`, a specifically authorised Wagtail staff
-member sees up to 100 **open enquiries assigned directly to that account**,
+member sees **all open enquiries assigned directly to that account**, displayed 25 per page,
 including their consented contact details, request text, previous contact
 date and next action date. Their view includes counts for overdue, due-today,
 unscheduled and all assigned open enquiries.
 
-Staff can schedule a follow-up or attest that they **actually contacted**
+The desk includes privacy-safe filters for **all**, **overdue**, **due today**, **upcoming**, and **unscheduled** work, plus accessible previous/next page links. The compact-screen layout stacks each enquiry into an individually labelled card rather than requiring a very wide table. Filter and page are retained after saving; incoming filter and page values are validated and never used as redirect URLs. An enquiry belonging to another handler cannot appear through any filter or page.\n\nStaff can schedule a follow-up or attest that they **actually contacted**
 the enquirer, with a CSRF-protected form and a follow-up date from today to
 180 days ahead. Changes create a private `EnquiryStaffAction` audit event
 recording actor, action and previous/new date, without copying message text

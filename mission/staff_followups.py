@@ -5,9 +5,12 @@ assigned open enquiries appear. Financials, newsletter lists, donations and
 other staff's enquiries are never queried for display.
 """
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
+from django.core.paginator import Paginator
+from django.db.models import F
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -32,23 +35,64 @@ def my_open_enquiries(user):
     )
 
 
+FOLLOWUP_FILTERS = frozenset({"all", "overdue", "today", "upcoming", "unscheduled"})
+PAGE_SIZE = 25
+
+
+def _followup_filter(value):
+    """Only fixed categories may enter queries or be echoed into page links."""
+    return value if value in FOLLOWUP_FILTERS else "all"
+
+
+def _followup_return_url(post_data):
+    """Keep the staff member in their queue without trusting redirect inputs."""
+    category = _followup_filter(post_data.get("desk_filter", "all"))
+    raw_page = post_data.get("desk_page", "1")
+    page = raw_page if (raw_page.isascii() and raw_page.isdecimal()
+                        and len(raw_page) <= 6 and int(raw_page) > 0) else "1"
+    if category == "all" and page == "1":
+        return reverse("mission_my_followups")
+    return reverse("mission_my_followups") + "?" + urlencode(
+        {"filter": category, "page": page}
+    )
+
+
 @require_GET
 @user_passes_test(can_handle_assigned_enquiries, login_url="/admin/login/")
 def my_followups(request):
     today = timezone.localdate()
     assigned = my_open_enquiries(request.user)
-    rows = list(
-        assigned.select_related("interested_campaign")
-        .order_by("follow_up_on", "received_at", "pk")[:100]
+    # Count within the assignment boundary before applying any UI category.
+    overdue = assigned.filter(follow_up_on__lt=today).count()
+    due_today = assigned.filter(follow_up_on=today).count()
+    unscheduled = assigned.filter(follow_up_on__isnull=True).count()
+    total_open = assigned.count()
+    category = _followup_filter(request.GET.get("filter", "all"))
+    if category == "overdue":
+        assigned = assigned.filter(follow_up_on__lt=today)
+    elif category == "today":
+        assigned = assigned.filter(follow_up_on=today)
+    elif category == "upcoming":
+        assigned = assigned.filter(follow_up_on__gt=today)
+    elif category == "unscheduled":
+        assigned = assigned.filter(follow_up_on__isnull=True)
+    # A stable keyset, including NULL dates last, avoids losing assigned
+    # records when the queue exceeds the old 100-row hard limit.
+    ordered = assigned.select_related("interested_campaign").order_by(
+        F("follow_up_on").asc(nulls_last=True), "received_at", "pk"
     )
+    page_obj = Paginator(ordered, PAGE_SIZE).get_page(request.GET.get("page"))
     result = render(request, "mission/admin/my_followups.html", {
-        "rows": rows,
+        "rows": page_obj.object_list,
+        "page_obj": page_obj,
+        "active_filter": category,
         "today": today,
         "max_followup_date": today + timedelta(days=180),
-        "total_open": assigned.count(),
-        "overdue": assigned.filter(follow_up_on__lt=today).count(),
-        "due_today": assigned.filter(follow_up_on=today).count(),
-        "unscheduled": assigned.filter(follow_up_on__isnull=True).count(),
+        "total_open": total_open,
+        "overdue": overdue,
+        "due_today": due_today,
+        "upcoming": total_open - overdue - due_today - unscheduled,
+        "unscheduled": unscheduled,
     })
     result["Cache-Control"] = "private, no-store"
     result["X-Robots-Tag"] = "noindex, nofollow"
@@ -83,7 +127,7 @@ def update_my_followup(request, enquiry_id):
         if action == "schedule":
             if previous == follow_date:
                 messages.info(request, "That follow-up date was already saved.")
-                return redirect(reverse("mission_my_followups"))
+                return redirect(_followup_return_url(request.POST))
             enquiry.follow_up_on = follow_date
             enquiry.save(update_fields=["follow_up_on"])
         else:
@@ -106,4 +150,4 @@ def update_my_followup(request, enquiry_id):
         if action == "schedule" else
         "Actual contact recorded. No automatic message was sent."
     ))
-    return redirect(reverse("mission_my_followups"))
+    return redirect(_followup_return_url(request.POST))
