@@ -2,7 +2,7 @@
 import json
 import re
 
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from wagtail.models import Page, Site
 
 from home.models import HomePage
@@ -58,7 +58,7 @@ class NonprofitSchemaTests(TestCase):
         self.assertNotIn("4401 Little Rd", json.dumps(schema))
 
     def test_script_closing_tags_html_ampersands_and_unicode_are_safe(self):
-        malicious = '</script><script>alert("danger")</script>&\u2028\u2029'
+        malicious = '</script><script>alert("danger")</script>&\u2028X\u2029Y'
         self.identity.mission = malicious
         self.identity.us_address = malicious
         self.identity.save(update_fields=["mission", "us_address"])
@@ -83,6 +83,7 @@ class NonprofitSchemaTests(TestCase):
         self.assertNotIn("address", schema)
         self.assertEqual(schema["sameAs"], ["https://www.instagram.com/mission"])
 
+    @override_settings(ALLOWED_HOSTS=['other-mission.example.org', 'www.hopeinspiringmission.org'])
     def test_site_isolation_does_not_leak_other_sites_identity(self):
         other = Site.objects.create(
             hostname="other-mission.example.org", port=80,
