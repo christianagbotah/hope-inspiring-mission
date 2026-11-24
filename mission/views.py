@@ -30,7 +30,7 @@ class EnquiryForm(forms.Form):
     subject = forms.CharField(max_length=180, required=False)
     organization = forms.CharField(max_length=180, required=False)
     interested_campaign = forms.ModelChoiceField(
-        queryset=CampaignPage.objects.live(), required=False
+        queryset=CampaignPage.objects.live().public(), required=False
     )
     referral_source = forms.ChoiceField(
         choices=Enquiry.SOURCE_CHOICES, required=False
@@ -41,7 +41,7 @@ class EnquiryForm(forms.Form):
 
     def __init__(self, *args, site=None, **kwargs):
         super().__init__(*args, **kwargs)
-        campaign_qs = CampaignPage.objects.live()
+        campaign_qs = CampaignPage.objects.live().public()
         if site is not None:
             campaign_qs = campaign_qs.filter(path__startswith=site.root_page.path)
         else:
@@ -311,7 +311,7 @@ def outgoing_support(request, channel, campaign_id=None):
     site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
     if channel == "campaign":
         campaign = get_object_or_404(
-            CampaignPage.objects.live().filter(path__startswith=site.root_page.path),
+            CampaignPage.objects.live().public().filter(path__startswith=site.root_page.path),
             id=campaign_id,
         )
         target = campaign.verified_donation_url
