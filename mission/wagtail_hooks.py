@@ -7,11 +7,17 @@ from .lead_actions import update_enquiry_followup
 from .outreach_views import outreach_toolkit
 from .report_views import monthly_management_report
 from .editorial_workspace import editorial_workspace
+from .staff_followups import can_handle_assigned_enquiries, my_followups, update_my_followup
 
 
 class EditorialMenuItem(MenuItem):
     def is_shown(self, request):
         return bool(request.user.is_authenticated and request.user.is_active and request.user.is_staff)
+
+
+class StaffFollowupsMenuItem(MenuItem):
+    def is_shown(self, request):
+        return can_handle_assigned_enquiries(request.user)
 
 
 class GrowthMenuItem(MenuItem):
@@ -23,6 +29,9 @@ class GrowthMenuItem(MenuItem):
 def growth_admin_urls():
     return [
         path("editorial/", editorial_workspace, name="mission_editorial_workspace"),
+        path("my-followups/", my_followups, name="mission_my_followups"),
+        path("my-followups/<int:enquiry_id>/action/", update_my_followup,
+             name="mission_my_followup_action"),
         path("growth/", growth_dashboard, name="mission_growth_dashboard"),
         path("growth/export.csv", download_growth_report, name="mission_growth_export"),
         path("growth/report/", monthly_management_report, name="mission_monthly_management_report"),
@@ -57,3 +66,11 @@ def editorial_workspace_menu_item():
         "Editorial Workspace", reverse("mission_editorial_workspace"),
         icon_name="doc-full", order=374,
     )
+
+@hooks.register("register_admin_menu_item")
+def staff_followups_menu_item():
+    return StaffFollowupsMenuItem(
+        "My Follow-ups", reverse("mission_my_followups"),
+        icon_name="user", order=373,
+    )
+
