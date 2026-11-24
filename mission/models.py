@@ -247,6 +247,31 @@ class ContactPage(ContentPage):
     parent_page_types = ["home.HomePage"]
     subpage_types = []
 
+    def get_context(self, request, *args, **kwargs):
+        """Prefill a *question*, never promise or record an event registration.
+
+        An event reference is accepted only for a published page underneath
+        the current Wagtail site. Invalid and foreign IDs reveal nothing.
+        """
+        context = super().get_context(request, *args, **kwargs)
+        raw_id = request.GET.get("event", "")
+        if not (raw_id.isascii() and raw_id.isdecimal() and 0 < len(raw_id) <= 16):
+            return context
+        site = Site.find_for_request(request)
+        if site is None:
+            return context
+        event = EventPage.objects.live().filter(
+            pk=int(raw_id), path__startswith=site.root_page.path
+        ).first()
+        if event is None:
+            return context
+        from django.utils.text import slugify
+        context["selected_event"] = event
+        context["event_enquiry_subject"] = ("Question about event: " + event.title)[:180]
+        context["event_enquiry_tag"] = ("event-" + (slugify(event.slug) or str(event.pk)))[:80]
+        context["event_public_url"] = event.get_url(request=request)
+        return context
+
 
 class VolunteerPage(ContentPage):
     template = "mission/volunteer_page.html"
