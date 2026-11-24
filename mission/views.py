@@ -176,7 +176,8 @@ def subscribe_newsletter(request):
             delivered = send_mail(
                 subject="Confirm your Hope Inspiring Mission newsletter subscription",
                 message=(
-                    "To confirm you would like to receive updates, open this link:\n"
+                    "To confirm you would like to receive updates, open this link "
+                    "and select the confirmation button:\n"
                     + confirm_link
                     + "\n\nIf you did not request this, ignore the message."
                     + "\nTo opt out: " + opt_out_link
@@ -197,17 +198,51 @@ def subscribe_newsletter(request):
     return redirect(_safe_redirect(request, "/newsletter/"))
 
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 def confirm_newsletter(request, token):
+    """A mail-security scanner GET must never activate a newsletter address.
+
+    The signed 48-hour link opens a confirmation page. An explicit CSRF-
+    protected POST is the only operation permitted to change subscription
+    state. Do not disclose the subscriber email in the response.
+    """
     try:
-        email = signing.loads(token, salt="hope-newsletter-confirm-v1", max_age=60 * 60 * 48)
+        email = signing.loads(
+            token, salt="hope-newsletter-confirm-v1", max_age=60 * 60 * 48
+        )
     except signing.BadSignature:
-        return HttpResponse("This confirmation link is invalid or expired.", status=400)
-    subscriber = NewsletterSubscriber.objects.filter(email=email).first()
-    if subscriber:
-        subscriber.active = True
-        subscriber.save(update_fields=["active"])
-    return HttpResponse("Thank you. Your newsletter subscription is confirmed.", content_type="text/plain")
+        email = None
+    if not isinstance(email, str) or not email or len(email) > 180:
+        response = HttpResponse(
+            "This confirmation link is invalid or expired.", status=400
+        )
+    else:
+        subscriber = NewsletterSubscriber.objects.filter(email=email).first()
+        if subscriber is None:
+            response = HttpResponse(
+                "This confirmation link is invalid or expired.", status=400
+            )
+        elif request.method == "POST":
+            NewsletterSubscriber.objects.filter(
+                pk=subscriber.pk, active=False
+            ).update(active=True)
+            response = render(
+                request, "mission/newsletter_confirmed.html",
+                {"suppress_analytics": True, "canonical_url": request.build_absolute_uri("/newsletter/")},
+            )
+        else:
+            response = render(
+                request,
+                "mission/confirm_newsletter.html",
+                {
+                    "already_confirmed": subscriber.active,
+                    "suppress_analytics": True,
+                    "canonical_url": request.build_absolute_uri("/newsletter/"),
+                },
+            )
+    response["Cache-Control"] = "private, no-store"
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 @require_http_methods(["GET", "POST"])
@@ -226,7 +261,10 @@ def unsubscribe_newsletter(request, token):
             content_type="text/plain; charset=utf-8",
         )
     else:
-        response = render(request, "mission/unsubscribe_newsletter.html")
+        response = render(
+            request, "mission/unsubscribe_newsletter.html",
+            {"suppress_analytics": True, "canonical_url": request.build_absolute_uri("/newsletter/")},
+        )
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Cache-Control"] = "no-store"
     return response

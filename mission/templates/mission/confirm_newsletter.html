@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Confirm newsletter subscription | Hope Inspiring Mission{% endblock %}
+{% block main %}
+<main id="main">
+  <section class="page-hero">
+    <div class="container page-hero-inner">
+      <div class="breadcrumb"><a href="/">HOME</a><span aria-hidden="true">/</span>NEWSLETTER</div>
+      <h1>Confirm your subscription</h1>
+      <p>One final step helps us make sure you personally requested mission updates.</p>
+    </div>
+  </section>
+  <section class="inner-section">
+    <div class="container" style="max-width:700px">
+      <div class="detail-sidebar">
+        {% if already_confirmed %}
+          <h2>You're already subscribed</h2>
+          <p>Your newsletter confirmation was recorded previously. No further action is needed.</p>
+          <a class="button button-dark" href="/">Return to homepage</a>
+        {% else %}
+          <h2>Choose to receive our updates</h2>
+          <p>We share Hope Inspiring Mission news, programme updates and opportunities to get involved. Select the button below to confirm your choice. Simply opening this email link does not subscribe you.</p>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="button button-primary">Yes, confirm my subscription</button>
+          </form>
+          <p style="margin-top:18px">If you did not request these updates, close this page. No action is needed and your address will not be activated.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
