@@ -70,6 +70,7 @@ python manage.py test \
   mission.outreach_tests \
   mission.response_desk_tests \
   mission.security_headers_tests \
+  mission.section_listing_tests \
   mission.sponsor_brief_tests \
   search.tests \
   home.tests \
