@@ -4,6 +4,8 @@ Only explicitly permissioned staff can open the desk, and only their own
 assigned open enquiries appear. Financials, newsletter lists, donations and
 other staff's enquiries are never queried for display.
 """
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.db import transaction
@@ -42,6 +44,7 @@ def my_followups(request):
     result = render(request, "mission/admin/my_followups.html", {
         "rows": rows,
         "today": today,
+        "max_followup_date": today + timedelta(days=180),
         "total_open": assigned.count(),
         "overdue": assigned.filter(follow_up_on__lt=today).count(),
         "due_today": assigned.filter(follow_up_on=today).count(),
