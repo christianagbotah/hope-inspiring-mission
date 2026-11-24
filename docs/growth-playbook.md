@@ -708,3 +708,40 @@ and unknown-subscriber links cannot activate a record.
 These software controls do **not** certify the outbound SMTP or DNS
 sender. Do not enable newsletters until the nonprofit authorises the
 sender, email authentication and actual inbox-receipt verification.
+
+
+## Giving account ownership and public activation
+
+Public donation routes are **off by default**, even if an old
+WordPress-imported PayPal, Cash App or Zelle address remains visible in
+the private Wagtail setting. A legitimate payment-provider domain only
+proves a destination's technical URL format, **not** that it belongs to
+Hope Inspiring Mission.
+
+Only an authorised mission treasurer or owner should confirm current
+receiving-account ownership, beneficiary/settlement details, refund and
+receipt procedures and the exact payment destination. In Wagtail
+**Settings → Site identity → External donation channels**, staff can
+then enable the specific `PayPal approved`, `Cash App approved` or
+`Zelle approved` control after those independent checks.
+
+- Unapproved PayPal/Cash App endpoints return HTTP 503 without
+  redirecting visitors or incrementing donation-intent counters.
+- The donation page keeps contact-based giving instructions visible,
+  but hides PayPal/Cash App links and the Zelle recipient while
+  each is unverified.
+- Changing an approved destination through the CMS requires staff to
+  disable the approval, save the new destination, verify ownership,
+  and then deliberately reapprove it.
+- Campaign-specific funding still requires its own `funding_approved`
+  decision, goal, purpose, beneficiary summary and verified destination.
+- Anonymous clicks remain only interest signals, not confirmed gifts.
+  Actual reconciled provider transactions remain the only basis for
+  published fundraising totals.
+
+Deployment of the safe default requires a reviewed schema migration.
+This is a **fail-closed launch safety change**: existing public giving
+links can become unavailable until the nonprofit supplies account
+approval. Schedule acceptance and notify the authorised organisation
+before any production rollout; never silently assume old accounts
+are verified or switch flags to True automatically.
