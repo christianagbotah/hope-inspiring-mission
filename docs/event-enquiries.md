@@ -46,3 +46,28 @@ The isolated release gate tests the visitor journey, source tag,
 CSRF-protected consent submission, site isolation, unpublished-content
 privacy, invalid IDs and the external-registration fallback. Deployment
 uses the existing backup-first guarded release and live SEO/media audit.
+
+## Public Events and section listing behaviour
+
+The public Events page divides records **only when dates are published**:
+- **Scheduled events:** start date is today or later, ordered by nearest date.
+- **Earlier events:** dated records before today, ordered newest first.
+- **Events without published dates:** undated records, including historical
+  imports such as those whose date cannot be verified.
+
+An undated event is never described as an upcoming event, a confirmed
+upcoming schedule, or a registration opportunity. The page's event cards
+print an accurate published date or **Date not published**; editors should
+verify historical material before filling missing dates. There is no invented
+attendance or impact history.
+
+All public section listings (projects, news, team, galleries, campaigns and
+events) now show **12 cards per page** with keyboard-accessible next/previous
+page navigation. Drafts and password/login-restricted pages do not appear in
+public index listings, even when they share a published parent. News retains
+reverse editorial publication-date ordering. Invalid page numbers fall back
+to a valid page.
+
+Editors still publish via their existing Wagtail roles and permissions.
+These changes do not create event registrations, new donation destinations,
+additional forms, or automatic notifications.
