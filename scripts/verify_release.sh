@@ -90,6 +90,13 @@ HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=false \
   python manage.py test mission.mfa_config_tests mission.mfa_enrollment_tests \
   --noinput --verbosity=1
 
+echo "== MFA required mode: every editor must verify (isolated SQLite) =="
+HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=true \
+  python manage.py check
+HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=true \
+  python manage.py test mission.mfa_config_tests mission.mfa_enforcement_tests \
+  --noinput --verbosity=1
+
 echo "== Analytics cannot load without visitor consent =="
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js is required to verify analytics consent." >&2
