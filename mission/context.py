@@ -44,7 +44,15 @@ def _configured_groups(menu, public_by_id):
             continue
         pages = []
         for candidate in block.value.get("pages", [])[:7]:
-            page = public_by_id.get(getattr(candidate, "pk", None))
+            # PageChooserBlock returns a Wagtail Page for editor input, but
+            # saved StreamField JSON can hold a page ID until materialised.
+            # Both forms still go through our public site-root whitelist.
+            reference = getattr(candidate, "pk", candidate)
+            try:
+                reference = int(reference)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            page = public_by_id.get(reference)
             if (
                 page is None or page.slug in DIRECT_NAV_SLUGS
                 or page.pk in seen
