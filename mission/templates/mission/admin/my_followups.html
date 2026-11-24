@@ -1,6 +1,25 @@
 {% extends "wagtailadmin/base.html" %}
 {% block titletag %}My Follow-ups — Hope Inspiring Mission{% endblock %}
 {% block content %}
+<style>
+  .him-followup-table { width:100%; min-width:970px; border-collapse:collapse; }
+  .him-followup-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+  .him-followup-tabs a { display:inline-block; border:1px solid #9abfb3; border-radius:8px; padding:9px 12px; color:#16584d; text-decoration:none; font-weight:650; }
+  .him-followup-tabs a[aria-current="page"] { background:#e3f3ec; border-color:#267461; text-decoration:underline; text-underline-offset:4px; }
+  .him-followup-tabs a:focus-visible, .him-followup-pages a:focus-visible { outline:3px solid #267461; outline-offset:3px; }
+  .him-followup-pages { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:18px 0; }
+  .him-followup-pages a { display:inline-block; border:1px solid #9abfb3; color:#16584d; padding:9px 13px; border-radius:8px; }
+  @media (max-width:800px) {
+    .him-followup-table { min-width:0; }
+    .him-followup-table thead { display:none; }
+    .him-followup-table tbody, .him-followup-table tr { display:block; }
+    .him-followup-table tr { border-bottom:8px solid #f1f7f4; }
+    .him-followup-table td { display:block; max-width:none!important; padding:12px!important; overflow-wrap:anywhere; }
+    .him-followup-table td[data-label]::before { content:attr(data-label); display:block; color:#42645b; font-size:12px; font-weight:750; letter-spacing:.04em; text-transform:uppercase; margin-bottom:7px; }
+    .him-followup-table form { max-width:none!important; }
+    .him-followup-table input[type="date"] { max-width:100%; }
+  }
+</style>
 <div class="nice-padding">
   <div style="max-width:1200px;margin:0 auto;padding:20px 0 65px">
     <p style="font-size:13px;font-weight:750;color:#246b60;letter-spacing:.08em">
@@ -24,8 +43,19 @@
       communicating with the enquirer, and explicitly tick the attestation box.
       For unassigned enquiries, ask the designated site administrator to assign them.
     </p>
+    <nav class="him-followup-tabs" aria-label="Filter assigned follow-ups">
+      <a href="?filter=all" {% if active_filter == "all" %}aria-current="page"{% endif %}>All ({{ total_open }})</a>
+      <a href="?filter=overdue" {% if active_filter == "overdue" %}aria-current="page"{% endif %}>Overdue ({{ overdue }})</a>
+      <a href="?filter=today" {% if active_filter == "today" %}aria-current="page"{% endif %}>Due today ({{ due_today }})</a>
+      <a href="?filter=upcoming" {% if active_filter == "upcoming" %}aria-current="page"{% endif %}>Upcoming ({{ upcoming }})</a>
+      <a href="?filter=unscheduled" {% if active_filter == "unscheduled" %}aria-current="page"{% endif %}>Unscheduled ({{ unscheduled }})</a>
+    </nav>
+    <p role="status" style="color:#536b6e">
+      Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+      {% if active_filter != "all" %}matching{% endif %} assigned open enquiries.
+    </p>
     <div style="overflow-x:auto;background:white;border:1px solid #dce8e4;border-radius:9px">
-      <table style="width:100%;min-width:970px;border-collapse:collapse">
+      <table class="him-followup-table">
         <thead style="background:#eef6f2">
           <tr>
             <th scope="col" style="padding:12px;text-align:left">Enquirer</th>
@@ -37,19 +67,19 @@
         <tbody>
           {% for lead in rows %}
           <tr style="border-top:1px solid #e2ece8">
-            <td style="padding:12px;vertical-align:top;max-width:270px">
+            <td data-label="Enquirer" style="padding:12px;vertical-align:top;max-width:270px">
               <strong>{{ lead.name }}</strong>
               <span style="display:block">{{ lead.email }}</span>
               {% if lead.phone %}<span style="display:block">{{ lead.phone }}</span>{% endif %}
               {% if lead.organization %}<small>{{ lead.organization }}</small>{% endif %}
             </td>
-            <td style="padding:12px;vertical-align:top;max-width:300px">
+            <td data-label="Request" style="padding:12px;vertical-align:top;max-width:300px">
               <strong>{{ lead.get_kind_display }}</strong>
               {% if lead.subject %}<p>{{ lead.subject }}</p>{% endif %}
               <p style="white-space:pre-line;overflow-wrap:anywhere">{{ lead.message|truncatechars:320 }}</p>
               <small>Received {{ lead.received_at|date:"j M Y, H:i" }} UTC</small>
             </td>
-            <td style="padding:12px;vertical-align:top">
+            <td data-label="Current status" style="padding:12px;vertical-align:top">
               <strong>{{ lead.get_stage_display }}</strong>
               <p>Follow-up:
                 {% if lead.follow_up_on %}{{ lead.follow_up_on|date:"j M Y" }}{% else %}Not scheduled{% endif %}
@@ -58,9 +88,11 @@
                 <small>Last recorded contact {{ lead.contacted_at|date:"j M Y, H:i" }} UTC</small>
               {% endif %}
             </td>
-            <td style="padding:12px;vertical-align:top">
+            <td data-label="Next action" style="padding:12px;vertical-align:top">
               <form method="post" action="{% url 'mission_my_followup_action' lead.pk %}" style="display:grid;gap:10px;max-width:265px">
                 {% csrf_token %}
+                <input type="hidden" name="desk_filter" value="{{ active_filter }}">
+                <input type="hidden" name="desk_page" value="{{ page_obj.number }}">
                 <label for="lead-date-{{ lead.pk }}">Next follow-up date</label>
                 <input id="lead-date-{{ lead.pk }}" type="date" name="follow_up_on"
                   min="{{ today|date:'Y-m-d' }}" max="{{ max_followup_date|date:'Y-m-d' }}"
@@ -81,16 +113,29 @@
           </tr>
           {% empty %}
           <tr><td colspan="4" style="padding:22px">
-            No open enquiries are currently assigned to you. Your administrator
-            can assign a new enquiry through the Wagtail CMS.
+            {% if total_open %}No assigned enquiries match this filter. Choose another filter above.{% else %}No open enquiries are currently assigned to you. Your administrator
+            can assign a new enquiry through the Wagtail CMS.{% endif %}
           </td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
-    <p style="color:#536b6e;margin-top:17px">
-      Showing up to 100 assigned open enquiries. The authorised administrator
-      can manage assignment, closed cases and organisation-wide reports.
+    <nav class="him-followup-pages" aria-label="Follow-up pages">
+      <div>
+        {% if page_obj.has_previous %}
+          <a rel="prev" href="?filter={{ active_filter }}&amp;page={{ page_obj.previous_page_number }}">Previous page</a>
+        {% endif %}
+      </div>
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div>
+        {% if page_obj.has_next %}
+          <a rel="next" href="?filter={{ active_filter }}&amp;page={{ page_obj.next_page_number }}">Next page</a>
+        {% endif %}
+      </div>
+    </nav>
+    <p style="color:#536b6e;margin-top:7px">
+      All assigned open enquiries can be reached using the filters and page navigation above.
+      The authorised administrator manages assignments, closed cases and organisation-wide reports.
     </p>
   </div>
 </div>
