@@ -14,8 +14,12 @@ from django.conf import settings
 def read_running_revision(root=None):
     checkout = Path(root) if root is not None else settings.BASE_DIR
     try:
+        # The canonical checkout can be owned by the deploy operator while
+        # Gunicorn runs as lightworld. Trust only this explicit application
+        # checkout for this invocation; never modify global Git configuration.
         result = subprocess.run(
-            ["git", "-C", str(checkout), "rev-parse", "--verify", "HEAD"],
+            ["git", "-c", f"safe.directory={checkout}", "-C", str(checkout),
+             "rev-parse", "--verify", "HEAD"],
             capture_output=True,
             text=True,
             timeout=2,
