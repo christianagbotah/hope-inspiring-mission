@@ -306,7 +306,7 @@ class ContactPage(ContentPage):
         site = Site.find_for_request(request)
         if site is None:
             return context
-        event = EventPage.objects.live().filter(
+        event = EventPage.objects.live().public().filter(
             pk=int(raw_id), path__startswith=site.root_page.path
         ).first()
         if event is None:
@@ -341,7 +341,7 @@ class PartnershipPage(ContentPage):
         context = super().get_context(request, *args, **kwargs)
         site = Site.find_for_request(request)
         campaigns = list(
-            CampaignPage.objects.live()
+            CampaignPage.objects.live().public()
             .filter(path__startswith=site.root_page.path)
             .order_by("title")
         ) if site else []
@@ -373,7 +373,15 @@ class ImpactReportPage(Page):
         context["approved_results"] = ImpactResult.objects.filter(
             status="approved"
         ).select_related("programme").order_by("-outcome_date", "-pk")[:40]
-        context["impact_stories"] = ImpactStoryPage.objects.live().filter(
+        # An approved impact report may have a related programme that later
+        # becomes private. Keep the approved report, but never link to the
+        # restricted programme or disclose its unpublished page title.
+        context["public_programme_ids"] = set(
+            ProgramPage.objects.live().public()
+            .filter(path__startswith=self.get_parent().path)
+            .values_list("pk", flat=True)
+        )
+        context["impact_stories"] = ImpactStoryPage.objects.live().public().filter(
             path__startswith=self.get_parent().path
         ).order_by("path")[:6]
         return context
