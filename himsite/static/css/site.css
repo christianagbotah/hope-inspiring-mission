@@ -322,3 +322,36 @@ button{cursor:pointer}
 .him-section-pages a:hover{background:#e9f4ed}
 .him-section-pages>span{color:#526e70;font-size:14px;font-weight:650}
 @media(max-width:550px){.him-section-count{margin-top:0}.him-event-group+.him-event-group{margin-top:38px}.him-section-pages{gap:10px}.him-section-pages a{padding:10px 12px}}
+
+/* Curated public navigation: native disclosure menus, not ten cramped links.
+   Every submenu is an actual published Wagtail link. Parent labels are
+   keyboard-operable <summary> controls, not fake redirect-only anchors. */
+.nav-list .nav-dropdown{position:relative}
+.nav-list .nav-parent{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:44px;padding:30px 0;color:#304b52;font-size:13px;font-weight:750;line-height:1.65;white-space:nowrap;cursor:pointer;transition:color .18s}
+.nav-list .nav-parent::-webkit-details-marker{display:none}
+.nav-list .nav-parent::marker{content:""}
+.nav-list .nav-parent:hover,.nav-list .nav-dropdown[open]>.nav-parent{color:#0d685f}
+.nav-list .nav-parent--active{color:#0d685f;font-weight:850;position:relative}
+.nav-list .nav-parent--active::after{content:"";position:absolute;left:0;right:0;bottom:18px;height:3px;background:#0d685f;border-radius:3px}
+.nav-chevron{width:7px;height:7px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s}
+.nav-dropdown[open]>.nav-parent .nav-chevron{transform:rotate(225deg) translate(-2px,-1px)}
+.nav-list .nav-dropdown>.sub-menu{display:none;position:absolute;z-index:230;top:calc(100% - 5px);left:-14px;min-width:220px;max-width:min(300px,90vw);padding:9px;background:#fff;border:1px solid #d6e5de;border-top:3px solid #198274;border-radius:0 0 11px 11px;box-shadow:0 20px 44px rgba(15,49,52,.16)}
+.nav-list .nav-dropdown[open]>.sub-menu{display:block}
+.nav-list .sub-menu li{display:block}
+.nav-list .sub-menu a{display:block;min-height:42px;padding:10px 13px;border-radius:6px;color:#284950;font-size:14px;line-height:1.5;font-weight:700;white-space:normal}
+.nav-list .sub-menu a:hover,.nav-list .sub-menu a:focus-visible{color:#0b6259;background:#eaf5ee}
+.nav-list .sub-menu a[aria-current]{color:#0d685f;background:#e6f2eb;border-left:3px solid #0d685f;padding-left:10px;font-weight:850}
+@media(min-width:981px) and (max-width:1150px){
+  .nav-list .nav-parent{font-size:12px}
+  .nav-list .sub-menu a{font-size:13px}
+  .nav-search span{display:none}
+}
+@media(max-width:980px){
+  .nav-list .nav-dropdown>.nav-parent{padding:12px 8px;min-height:48px;font-size:15px;border-bottom:1px solid #edf1ef}
+  .nav-list .nav-dropdown>.nav-parent--active{background:#e9f3ee;border-left:4px solid #0d685f;padding-left:14px;border-radius:0 6px 6px 0}
+  .nav-list .nav-parent--active::after{display:none}
+  .nav-list .nav-dropdown>.sub-menu{display:none;position:static;max-width:none;min-width:0;padding:4px 0 10px 14px;border:0;border-left:2px solid #d4e7dd;border-radius:0;box-shadow:none;background:transparent}
+  .nav-list .nav-dropdown[open]>.sub-menu{display:block}
+  .nav-list .sub-menu a{min-height:44px;display:flex;align-items:center;font-size:14px;padding:10px 13px}
+  .nav-list .sub-menu a[aria-current]{padding-left:10px}
+}
