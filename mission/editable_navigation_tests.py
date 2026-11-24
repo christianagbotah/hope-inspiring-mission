@@ -138,7 +138,8 @@ class EditablePublicNavigationTests(TestCase):
             email="nav-qa@example.invalid",
         )
         self.client.force_login(owner)
-        response = self.client.get(url, **self.host)
+        # Wagtail resolves this alias to its site-instance editor URL.
+        response = self.client.get(url, follow=True, **self.host)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Public navigation")
         self.assertContains(response, "menu_groups")
