@@ -7,11 +7,21 @@ not enable MFA**, change users, enroll a device or force a new login.
 
 ## Why it cannot simply be enabled automatically
 
-The integration's group-optional middleware **still requires TOTP for every
-Wagtail superuser**, even with `WAGTAIL_2FA_REQUIRED=false`. Until a real
-owner is present to enroll and test an authenticator, switching on the
-integration could interrupt admin access. Password-attack throttling is
-separate and remains active.
+The integration has **two separate phases**:
+
+- **Enrollment:** `HIM_ADMIN_MFA_ENABLED=true` and
+  `HIM_ADMIN_MFA_REQUIRED=false` exposes the Wagtail device-management
+  interface but does **not** enforce OTP for any account yet. An authorised
+  owner can enroll without losing dashboard access.
+- **Enforcement:** `HIM_ADMIN_MFA_REQUIRED=true` switches to the strict
+  `VerifyUserMiddleware` and requires every Wagtail staff user, including
+  superusers, to complete TOTP or enrollment before using the CMS. The
+  permission-group variant is intentionally not used for this phase because
+  it can leave staff outside MFA.
+
+The phased behavior is validated against the pinned package's middleware
+implementation, not inferred solely from its general documentation.
+Password-attack throttling remains active independently.
 
 The independent `/django-admin/` password-only interface is **disabled when
 the MFA integration is enabled**, to avoid a path around Wagtail's TOTP flow.
@@ -86,6 +96,12 @@ in-memory SQLite test database only:
 DJANGO_SETTINGS_MODULE=himsite.settings.test \
 HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=false \
 python manage.py test mission.mfa_config_tests mission.mfa_enrollment_tests \
+  --noinput
+
+# Separate required-mode test process; all staff, not only permission groups:
+DJANGO_SETTINGS_MODULE=himsite.settings.test \
+HIM_ADMIN_MFA_ENABLED=true HIM_ADMIN_MFA_REQUIRED=true \
+python manage.py test mission.mfa_config_tests mission.mfa_enforcement_tests \
   --noinput
 ```
 
