@@ -88,7 +88,7 @@
 <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
 <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
 <ul class="nav-list">
-{% navigation_state page site_home as home_state %}
+{% navigation_state page site_home True as home_state %}
 <li><a href="/"{% if home_state %} class="nav-link--active" aria-current="{{ home_state }}"{% endif %}>Home</a></li>
 {% for item in navigation_pages %}
 {% navigation_state page item as item_state %}
