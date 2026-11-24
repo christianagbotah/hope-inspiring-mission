@@ -32,6 +32,9 @@ python -m unittest discover -s scripts -p 'test_lighthouse_summary.py' -v
 echo "== Public contrast and consent touch-target regression (offline) =="
 python -m unittest discover -s scripts -p 'test_public_contrast_touch.py' -v
 
+echo "== Complete public media integrity regression (offline) =="
+python -m unittest discover -s scripts -p 'test_media_integrity.py' -v
+
 echo "== Django configuration =="
 python manage.py check
 
