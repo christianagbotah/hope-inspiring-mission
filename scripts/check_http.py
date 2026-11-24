@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 PUBLIC_PATHS = (
     "/", "/healthz/", "/projects/", "/causes/", "/team/", "/news/",
     "/gallery/", "/contact/", "/volunteer/", "/partner-with-us/",
-    "/donate/", "/privacy-policy/", "/sitemap.xml", "/robots.txt",
+    "/donate/", "/privacy-policy/", "/search/", "/sitemap.xml", "/robots.txt",
     "/admin/login/",
 )
 FORMS = ("/contact/", "/volunteer/", "/partner-with-us/")
@@ -30,6 +30,25 @@ class FormParser(HTMLParser):
         properties = dict(attrs)
         if tag == "form" and properties.get("action") == "/api/contact/":
             self.enquiry_forms += 1
+
+
+class SearchParser(HTMLParser):
+    """Catch a blank search route that returns HTTP 200 without usable UI."""
+    def __init__(self):
+        super().__init__()
+        self.main_count = 0
+        self.search_forms = 0
+        self.query_inputs = 0
+
+    def handle_starttag(self, tag, attrs):
+        props = dict(attrs)
+        if tag == "main" and props.get("id") == "main":
+            self.main_count += 1
+        if (tag == "form" and props.get("action") == "/search/"
+                and props.get("method", "").lower() == "get"):
+            self.search_forms += 1
+        if tag == "input" and props.get("name") == "query":
+            self.query_inputs += 1
 
 
 def fetch(base, path, timeout):
@@ -73,6 +92,14 @@ def main():
                 if "text/html" not in content_type or parser.enquiry_forms != 1:
                     failures.append(
                         f"{path}: missing or duplicate public enquiry form"
+                    )
+            if path == "/search/" and status == 200:
+                parser = SearchParser()
+                parser.feed(body.decode("utf-8", errors="replace"))
+                if ("text/html" not in content_type or parser.main_count != 1
+                        or parser.search_forms != 1 or parser.query_inputs != 1):
+                    failures.append(
+                        f"{path}: usable public search interface is missing"
                     )
         except (URLError, TimeoutError, OSError) as exc:
             failures.append(f"{path}: request failed ({type(exc).__name__})")

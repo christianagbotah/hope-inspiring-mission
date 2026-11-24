@@ -71,6 +71,7 @@ python manage.py test \
   mission.response_desk_tests \
   mission.security_headers_tests \
   mission.sponsor_brief_tests \
+  search.tests \
   home.tests \
   --noinput --verbosity=1
 

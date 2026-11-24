@@ -53,7 +53,10 @@ class ReadOnlyHttpCheckTests(unittest.TestCase):
         def fake_fetch(_base, path, _timeout):
             markup = (
                 b'<form method="post" action="/api/contact/"></form>'
-                if path in check_http.FORMS else b"<p>OK</p>"
+                if path in check_http.FORMS
+                else (b'<main id="main"><form method="get" action="/search/">'
+                      b'<input name="query"></form></main>'
+                      if path == "/search/" else b"<p>OK</p>")
             )
             return 200, "text/html", markup
 
@@ -79,7 +82,25 @@ class ReadOnlyHttpCheckTests(unittest.TestCase):
                     result = check_http.main()
         self.assertEqual(result, 1)
         parsed = json.loads(out.getvalue())
-        self.assertEqual(parsed["issue_count"], len(check_http.FORMS))
+        self.assertEqual(parsed["issue_count"], len(check_http.FORMS) + 1)
+
+    def test_search_marker_rejects_old_blank_search_template(self):
+        parser = check_http.SearchParser()
+        parser.feed('<header>Hope Mission</header><footer>©</footer>')
+        self.assertEqual(parser.main_count, 0)
+        self.assertEqual(parser.search_forms, 0)
+        self.assertEqual(parser.query_inputs, 0)
+
+    def test_search_marker_accepts_accessible_get_search(self):
+        parser = check_http.SearchParser()
+        parser.feed(
+            '<main id="main"><form method="get" action="/search/">'
+            '<label>Search <input name="query" type="search"></label>'
+            '</form></main>'
+        )
+        self.assertEqual(parser.main_count, 1)
+        self.assertEqual(parser.search_forms, 1)
+        self.assertEqual(parser.query_inputs, 1)
 
     def test_arbitrary_url_or_insecure_scheme_is_rejected(self):
         for url in (
