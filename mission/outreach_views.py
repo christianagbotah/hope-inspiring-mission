@@ -51,10 +51,10 @@ def outreach_toolkit(request):
     # Do not display editorial content from a second site sharing this database.
     root_path = site.root_page.path
     active = [
-        CampaignPage.objects.live().filter(path__startswith=root_path).order_by("title")[:15],
-        ProgramPage.objects.live().filter(path__startswith=root_path).order_by("title")[:15],
-        ArticlePage.objects.live().filter(path__startswith=root_path).order_by("-first_published_at")[:10],
-        ImpactStoryPage.objects.live().filter(path__startswith=root_path).order_by("title")[:10],
+        CampaignPage.objects.live().public().filter(path__startswith=root_path).order_by("title")[:15],
+        ProgramPage.objects.live().public().filter(path__startswith=root_path).order_by("title")[:15],
+        ArticlePage.objects.live().public().filter(path__startswith=root_path).order_by("-first_published_at")[:10],
+        ImpactStoryPage.objects.live().public().filter(path__startswith=root_path).order_by("title")[:10],
     ]
     cards = []
     for pages in active:
