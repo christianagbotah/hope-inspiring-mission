@@ -58,6 +58,7 @@ python manage.py test \
   mission.mail_smoke_tests \
   mission.staff_followups_tests \
   mission.newsletter_confirmation_tests \
+  mission.navigation_tests \
   mission.ngo_schema_tests \
   mission.manual_followup_tests \
   mission.monthly_report_tests \
