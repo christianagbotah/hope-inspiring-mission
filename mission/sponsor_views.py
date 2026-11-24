@@ -16,7 +16,7 @@ from wagtail.models import Site
 
 @require_GET
 def sponsor_campaign_brief(request, campaign_id):
-    campaign = get_object_or_404(CampaignPage.objects.live(), pk=campaign_id)
+    campaign = get_object_or_404(CampaignPage.objects.live().public(), pk=campaign_id)
     # Never show pages originating under a different Wagtail site root.
     site = Site.find_for_request(request)
     if (not site or not campaign.path.startswith(site.root_page.path)
