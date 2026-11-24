@@ -29,3 +29,15 @@ def navigation_state(current_page, menu_page, exact_only=False):
     except (AttributeError, TypeError, ValueError):
         return ""
     return ""
+
+
+@register.simple_tag
+def navigation_group_state(current_page, group_pages):
+    """An active child (or its descendant) highlights the parent dropdown.
+
+    Do not put aria-current on a summary: only the exact or ancestor page
+    link should carry it, keeping one semantic current link in the nav.
+    """
+    return "active" if any(
+        navigation_state(current_page, item) for item in group_pages
+    ) else ""
