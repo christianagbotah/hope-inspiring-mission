@@ -87,16 +87,62 @@ class SectionIndexPage(Page):
     content_panels = Page.content_panels + [FieldPanel("intro"), FieldPanel("section_kind")]
 
     def get_context(self, request, *args, **kwargs):
+        from django.core.paginator import Paginator
+
         context = super().get_context(request, *args, **kwargs)
-        children = list(self.get_children().live().specific())
+        # A published page may still be password- or login-restricted.
+        # The public index must never advertise those pages or draft titles.
+        children = self.get_children().live().public()
         if self.section_kind == "events":
-            children.sort(key=lambda p: (getattr(p, "start_date", None) or timezone.datetime(2020,1,1, tzinfo=timezone.get_current_timezone())),reverse=True)
+            today = timezone.localdate()
+            scheduled, earlier, undated = [], [], []
+            for child in children.specific():
+                start = getattr(child, "start_date", None)
+                if start is None:
+                    undated.append(child)
+                elif timezone.localtime(start).date() >= today:
+                    scheduled.append(child)
+                else:
+                    earlier.append(child)
+            scheduled.sort(key=lambda item: (item.start_date, item.path))
+            earlier.sort(key=lambda item: (item.start_date, item.path), reverse=True)
+            undated.sort(key=lambda item: item.path)
+            ordered = scheduled + earlier + undated
         elif self.section_kind == "news":
-            children.sort(key=lambda p: getattr(p, "published_date", None) or timezone.localdate(), reverse=True)
+            ordered = list(children.specific())
+            ordered.sort(
+                key=lambda item: (
+                    getattr(item, "published_date", None) or timezone.datetime.min.date(),
+                    item.path,
+                ),
+                reverse=True,
+            )
         else:
-            children.sort(key=lambda p: p.path)
-        context["cards"] = children
+            # Ordinary sections paginate the database queryset without
+            # loading all pages or images into memory first.
+            ordered = children.order_by("path").specific()
+
+        page_obj = Paginator(ordered, 12).get_page(request.GET.get("page"))
+        context["cards"] = list(page_obj.object_list)
+        context["page_obj"] = page_obj
         context["section_kind"] = self.section_kind
+        if self.section_kind == "events":
+            groups = [
+                ("Scheduled events", "Events with a published date today or later.",
+                 scheduled),
+                ("Earlier events", "Previously dated events and programme history.",
+                 earlier),
+                ("Events without published dates",
+                 "The mission has not published a date for these event records.",
+                 undated),
+            ]
+            selected = {item.pk for item in context["cards"]}
+            context["event_groups"] = [
+                {"title": title, "description": description,
+                 "cards": [item for item in items if item.pk in selected]}
+                for title, description, items in groups
+                if any(item.pk in selected for item in items)
+            ]
         return context
 
 
