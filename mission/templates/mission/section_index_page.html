@@ -11,10 +11,7 @@
   <section class="inner-section">
     <div class="container">
       {% if cards %}
-        <p class="him-section-count" role="status">
-          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
-          of {{ page_obj.paginator.count }} published item{{ page_obj.paginator.count|pluralize }}.
-        </p>
+        <p class="him-section-count" role="status">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} published item{{ page_obj.paginator.count|pluralize }}.</p>
         {% if section_kind == "events" %}
           {% for group in event_groups %}
             <section class="him-event-group" aria-labelledby="him-event-group-{{ forloop.counter }}">
