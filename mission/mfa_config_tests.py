@@ -17,8 +17,14 @@ class MFAConfigurationTests(SimpleTestCase):
             settings.HIM_ADMIN_MFA_ENABLED,
             "wagtail_2fa" in settings.INSTALLED_APPS,
         )
-        mfa = "wagtail_2fa.middleware.VerifyUserPermissionsMiddleware"
+        optional = "wagtail_2fa.middleware.VerifyUserPermissionsMiddleware"
+        enforced = "wagtail_2fa.middleware.VerifyUserMiddleware"
+        mfa = enforced if settings.HIM_ADMIN_MFA_REQUIRED else optional
         self.assertEqual(settings.HIM_ADMIN_MFA_ENABLED, mfa in settings.MIDDLEWARE)
+        self.assertNotIn(
+            optional if settings.HIM_ADMIN_MFA_REQUIRED else enforced,
+            settings.MIDDLEWARE,
+        )
         self.assertFalse(
             settings.HIM_ADMIN_MFA_REQUIRED and not settings.HIM_ADMIN_MFA_ENABLED
         )
