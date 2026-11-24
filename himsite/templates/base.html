@@ -95,6 +95,10 @@
 <li><a href="{% pageurl item %}"{% if item_state %} class="nav-link--active" aria-current="{{ item_state }}"{% endif %}>{% if item.slug == "impact" %}Impact{% else %}{{ item.title }}{% endif %}</a></li>
 {% endfor %}
 </ul>
+<a class="nav-search" href="/search/" aria-label="Search Hope Inspiring Mission"{% if request.path == "/search/" %} aria-current="page"{% endif %}>
+ <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+ <span>Search</span>
+</a>
 <a class="button button-primary nav-donate" href="/donate/"{% if page.slug == "donate" %} aria-current="page"{% endif %}>Donate now <span aria-hidden="true">↗</span></a>
 </nav>
 </div>
@@ -119,7 +123,7 @@
 </div>
 <div><h3>Explore</h3><ul class="footer-links">
 <li><a href="/about-us/">Our story</a></li><li><a href="/projects/">Our projects</a></li><li><a href="/impact/">Our impact</a></li><li><a href="/causes/">Donation causes</a></li>
-<li><a href="/news/">Latest news</a></li><li><a href="/events/">Events</a></li><li><a href="/gallery/">Photo gallery</a></li>
+<li><a href="/news/">Latest news</a></li><li><a href="/events/">Events</a></li><li><a href="/gallery/">Photo gallery</a></li><li><a href="/search/">Search the website</a></li>
 </ul></div>
 <div><h3>Get involved</h3><ul class="footer-links">
 <li><a href="/volunteer/">Volunteer</a></li><li><a href="/donate/">Make a donation</a></li>
