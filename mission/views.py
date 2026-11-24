@@ -318,6 +318,16 @@ def outgoing_support(request, channel, campaign_id=None):
     else:
         campaign = None
         identity = SiteIdentity.for_site(site)
+        approved = (
+            identity.paypal_approved if channel == "paypal"
+            else identity.cashapp_approved
+        )
+        if not approved:
+            return HttpResponse(
+                "This donation channel is awaiting mission account verification. "
+                "Please contact the organisation for current giving instructions.",
+                status=503,
+            )
         target = identity.paypal_url if channel == "paypal" else identity.cashapp_url
     if channel == "campaign" and not campaign.ready_for_giving:
         return HttpResponse("This campaign has not been approved for online donations.", status=503)
