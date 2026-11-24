@@ -68,6 +68,7 @@ python manage.py test \
   mission.monthly_report_tests \
   mission.outreach_measurement_tests \
   mission.outreach_tests \
+  mission.public_visibility_tests \
   mission.response_desk_tests \
   mission.security_headers_tests \
   mission.section_listing_tests \
