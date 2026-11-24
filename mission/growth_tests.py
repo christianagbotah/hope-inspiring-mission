@@ -18,6 +18,9 @@ class FundraisingSafetyTests(TestCase):
         identity = SiteIdentity.for_site(Site.objects.get(is_default_site=True))
         identity.paypal_url = "https://www.paypal.com/paypalme/himfi"
         identity.cashapp_url = "https://cash.app/$HIMFI"
+        # Only these tests explicitly approve the fixture destinations.
+        identity.paypal_approved = True
+        identity.cashapp_approved = True
         identity.save()
 
     def test_approved_and_rejected_redirects(self):
