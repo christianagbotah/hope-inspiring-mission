@@ -1,0 +1,31 @@
+"""Wagtail-aware, accessible active-state markup for the public navigation."""
+from django import template
+
+register = template.Library()
+
+
+@register.simple_tag
+def navigation_state(current_page, menu_page, exact_only=False):
+    """Return 'page' for exact match, 'location' for a descendant, else ''.
+
+    Wagtail's materialised-tree path distinguishes /news/ from /newsletter/
+    and does not rely on browser-side URL substring matching. A navigation
+    parent can remain highlighted on its child pages without inaccurately
+    claiming the parent link points to the exact current page.
+    """
+    if current_page is None or menu_page is None:
+        return ""
+    try:
+        if current_page.pk is None or menu_page.pk is None:
+            return ""
+        if current_page.pk == menu_page.pk:
+            return "page"
+        if (
+            not exact_only
+            and current_page.depth > menu_page.depth
+            and current_page.path.startswith(menu_page.path)
+        ):
+            return "location"
+    except (AttributeError, TypeError, ValueError):
+        return ""
+    return ""

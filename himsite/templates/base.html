@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags wagtailuserbar ngo_schema %}
+{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags wagtailuserbar ngo_schema navigation %}
 {% get_settings %}
 <!doctype html>
 <html lang="en">
@@ -88,12 +88,14 @@
 <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span><span></span></button>
 <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
 <ul class="nav-list">
-<li><a href="/">Home</a></li>
+{% navigation_state page site_home True as home_state %}
+<li><a href="/"{% if home_state %} class="nav-link--active" aria-current="{{ home_state }}"{% endif %}>Home</a></li>
 {% for item in navigation_pages %}
-<li><a href="{% pageurl item %}"{% if page.pk == item.pk %} aria-current="page"{% endif %}>{% if item.slug == "impact" %}Impact{% else %}{{ item.title }}{% endif %}</a></li>
+{% navigation_state page item as item_state %}
+<li><a href="{% pageurl item %}"{% if item_state %} class="nav-link--active" aria-current="{{ item_state }}"{% endif %}>{% if item.slug == "impact" %}Impact{% else %}{{ item.title }}{% endif %}</a></li>
 {% endfor %}
 </ul>
-<a class="button button-primary nav-donate" href="/donate/">Donate now <span aria-hidden="true">↗</span></a>
+<a class="button button-primary nav-donate" href="/donate/"{% if page.slug == "donate" %} aria-current="page"{% endif %}>Donate now <span aria-hidden="true">↗</span></a>
 </nav>
 </div>
 </header>
