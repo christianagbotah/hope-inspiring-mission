@@ -46,7 +46,32 @@ restrict the actual pages in Wagtail. No page content, slug, redirects,
 SEO canonical URLs, media or donation permissions change as part of this
 header improvement.
 
-If the organisation wants different group labels or membership later,
-update `PUBLIC_NAV_GROUPS`, adjust the accessibility regression tests,
-and follow the normal CI and guarded release procedure. Do not use
-public navigation to link to internal Wagtail-only pages.
+## Change menus graphically in Wagtail
+
+Authorised owners can open **Settings → Public navigation** at
+`/admin/settings/mission/publicnavigationsettings/` and manage the header
+without modifying code or moving any actual pages. The new setting is
+site-specific, so changing it does not affect an unrelated Wagtail site.
+
+1. Leave the menu blank to use the existing four-group reviewed default.
+2. To customise, add a **Dropdown group**, give it a short parent label and
+   use **Choose a page** to add up to seven child links.
+3. Drag groups and links into the order visitors should see them. Use no more
+   than four groups so the header remains readable on medium-width screens.
+4. Save and open the public website to check desktop and mobile navigation,
+   keyboard controls, active-page highlighting and link destinations.
+
+The direct **Home**, **Contact**, **Search** and **Donate now** links remain.
+If an editor selects a draft, password-protected, login-restricted,
+different-site or nested child page, that page is silently omitted from
+public navigation; it never becomes public just because it was chosen in
+the menu editor. Duplicate pages are also displayed only once. A parent
+with no public children is hidden.
+
+Do not create a menu that contains only private or invalid entries; it can
+cause categories to disappear until publication/access is corrected. A
+blank (unconfigured) menu safely restores the default groups.
+
+`PUBLIC_NAV_GROUPS` in `mission/context.py` remains the fallback, not the
+owner's required workflow. Do not change page slugs, the Wagtail page tree,
+donation approval flags or privacy restrictions merely to rename a menu.
