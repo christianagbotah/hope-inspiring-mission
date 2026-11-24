@@ -57,9 +57,18 @@ class NewsletterConfirmationSafetyTests(TestCase):
         self.assertNotContains(replay, "Yes, confirm my subscription")
 
     def test_signed_token_unknown_subscriber_cannot_create_one(self):
+        # First obtain a real CSRF cookie while the subscriber exists.
+        # Without it, the middleware correctly rejects POST with 403 before
+        # the view has a chance to return the missing-record 400 response.
+        landing = self.client.get(self.url)
+        self.assertEqual(landing.status_code, 200)
+        csrf = self.client.cookies["csrftoken"].value
         self.subscriber.delete()
         for method in ("get", "post"):
-            response = getattr(self.client, method)(self.url)
+            if method == "post":
+                response = self.client.post(self.url, HTTP_X_CSRFTOKEN=csrf)
+            else:
+                response = self.client.get(self.url)
             self.assertEqual(response.status_code, 400)
             self.assertIn("no-store", response["Cache-Control"])
         self.assertEqual(NewsletterSubscriber.objects.count(), 0)
