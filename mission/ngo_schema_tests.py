@@ -102,13 +102,6 @@ class NonprofitSchemaTests(TestCase):
         self.assertNotEqual(other_schema["email"], self.identity.email)
         self.assertEqual(other_schema["url"], "http://other-mission.example.org/")
 
-    def test_no_schema_for_unknown_host(self):
-        request = RequestFactory().get(
-            "/", HTTP_HOST="unknown.example.org",
-        )
-        # Site.find_for_request may fall back to the default Wagtail Site
-        # for an unknown host; never treat an unrecognised host as certified.
-        # This test instead checks the known, configured site continues to
-        # produce exactly one organisation schema script.
-        _, html, _ = self.schema_from_response()
-        self.assertEqual(html.count('type="application/ld+json"'), 1)
+    def test_tag_without_request_emits_no_json_ld(self):
+        from mission.templatetags.ngo_schema import ngo_structured_data
+        self.assertEqual(ngo_structured_data({}), "")
