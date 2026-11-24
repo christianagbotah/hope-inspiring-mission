@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags wagtailuserbar %}
+{% load static wagtailcore_tags wagtailimages_tags wagtailsettings_tags wagtailuserbar ngo_schema %}
 {% get_settings %}
 <!doctype html>
 <html lang="en">
@@ -42,7 +42,7 @@
   {% endwith %}
 {% endif %}
 {% if page.depth == 2 %}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"Hope Inspiring Mission","url":"{{ canonical_url|escapejs }}","email":"{{ settings.mission.SiteIdentity.email|escapejs }}","description":"Supporting education, discipleship, mentorship and community empowerment.","address":[{"@type":"PostalAddress","streetAddress":"4401 Little Rd Suite 550-194","addressLocality":"Arlington","addressRegion":"TX","postalCode":"76016","addressCountry":"US"},{"@type":"PostalAddress","addressLocality":"Adenta, Accra","addressCountry":"GH"}]}</script>
+{% ngo_structured_data %}
 {% endif %}
 <link rel="canonical" href="{{ canonical_url }}">
 {% if settings.mission.SiteIdentity.site_favicon %}
