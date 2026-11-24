@@ -1,0 +1,99 @@
+name: Hope Mission browser accessibility and performance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'himsite/templates/**'
+      - 'himsite/static/**'
+      - 'home/templates/**'
+      - 'mission/templates/**'
+      - '.github/workflows/browser-ux-audit.yml'
+  schedule:
+    # Tuesday at 05:30 UTC; separate from the daily read-only HTTP audit.
+    - cron: '30 5 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hope-browser-audit
+  cancel-in-progress: true
+
+jobs:
+  browser-audit:
+    name: Read-only mobile, desktop and accessibility benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE_URL: https://www.hopeinspiringmission.org
+
+    steps:
+      - name: Check out audited source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js for pinned Lighthouse
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install browser audit tooling
+        run: |
+          npm install --no-save --no-audit --no-fund lighthouse@13.6.0
+          CHROME_PATH="$(command -v google-chrome-stable || command -v google-chrome || true)"
+          if [[ -z "$CHROME_PATH" ]]; then
+            echo "Chrome not available on runner" >&2
+            exit 1
+          fi
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+
+      - name: Read-only Lighthouse synthetic audits
+        run: |
+          set -Eeuo pipefail
+          mkdir -p var/qa/lighthouse
+          run_page() {
+            local key="$1" path="$2" mode="$3"
+            local args=(
+              "$BASE_URL$path"
+              --output=json
+              "--output-path=var/qa/lighthouse/$key.json"
+              --quiet
+              --only-categories=performance,accessibility,best-practices,seo
+              "--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage"
+              --max-wait-for-load=20000
+            )
+            if [[ "$mode" == desktop ]]; then
+              args+=(--preset=desktop)
+            fi
+            npx --no-install lighthouse "${args[@]}"
+          }
+          run_page home_mobile / mobile
+          run_page home_desktop / desktop
+          run_page contact_mobile /contact/ mobile
+          run_page volunteer_mobile /volunteer/ mobile
+          run_page partnership_mobile /partner-with-us/ mobile
+
+      - name: Set up Python for independent report checks
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Summarize scorecards and actionable issues
+        run: |
+          python scripts/summarize_lighthouse.py \
+            var/qa/lighthouse/home_mobile.json \
+            var/qa/lighthouse/home_desktop.json \
+            var/qa/lighthouse/contact_mobile.json \
+            var/qa/lighthouse/volunteer_mobile.json \
+            var/qa/lighthouse/partnership_mobile.json \
+            --out var/qa/lighthouse/summary.json
+
+      - name: Retain short-lived public QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hope-mission-browser-qa
+          path: var/qa/lighthouse/
+          retention-days: 7
+          if-no-files-found: warn
