@@ -63,7 +63,7 @@
                 {% csrf_token %}
                 <label for="lead-date-{{ lead.pk }}">Next follow-up date</label>
                 <input id="lead-date-{{ lead.pk }}" type="date" name="follow_up_on"
-                  min="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"
+                  min="{{ today|date:'Y-m-d' }}" max="{{ max_followup_date|date:'Y-m-d' }}"
                   value="{{ lead.follow_up_on|date:'Y-m-d' }}"
                   required style="padding:10px;border:1px solid #bbcfc8;border-radius:6px">
                 <button class="button button-secondary" type="submit" name="action" value="schedule">
