@@ -2,10 +2,12 @@
 from unittest.mock import patch
 
 from django.core import signing
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from mission.models import NewsletterSubscriber
+from wagtail.models import Site
+from mission.mail_config import unsubscribe_link
+from mission.models import NewsletterSubscriber, SiteIdentity
 
 
 class NewsletterConfirmationSafetyTests(TestCase):
@@ -81,3 +83,28 @@ class NewsletterConfirmationSafetyTests(TestCase):
         self.assertEqual(self.client.get(uri).status_code, 400)
         self.subscriber.refresh_from_db()
         self.assertFalse(self.subscriber.active)
+
+    @override_settings(HIM_STAGING=False)
+    def test_signed_links_never_appear_in_canonical_metadata_or_analytics(self):
+        site = Site.objects.get(is_default_site=True)
+        identity = SiteIdentity.for_site(site)
+        identity.analytics_measurement_id = "G-ABC1234567"
+        identity.save(update_fields=["analytics_measurement_id"])
+        get_confirmation = self.client.get(self.url)
+        self.assertEqual(get_confirmation.status_code, 200)
+        html = get_confirmation.content.decode()
+        self.assertIn('rel="canonical" href="http://testserver/newsletter/"', html)
+        self.assertNotIn('rel="canonical" href="http://testserver/api/newsletter/', html)
+        self.assertNotIn("analytics-consent.js", html)
+        self.assertNotIn("G-ABC1234567", html)
+        self.assertEqual(get_confirmation["Referrer-Policy"], "no-referrer")
+
+        unsubscribe_path = reverse("unsubscribe_newsletter", kwargs={
+            "token": signing.dumps(self.email, salt="hope-newsletter-unsubscribe-v1")
+        })
+        get_unsubscribe = self.client.get(unsubscribe_path)
+        self.assertEqual(get_unsubscribe.status_code, 200)
+        self.assertIn('rel="canonical" href="http://testserver/newsletter/"',
+                      get_unsubscribe.content.decode())
+        self.assertNotIn("analytics-consent.js", get_unsubscribe.content.decode())
+        self.assertEqual(get_unsubscribe["Referrer-Policy"], "no-referrer")
