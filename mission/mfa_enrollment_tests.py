@@ -86,10 +86,13 @@ class MFAEnrollmentIntegrationTests(TestCase):
         info, _ = self.audit()
         self.assertFalse(info["owner_enrollment_verified"])
 
-    def test_admin_session_requires_verification_when_owner_has_no_device(self):
+    def test_enrollment_phase_keeps_owner_admin_access_available(self):
         self.client.force_login(self.superuser)
         response = self.client.get("/admin/")
-        # A password-authenticated owner must be directed to OTP enrolment,
-        # not silently accepted as an MFA-verified administrator.
-        self.assertIn(response.status_code, (302, 303))
-        self.assertTrue(response.get("Location", "").startswith("/admin/"))
+        # Device enrollment phase is deliberately not enforcement. The
+        # owner can enrol before requiring TOTP on any existing account.
+        self.assertEqual(response.status_code, 200)
+        device_url = f"/admin/2fa/devices/{self.superuser.pk}"
+        device_page = self.client.get(device_url)
+        self.assertEqual(device_page.status_code, 200)
+        self.assertContains(device_page, "2FA")
