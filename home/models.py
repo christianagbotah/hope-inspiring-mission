@@ -51,12 +51,13 @@ class HomePage(Page):
     def get_context(self, request, *args, **kwargs):
         from mission.models import Partner, Testimonial, SectionIndexPage, ProgramPage, CampaignPage, ArticlePage, TeamMemberPage
         context=super().get_context(request,*args,**kwargs)
-        # Only surface content beneath this homepage, even when a database
-        # hosts more than one Wagtail Site.
-        context["projects"]=ProgramPage.objects.live().filter(path__startswith=self.path,is_featured=True).order_by("path")[:3]
-        context["campaigns"]=CampaignPage.objects.live().filter(path__startswith=self.path).order_by("path")[:3]
-        context["team"]=TeamMemberPage.objects.live().filter(path__startswith=self.path).order_by("path")[:3]
-        context["news"]=ArticlePage.objects.live().filter(path__startswith=self.path).order_by("-published_date")[:3]
+        # Only surface published and unrestricted content beneath this homepage.
+        # A page can be live but password-/login-restricted; never advertise it
+        # through a public teaser even when the section listing hides it.
+        context["projects"]=ProgramPage.objects.live().public().filter(path__startswith=self.path,is_featured=True).order_by("path")[:3]
+        context["campaigns"]=CampaignPage.objects.live().public().filter(path__startswith=self.path).order_by("path")[:3]
+        context["team"]=TeamMemberPage.objects.live().public().filter(path__startswith=self.path).order_by("path")[:3]
+        context["news"]=ArticlePage.objects.live().public().filter(path__startswith=self.path).order_by("-published_date")[:3]
         context["partners"]=Partner.objects.all()[:12]
         context["testimonials"]=Testimonial.objects.filter(approved=True)[:4]
         return context
