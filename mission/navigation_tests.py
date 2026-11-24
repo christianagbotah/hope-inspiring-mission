@@ -99,6 +99,7 @@ class NavigationStateTests(TestCase):
 
     def test_tree_matching_exact_descendant_and_unrelated(self):
         self.assertEqual(navigation_state(self.home, self.home), "page")
+        self.assertEqual(navigation_state(self.article, self.home, True), "")
         self.assertEqual(navigation_state(self.article, self.news), "location")
         self.assertEqual(navigation_state(self.article, self.projects), "")
         self.assertEqual(navigation_state(self.newsletter, self.news), "")
