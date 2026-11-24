@@ -2,7 +2,15 @@
 {% get_settings %}
 {% block main %}<main id="main"><section class="page-hero"><div class="container page-hero-inner"><div class="breadcrumb"><a href="/">HOME</a><span>/</span>CONTACT</div><h1>Contact Hope Inspiring Mission</h1><p>Questions, partnerships, volunteering and opportunities to collaborate.</p></div></section>
 <section class="inner-section"><div class="container two-column">
-<div><div class="section-heading"><span class="eyebrow">GET IN TOUCH</span><h2>We would love to hear from you.</h2><p>Use the form and a member of our team can respond.</p></div>{% include "mission/partials/enquiry_form.html" with form_kind="contact" %}</div>
+<div><div class="section-heading"><span class="eyebrow">GET IN TOUCH</span><h2>We would love to hear from you.</h2><p>Use the form and a member of our team can respond.</p></div>
+{% if selected_event %}
+<div class="form-feedback" role="note" style="border-left:4px solid #247160;background:#f0f8f4;padding:16px;margin-bottom:20px">
+ <strong>Event enquiry: {{ selected_event.title }}</strong>
+ <p>Use the form to ask about this event or future activities. Sending a question does not register you, reserve a place or confirm a ticket.</p>
+ {% if event_public_url %}<p><a href="{{ event_public_url }}">Return to event details</a></p>{% endif %}
+</div>
+{% endif %}
+{% include "mission/partials/enquiry_form.html" with form_kind="contact" %}</div>
 <div class="contact-details">
   <div class="contact-detail"><h3>Email</h3><p><a href="mailto:{{ settings.mission.SiteIdentity.email|default:'hopeinspiringmission@gmail.com' }}">{{ settings.mission.SiteIdentity.email|default:'hopeinspiringmission@gmail.com' }}</a></p></div>
   <div class="contact-detail"><h3>United States</h3><p>{{ settings.mission.SiteIdentity.us_address|default:'4401 Little Rd Suite 550-194, Arlington, TX 76016, USA'|linebreaksbr }}</p><p><a href="tel:{{ settings.mission.SiteIdentity.phone_us|cut:' '|cut:'('|cut:')'|cut:'-' }}">{{ settings.mission.SiteIdentity.phone_us }}</a></p></div>
