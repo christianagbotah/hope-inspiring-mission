@@ -55,7 +55,7 @@ def site_navigation(request):
             "navigation_groups": groups,
             "navigation_contact": pages_by_slug.get("contact"),
             # Existing consumers can still inspect individual public pages.
-            "navigation_pages": public_children,
+            "navigation_pages": list(pages_by_slug.values()),
         }
     except (AttributeError, ValueError):
         return {
