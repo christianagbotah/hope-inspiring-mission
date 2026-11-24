@@ -176,7 +176,8 @@ def subscribe_newsletter(request):
             delivered = send_mail(
                 subject="Confirm your Hope Inspiring Mission newsletter subscription",
                 message=(
-                    "To confirm you would like to receive updates, open this link:\n"
+                    "To confirm you would like to receive updates, open this link "
+                    "and select the confirmation button:\n"
                     + confirm_link
                     + "\n\nIf you did not request this, ignore the message."
                     + "\nTo opt out: " + opt_out_link
@@ -225,12 +226,19 @@ def confirm_newsletter(request, token):
             NewsletterSubscriber.objects.filter(
                 pk=subscriber.pk, active=False
             ).update(active=True)
-            response = render(request, "mission/newsletter_confirmed.html")
+            response = render(
+                request, "mission/newsletter_confirmed.html",
+                {"suppress_analytics": True, "canonical_url": request.build_absolute_uri("/newsletter/")},
+            )
         else:
             response = render(
                 request,
                 "mission/confirm_newsletter.html",
-                {"already_confirmed": subscriber.active},
+                {
+                    "already_confirmed": subscriber.active,
+                    "suppress_analytics": True,
+                    "canonical_url": request.build_absolute_uri("/newsletter/"),
+                },
             )
     response["Cache-Control"] = "private, no-store"
     response["X-Robots-Tag"] = "noindex, nofollow"
@@ -253,7 +261,10 @@ def unsubscribe_newsletter(request, token):
             content_type="text/plain; charset=utf-8",
         )
     else:
-        response = render(request, "mission/unsubscribe_newsletter.html")
+        response = render(
+            request, "mission/unsubscribe_newsletter.html",
+            {"suppress_analytics": True, "canonical_url": request.build_absolute_uri("/newsletter/")},
+        )
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Cache-Control"] = "no-store"
     return response
