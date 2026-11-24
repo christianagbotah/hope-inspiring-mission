@@ -39,6 +39,9 @@ class MFAEnrollmentIntegrationTests(TestCase):
         self.assertEqual(settings.WAGTAIL_2FA_OTP_TOTP_NAME,
                          "Hope Inspiring Mission")
 
+    def test_independent_django_admin_is_disabled_during_mfa_pilot(self):
+        self.assertEqual(self.client.get("/django-admin/login/").status_code, 404)
+
     def test_public_site_and_admin_login_still_render(self):
         self.assertEqual(self.client.get("/").status_code, 200)
         self.assertEqual(self.client.get("/admin/login/").status_code, 200)
