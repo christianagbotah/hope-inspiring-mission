@@ -347,6 +347,48 @@ class SiteIdentity(BaseSiteSetting):
     paypal_url = models.URLField(default="https://www.paypal.com/paypalme/himfi", blank=True)
     cashapp_url = models.URLField(default="https://cash.app/$HIMFI", blank=True)
     zelle_email = models.EmailField(default="hopeinspiringmission@gmail.com", blank=True)
+    paypal_approved = models.BooleanField(
+        default=False,
+        help_text="Only enable after the mission's authorised treasurer has verified ownership, settlement and the exact PayPal receiving address."
+    )
+    cashapp_approved = models.BooleanField(
+        default=False,
+        help_text="Only enable after the mission's authorised treasurer has verified ownership, settlement and the exact Cash App receiving address."
+    )
+    zelle_approved = models.BooleanField(
+        default=False,
+        help_text="Only display this Zelle address after the mission has verified the recipient identity and approved donation instructions."
+    )
+
+    def clean(self):
+        super().clean()
+        from .outbound import approved_support_url
+        problems = {}
+        for flag, field in (
+            ("paypal_approved", "paypal_url"),
+            ("cashapp_approved", "cashapp_url"),
+        ):
+            if getattr(self, flag) and not approved_support_url(getattr(self, field)):
+                problems[flag] = "Approval requires a valid, provider-allowlisted HTTPS giving URL."
+        if self.zelle_approved and not self.zelle_email:
+            problems["zelle_approved"] = "Approval requires a verified receiving email address."
+        if self.pk:
+            previous = type(self).objects.filter(pk=self.pk).values(
+                "paypal_url", "cashapp_url", "zelle_email"
+            ).first()
+            if previous:
+                for flag, field in (
+                    ("paypal_approved", "paypal_url"),
+                    ("cashapp_approved", "cashapp_url"),
+                    ("zelle_approved", "zelle_email"),
+                ):
+                    if getattr(self, flag) and previous[field] != getattr(self, field):
+                        problems[flag] = (
+                            "Turn off approval before changing the receiving destination. "
+                            "Verify ownership of the new destination and reapprove separately."
+                        )
+        if problems:
+            raise ValidationError(problems)
 
     panels = [
         MultiFieldPanel([
@@ -367,8 +409,10 @@ class SiteIdentity(BaseSiteSetting):
             FieldPanel("search_console_token"), FieldPanel("analytics_measurement_id"),
         ], heading="Website discovery and consent-based analytics"),
         MultiFieldPanel([
-            FieldPanel("paypal_url"), FieldPanel("cashapp_url"), FieldPanel("zelle_email"),
-        ], heading="External donation channels"),
+            FieldPanel("paypal_url"), FieldPanel("paypal_approved"),
+            FieldPanel("cashapp_url"), FieldPanel("cashapp_approved"),
+            FieldPanel("zelle_email"), FieldPanel("zelle_approved"),
+        ], heading="External donation channels — ownership approval required"),
     ]
 
 
