@@ -130,7 +130,7 @@
 </div></div>
 <div class="container footer-bottom"><span>© {% now "Y" %} Hope Inspiring Mission. All rights reserved.</span><span>Do not just motivate. Empower.</span><a href="/privacy-policy/">Privacy</a></div>
 </footer>
-{% if not him_staging and settings.mission.SiteIdentity.analytics_measurement_id %}
+{% if not him_staging and not suppress_analytics and settings.mission.SiteIdentity.analytics_measurement_id %}
 <div id="him-analytics-consent" class="him-analytics-consent" data-measurement-id="{{ settings.mission.SiteIdentity.analytics_measurement_id }}" role="region" aria-label="Optional analytics" hidden>
   <p><strong>Help us improve the mission website.</strong> With your permission, we use Google Analytics to understand which pages visitors find useful. Declining will not affect the website. <a href="/privacy-policy/">Read our privacy policy.</a></p>
   <div class="him-analytics-actions">
