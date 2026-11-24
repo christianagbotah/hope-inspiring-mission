@@ -32,7 +32,7 @@
      {% if enquiry_form_errors.phone %}<small id="enquiry-phone-error" class="field-error">{{ enquiry_form_errors.phone }}</small>{% endif %}
    </label>
    <label>{% if form_kind == "volunteer" %}Area of interest{% else %}Subject{% endif %}
-     <input name="subject" type="text" maxlength="180" value="{{ enquiry_form_values.subject|default:event_enquiry_subject|default:'' }}"{% if enquiry_form_errors.subject %} aria-invalid="true" aria-describedby="enquiry-subject-error"{% endif %}>
+     <input name="subject" type="text" maxlength="180" value="{% if enquiry_form_values.subject %}{{ enquiry_form_values.subject }}{% elif selected_event %}{{ event_enquiry_subject }}{% endif %}"{% if enquiry_form_errors.subject %} aria-invalid="true" aria-describedby="enquiry-subject-error"{% endif %}>
      {% if enquiry_form_errors.subject %}<small id="enquiry-subject-error" class="field-error">{{ enquiry_form_errors.subject }}</small>{% endif %}
    </label>
  </div>
