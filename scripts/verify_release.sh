@@ -54,6 +54,7 @@ python manage.py test \
   mission.first_response_metrics_tests \
   mission.form_recovery_tests \
   mission.growth_followup_tests \
+  mission.grouped_navigation_tests \
   mission.growth_tests \
   mission.giving_approval_tests \
   mission.impact_tests \
