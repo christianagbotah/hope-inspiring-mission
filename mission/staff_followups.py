@@ -150,4 +150,4 @@ def update_my_followup(request, enquiry_id):
         if action == "schedule" else
         "Actual contact recorded. No automatic message was sent."
     ))
-    return redirect(reverse("mission_my_followups"))
+    return redirect(_followup_return_url(request.POST))
