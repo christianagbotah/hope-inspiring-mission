@@ -9,7 +9,7 @@ def site_navigation(request):
     try:
         site = getattr(request, "site", None) or Site.objects.filter(is_default_site=True).first()
         root = site.root_page.specific if site else None
-        nav = list(root.get_children().live().specific()) if root else []
+        nav = list(root.get_children().live().public().specific()) if root else []
         include = {"about-us", "projects", "impact", "causes", "team", "news", "gallery", "events", "partner-with-us", "contact"}
         nav = [p for p in nav if p.slug in include]
         nav.sort(key=lambda p: (["about-us", "projects", "impact", "causes", "team", "news", "gallery", "events", "partner-with-us", "contact"].index(p.slug)))
