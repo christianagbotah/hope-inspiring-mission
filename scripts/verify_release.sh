@@ -104,6 +104,7 @@ if ! command -v node >/dev/null 2>&1; then
   echo "Node.js is required to verify analytics consent." >&2
   exit 1
 fi
+node scripts/test_nav_hover.js
 node scripts/test_analytics_consent.js
 
 echo "PASS: isolated release quality gate; no production data or email accessed."
