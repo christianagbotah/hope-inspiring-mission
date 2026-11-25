@@ -14,6 +14,7 @@ class LeadDelegationTests(TestCase):
         self.handler = User.objects.create_user(username='test-handler', is_staff=True)
         self.other = User.objects.create_user(username='no-rights', is_staff=True)
         self.handler.user_permissions.add(Permission.objects.get(content_type__app_label='mission', codename='handle_assigned_enquiries'))
+        self.handler.user_permissions.add(Permission.objects.get(content_type__app_label='wagtailadmin', codename='access_admin'))
         self.lead = Enquiry.objects.create(kind='contact', name='Synthetic lead', email='visitor@example.invalid', message='Test data')
         self.url = reverse('mission_enquiry_action', args=[self.lead.pk])
         self.client.force_login(self.owner)

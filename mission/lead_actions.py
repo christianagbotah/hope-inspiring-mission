@@ -35,7 +35,10 @@ def eligible_for_delegation(user):
     """Only active staff allowed to handle Hope enquiries may receive them."""
     return bool(
         user.is_active and user.is_staff
-        and (user.is_superuser or user.has_perm("mission.handle_assigned_enquiries"))
+        and (user.is_superuser or (
+            user.has_perm("mission.handle_assigned_enquiries")
+            and user.has_perm("wagtailadmin.access_admin")
+        ))
     )
 
 

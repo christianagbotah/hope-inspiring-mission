@@ -122,7 +122,8 @@ open requests need attention.
 ### Delegating an enquiry to a colleague
 
 The owner-only **Lead Triage** page lists only active staff with the
-`mission.handle_assigned_enquiries` permission (or other superusers). Under
+`mission.handle_assigned_enquiries` and Wagtail `access_admin` permissions
+(or other superusers). Under
 a currently unassigned request, expand **Assign another staff member**,
 choose a colleague and tick explicit confirmation. The server validates
 the target and locks the enquiry, refuses already-assigned and closed
