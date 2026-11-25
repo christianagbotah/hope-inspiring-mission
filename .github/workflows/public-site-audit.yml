@@ -42,5 +42,14 @@ jobs:
             --base https://www.hopeinspiringmission.org \
             --allow-indexing --max-pages 100
 
-      - name: Verify deployed worker matches this reviewed release
+      # A push triggers immediately after merge, before the authorised VPS
+      # operator has applied the backup-first production release. Checking
+      # SHA parity then is a race and produces false failure notifications.
+      # Keep parity mandatory on the scheduled/manual post-deployment audits.
+      - name: Verify deployed worker matches reviewed release (scheduled/manual)
+        if: github.event_name != 'push'
         run: python scripts/check_release_parity.py --expected "${{ github.sha }}"
+
+      - name: Report pending human-controlled deployment (push)
+        if: github.event_name == 'push'
+        run: echo "Public HTTP, SEO and headers checked. Revision parity is deferred to scheduled/manual audit after guarded deployment."
