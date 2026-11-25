@@ -1,4 +1,5 @@
 """Safe site-scoped public menu with optional graphical Wagtail editing."""
+from itertools import islice
 from django.conf import settings as django_settings
 from wagtail.models import Site
 from .mail_config import delivery_enabled
@@ -43,7 +44,10 @@ def _configured_groups(menu, public_by_id):
         if not label:
             continue
         pages = []
-        for candidate in block.value.get("pages", [])[:7]:
+        # Wagtail ListValue is a MutableSequence whose slice is not a
+        # conventional list of values. Iterate without slicing so saved
+        # PageChooserBlock entries resolve reliably.
+        for candidate in islice(block.value.get("pages", []), 7):
             # PageChooserBlock returns a Wagtail Page for editor input, but
             # saved StreamField JSON can hold a page ID until materialised.
             # Both forms still go through our public site-root whitelist.
