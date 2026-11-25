@@ -101,3 +101,20 @@ two existing unassigned genuine enquiries, approve named handler accounts,
 confirm an actual contact, verify mailbox delivery, preview/publish owned
 content and confirm genuine giving destinations. Never mark an invented
 visitor or test email as a real success.
+
+## Owner-only Lead Triage screen
+
+Open `/admin/lead-triage/` (or Wagtail's **Lead Triage** sidebar item)
+to review **Unassigned**, **Overdue**, **Due today**, **Upcoming**,
+**Unscheduled**, or **All open** enquiries. The default view prioritises
+unassigned requests. Results are limited to 25 per page and include a link
+to the original private enquiry. Closed/established requests are excluded.
+
+Only authenticated active superusers can read this private, no-store screen.
+The **Assign to me** control uses the existing audited, CSRF-protected
+follow-up endpoint and returns to the unassigned queue. For assignment to
+a different team member, open **Full details** and use Wagtail's staff chooser.
+All other scheduling and contact-attestation safeguards remain unchanged.
+The triage dashboard does **not** send email/SMS or certify contact occurred.
+The existing `Growth & Impact` page links prominently to this screen when
+open requests need attention.

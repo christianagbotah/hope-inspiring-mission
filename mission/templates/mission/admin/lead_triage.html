@@ -1,0 +1,68 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Lead Triage — Hope Inspiring Mission{% endblock %}
+{% block content %}
+<style>
+  .him-triage-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+  .him-triage-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:9px 13px;border:1px solid #b5d0c5;border-radius:8px;color:#145b50;text-decoration:none;font-weight:700}
+  .him-triage-tabs a[aria-current="page"]{background:#e7f3ed;border-color:#276c5b;box-shadow:inset 0 -3px #276c5b}
+  .him-triage-tabs a:focus-visible,.him-triage-pager a:focus-visible{outline:3px solid #276c5b;outline-offset:3px}
+  .him-triage-table{width:100%;min-width:840px;border-collapse:collapse;background:#fff}
+  .him-triage-table th,.him-triage-table td{padding:14px;text-align:left;vertical-align:top;border-bottom:1px solid #e1ebe7}
+  .him-triage-table th{background:#f2f8f5;font-weight:750}
+  .him-triage-table td{overflow-wrap:anywhere}
+  .him-triage-table form{max-width:250px}
+  .him-triage-table input[type=date]{padding:9px;width:100%;max-width:210px}
+  .him-triage-pager{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:20px}
+  .him-triage-pager a{display:inline-flex;min-height:44px;align-items:center;padding:8px 14px;border:1px solid #b5d0c5;border-radius:7px;color:#145b50}
+  @media(max-width:800px){
+    .him-triage-table{min-width:0}
+    .him-triage-table thead{display:none}
+    .him-triage-table tbody,.him-triage-table tr{display:block}
+    .him-triage-table tr{border-bottom:9px solid #f2f8f5}
+    .him-triage-table td{display:block;border:0;padding:11px 14px}
+    .him-triage-table td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:750;color:#526f69;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+    .him-triage-table form{max-width:none}
+  }
+</style>
+<div class="nice-padding">
+ <div style="max-width:1250px;margin:0 auto;padding:20px 0 65px">
+  <p style="font-size:13px;color:#246b60;font-weight:750;letter-spacing:.08em">HOPE INSPIRING MISSION · PRIVATE OWNER WORKSPACE</p>
+  <h1 style="margin:10px 0">Lead Triage</h1>
+  <p style="max-width:850px">Review genuine contact, partnership and volunteer requests. Claim enquiries you can personally follow up, or open the full enquiry to assign a different staff member. A saved request is not proof of a response.</p>
+  <p style="padding:13px 17px;border:1px solid #dbe9e2;border-radius:8px;background:#f6faf8"><strong>Important:</strong> The website does not send messages when you assign, schedule or record a follow-up. Only select <strong>Record contact</strong> after actual communication. Daily internal email digests are not proof of inbox receipt.</p>
+  <nav class="him-triage-tabs" aria-label="Filter open enquiries">
+   <a href="?filter=unassigned"{% if active_filter == "unassigned" %} aria-current="page"{% endif %}>Unassigned ({{ counts.unassigned }})</a>
+   <a href="?filter=overdue"{% if active_filter == "overdue" %} aria-current="page"{% endif %}>Overdue ({{ counts.overdue }})</a>
+   <a href="?filter=today"{% if active_filter == "today" %} aria-current="page"{% endif %}>Due today ({{ counts.today }})</a>
+   <a href="?filter=upcoming"{% if active_filter == "upcoming" %} aria-current="page"{% endif %}>Upcoming ({{ counts.upcoming }})</a>
+   <a href="?filter=unscheduled"{% if active_filter == "unscheduled" %} aria-current="page"{% endif %}>Unscheduled ({{ counts.unscheduled }})</a>
+   <a href="?filter=all"{% if active_filter == "all" %} aria-current="page"{% endif %}>All open ({{ counts.all }})</a>
+  </nav>
+  <p role="status" style="color:#496862">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} matching open enquiries. Counts may overlap across filters.</p>
+  <div style="overflow-x:auto;border:1px solid #deebe5;border-radius:10px">
+   <table class="him-triage-table">
+    <thead><tr><th scope="col">Enquirer</th><th scope="col">Request</th><th scope="col">Next follow-up</th><th scope="col">Assigned owner</th><th scope="col">Actions</th></tr></thead>
+    <tbody>
+    {% for lead in rows %}
+     <tr>
+      <td data-label="Enquirer"><strong>{{ lead.name }}</strong><div>{{ lead.email }}</div>{% if lead.phone %}<div>{{ lead.phone }}</div>{% endif %}</td>
+      <td data-label="Request"><strong>{{ lead.get_kind_display }}</strong><div>{{ lead.get_stage_display }}</div><small>Received {{ lead.received_at|date:"j M Y, H:i" }}</small>{% if lead.subject %}<div>{{ lead.subject|truncatechars:100 }}</div>{% endif %}</td>
+      <td data-label="Next follow-up">{% if lead.follow_up_on %}<strong>{{ lead.follow_up_on|date:"j M Y" }}</strong>{% else %}Not scheduled{% endif %}{% if lead.contacted_at %}<div><small>Contact last recorded {{ lead.contacted_at|date:"j M Y" }}</small></div>{% endif %}</td>
+      <td data-label="Assigned owner">{% if lead.assigned_to %}{{ lead.assigned_to.get_username }}{% else %}<strong>Unassigned</strong>{% endif %}</td>
+      <td data-label="Actions">{% include "mission/admin/_lead_actions.html" with enquiry=lead %}</td>
+     </tr>
+    {% empty %}
+     <tr><td colspan="5">No open enquiries match this filter. Use another category above, or check the complete enquiry archive under <a href="/admin/snippets/mission/enquiry/">Enquiries</a>.</td></tr>
+    {% endfor %}
+    </tbody>
+   </table>
+  </div>
+  <nav class="him-triage-pager" aria-label="Lead triage pages">
+   <div>{% if page_obj.has_previous %}<a rel="prev" href="?filter={{ active_filter }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}</div>
+   <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+   <div>{% if page_obj.has_next %}<a rel="next" href="?filter={{ active_filter }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% endif %}</div>
+  </nav>
+  <p style="margin-top:23px"><a class="button button-secondary" href="/admin/growth/">Growth &amp; Impact dashboard</a> <a class="button button-secondary" href="/admin/snippets/mission/enquiry/">Full enquiry register</a></p>
+ </div>
+</div>
+{% endblock %}

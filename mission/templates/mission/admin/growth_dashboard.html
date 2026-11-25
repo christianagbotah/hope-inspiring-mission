@@ -14,6 +14,14 @@
     <a class="button button-secondary" href="/admin/outreach/">Open Outreach Toolkit</a>
     <a class="button button-primary" href="/admin/growth/report/">Monthly Management Report</a></p>
 
+    {% if follow_up_unassigned or follow_up_overdue %}
+    <section aria-labelledby="owner-triage-alert" style="margin:20px 0;padding:17px 19px;border:1px solid #d8e4de;border-radius:9px;background:#fff">
+      <h2 id="owner-triage-alert" style="font-size:1.2rem;margin:0 0 8px;color:#17383d">Enquiries needing your attention</h2>
+      <p style="margin:0 0 12px"><strong>{{ follow_up_unassigned }} unassigned</strong> · <strong>{{ follow_up_overdue }} overdue</strong> · {{ follow_up_due_today }} due today. Counts may overlap; one enquiry can be both unassigned and overdue.</p>
+      <a class="button button-primary" href="/admin/lead-triage/?filter=unassigned">Open Lead Triage</a>
+      <span style="font-size:13px;margin-left:10px">The owner must assign genuine enquiries and confirm actual contact; no messages are sent from this link.</span>
+    </section>
+    {% endif %}
     <section aria-labelledby="owner-handover-title" style="margin:26px 0;padding:22px;border:1px solid #dbe5e2;border-radius:12px;background:#fff">
       <h2 id="owner-handover-title" style="font-size:1.55rem;margin:0 0 8px;color:#17383d">Production handover — owner action checklist</h2>
       <p style="margin:0 0 14px">The website is public, but <strong>final operational sign-off is still pending</strong>. These are live aggregate indicators, not proof of mailbox receipt, account ownership, staff recovery or real-world contact. This checklist is private to site superusers.</p>
