@@ -106,7 +106,6 @@ class NonprofitEndToEndAcceptanceTests(TestCase):
         response = self.visitor.post(
             "/api/contact/", payload, **self.common,
             HTTP_X_CSRFTOKEN=token,
-            HTTP_ORIGIN=f"https://{self.site.hostname}",
             HTTP_REFERER=f"https://{self.site.hostname}{path}",
         )
         self.assertEqual(response.status_code, 302)
