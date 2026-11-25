@@ -13,6 +13,23 @@
     <p><a class="button button-secondary" href="/admin/growth/export.csv">Download this month's CSV report</a>
     <a class="button button-secondary" href="/admin/outreach/">Open Outreach Toolkit</a>
     <a class="button button-primary" href="/admin/growth/report/">Monthly Management Report</a></p>
+
+    <section aria-labelledby="owner-handover-title" style="margin:26px 0;padding:22px;border:1px solid #dbe5e2;border-radius:12px;background:#fff">
+      <h2 id="owner-handover-title" style="font-size:1.55rem;margin:0 0 8px;color:#17383d">Production handover — owner action checklist</h2>
+      <p style="margin:0 0 14px">The website is public, but <strong>final operational sign-off is still pending</strong>. These are live aggregate indicators, not proof of mailbox receipt, account ownership, staff recovery or real-world contact. This checklist is private to site superusers.</p>
+      <p style="font-size:.92rem;color:#526d72;margin:0 0 18px">Current active staff accounts: {{ production_handover.active_editor_count }} · Open genuine enquiries: {{ production_handover.open_enquiry_count }} · Approved donation channels: {{ production_handover.approved_giving_channel_count }}.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+        {% for row in production_handover.rows %}
+        <div style="border:1px solid #dae8e0;border-radius:9px;padding:17px;background:#f9fcfa">
+          <h3 style="font-size:1.1rem;margin:0 0 8px;color:#1a3a40">{{ row.title }}</h3>
+          <p style="margin:0 0 10px;font-weight:750;color:#82510b">{{ row.status }}</p>
+          <p style="font-size:.9rem;line-height:1.5;margin:0 0 14px">{{ row.guidance }}</p>
+          <a class="button button-secondary" href="{{ row.href }}">{{ row.action }}</a>
+        </div>
+        {% endfor %}
+      </div>
+      <p style="margin:15px 0 0;font-size:.91rem">Do not enter passwords, authenticator secrets, receiving-account credentials or private correspondence into this checklist. Review and approve each item using the organisation's existing secure process.</p>
+    </section>
     <h2 style="font-size:1.5rem;margin:30px 0 14px">Fundraising</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
       {% for row in donations %}
@@ -300,7 +317,7 @@
     {% if editorial_health.more_opportunities %}<p>{{ editorial_health.more_opportunities }} additional page{{ editorial_health.more_opportunities|pluralize }} can be reviewed under <a href="/admin/pages/">Pages</a>.</p>{% endif %}
     {% if not editorial_health.recent_news %}<p><strong>Publishing opportunity:</strong> no published News page has an editorial date in the last 90 days. Consider documenting a genuine recent activity with consented photographs.</p>{% endif %}
     {% if not editorial_health.upcoming_events %}<p><strong>Programme calendar:</strong> no future event is currently listed. Publish an event only when the mission has confirmed its details.</p>{% endif %}
-    <h2 style="font-size:1.5rem;margin:36px 0 12px">Email notification readiness</h2>
+    <h2 id="email-notification-readiness" style="font-size:1.5rem;margin:36px 0 12px">Email notification readiness</h2>
     <p>The website saves enquiries in Wagtail independently of email. Review the response desk daily even when notifications are enabled.</p>
     <p><strong>Outbound email feature:</strong> {% if mail_readiness.outbound_enabled %}Enabled (not proof of inbox delivery){% else %}Disabled{% endif %}.
     <strong>Current sender domain:</strong> {{ mail_readiness.sender_domain|default:"Not configured" }}.
