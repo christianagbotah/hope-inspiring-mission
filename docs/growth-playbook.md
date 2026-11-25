@@ -745,3 +745,32 @@ links can become unavailable until the nonprofit supplies account
 approval. Schedule acceptance and notify the authorised organisation
 before any production rollout; never silently assume old accounts
 are verified or switch flags to True automatically.
+
+
+## Owner operational handover in Wagtail (25 November 2026)
+
+The private **Growth & Impact** screen at `/admin/growth/` now begins
+with a clear **Production handover — owner action checklist**. It is visible
+only to authenticated superusers and carries `Cache-Control: private,
+no-store` and `X-Robots-Tag: noindex, nofollow`. It displays aggregate
+numbers only. It cannot send an email, change a fundraiser, enable MFA,
+approve payments, or expose OTP secrets.
+
+The checklist links to authenticator enrollment, email-readiness guidance,
+Wagtail site identity/payment approvals, the genuine enquiry response desk
+and editorial review. Status text is deliberately conservative:
+
+- An installed or enabled MFA package is **not proof** of owner enrollment,
+  fresh-login verification or lost-device recovery.
+- A configured SMTP sender is **not proof** of DNS authentication or inbox
+  receipt. The organisational domain and outgoing sender may differ.
+- A valid hosted payment URL is **not proof** of verified recipient ownership,
+  settlement, refunds or real donations.
+- A Wagtail account and preview controls are **not proof** that the
+  organisation's editor has personally completed acceptance testing.
+- Stored leads and recorded contact actions represent real database records,
+  not confirmation that every person has received a response.
+
+Use this panel when the mission owner signs off each operational item; never
+mark final sign-off automatically because automated tests pass. The
+`mission.production_handover_tests` suite safeguards these distinctions.
