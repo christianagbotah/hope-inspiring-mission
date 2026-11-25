@@ -83,6 +83,7 @@ python manage.py test \
   mission.section_listing_tests \
   mission.sponsor_brief_tests \
   search.tests \
+  home.homepage_query_tests \
   home.tests \
   --noinput --verbosity=1
 
