@@ -5,9 +5,28 @@ preview and publishing actions remain governed by Wagtail permissions.
 """
 from django.contrib.auth.decorators import user_passes_test
 from django.http import Http404
+from django.urls import reverse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 from wagtail.models import Page, Site
+
+from .models import (
+    ArticlePage, CampaignPage, EventPage, ImpactStoryPage,
+    AlbumPage, ProgramPage, SectionIndexPage, TeamMemberPage,
+)
+
+
+# A short, section-aware creation path. Wagtail remains the authority on
+# permissions, parent/child types, validation, draft review and publication.
+EDITORIAL_CREATION = {
+    "news": (ArticlePage, "Write news update"),
+    "events": (EventPage, "Add event"),
+    "programs": (ProgramPage, "Add programme"),
+    "campaigns": (CampaignPage, "Create campaign draft"),
+    "team": (TeamMemberPage, "Add team profile"),
+    "gallery": (AlbumPage, "Create photo gallery"),
+    "stories": (ImpactStoryPage, "Write impact story"),
+}
 
 
 @require_GET
@@ -23,15 +42,38 @@ def editorial_workspace(request):
     # Never expose a different Wagtail Site's pages, even when the database
     # is shared. A staff member sees only pages they are allowed to edit.
     query = request.GET.get("q", "").strip()[:80]
+    status = request.GET.get("status", "all")
+    if status not in ("all", "published", "draft", "changes"):
+        status = "all"
     pages = []
+    create_actions = []
     available_count = 0
     for page in Page.objects.descendant_of(
         site.root_page, inclusive=True
     ).specific().order_by("path"):
-        if not page.permissions_for_user(request.user).can_edit():
+        access = page.permissions_for_user(request.user)
+        if isinstance(page, SectionIndexPage) and access.can_add_subpage():
+            candidate = EDITORIAL_CREATION.get(page.section_kind)
+            if candidate:
+                model, label = candidate
+                if model.can_create_at(page):
+                    create_actions.append({
+                        "label": label,
+                        "section": page.title,
+                        "url": reverse("wagtailadmin_pages:add", args=(
+                            model._meta.app_label, model._meta.model_name, page.pk,
+                        )),
+                    })
+        if not access.can_edit():
             continue
         available_count += 1
         if query and query.casefold() not in page.title.casefold():
+            continue
+        if status == "published" and not page.live:
+            continue
+        if status == "draft" and page.live:
+            continue
+        if status == "changes" and not page.has_unpublished_changes:
             continue
         public_url = page.get_url(request=request) if page.live else None
         pages.append({
@@ -49,6 +91,8 @@ def editorial_workspace(request):
         "pages": pages,
         "site_hostname": site.hostname,
         "query": query,
+        "status": status,
+        "create_actions": create_actions,
         "available_page_count": available_count,
         # Wagtail settings are protected separately from page editing. Never
         # advertise a settings action to an editor who cannot change it.

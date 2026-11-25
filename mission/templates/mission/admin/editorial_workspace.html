@@ -46,6 +46,19 @@
       New page types and major layouts still require developer implementation.
     </p>
 
+    <h2 style="margin:29px 0 11px">Create new content</h2>
+    <p>Choose a content type below to open Wagtail's normal page editor in the correct section. Save it as a draft first; only authorised publishers can make it public.</p>
+    {% if create_actions %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin:16px 0 26px">
+      {% for action in create_actions %}
+        <a class="button button-secondary" href="{{ action.url }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;white-space:normal;line-height:1.4;padding:15px 17px;min-height:64px">
+          <strong>{{ action.label }}</strong><span style="font-size:12px;opacity:.8">Under {{ action.section }}</span>
+        </a>
+      {% endfor %}
+      </div>
+    {% else %}
+      <p style="padding:14px 17px;border:1px solid #dce8e4;border-radius:8px">No content-creation shortcuts are available for this account. An administrator can grant page-add permissions under the appropriate website section.</p>
+    {% endif %}
     <h2 style="margin:29px 0 11px">Editable pages</h2>
     <form method="get" action="/admin/editorial/" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px">
       <label for="editorial-search" style="display:grid;gap:6px;min-width:min(320px,100%);flex:1">
@@ -54,8 +67,17 @@
           placeholder="e.g. Volunteer, News, Projects"
           style="width:100%;padding:11px;border:1px solid #c6d5d1;border-radius:7px">
       </label>
-      <button class="button button-primary" type="submit">Find page</button>
-      {% if query %}<a class="button button-secondary" href="/admin/editorial/">Clear search</a>{% endif %}
+      <label for="editorial-status" style="display:grid;gap:6px;min-width:170px">
+        Publication status
+        <select id="editorial-status" name="status" style="min-height:44px;padding:10px;border:1px solid #c6d5d1;border-radius:7px">
+          <option value="all"{% if status == "all" %} selected{% endif %}>All pages</option>
+          <option value="published"{% if status == "published" %} selected{% endif %}>Published</option>
+          <option value="draft"{% if status == "draft" %} selected{% endif %}>Draft / not public</option>
+          <option value="changes"{% if status == "changes" %} selected{% endif %}>Unpublished edits</option>
+        </select>
+      </label>
+      <button class="button button-primary" type="submit">Apply filters</button>
+      {% if query or status != "all" %}<a class="button button-secondary" href="/admin/editorial/">Clear filters</a>{% endif %}
     </form>
     <p style="color:#4b6264">{{ pages|length }} shown of {{ available_page_count }} editable page{{ available_page_count|pluralize }} on {{ site_hostname }}.</p>
     <div style="overflow-x:auto;border:1px solid #dce8e4;border-radius:10px">
