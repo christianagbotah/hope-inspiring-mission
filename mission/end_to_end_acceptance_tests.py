@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
-from django.core import mail
+from unittest.mock import patch
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 from wagtail.models import Page, PageViewRestriction, Site
@@ -21,7 +21,8 @@ from mission.models import (
 
 
 @override_settings(
-    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend",
+    EMAIL_HOST="smtp.example.invalid",
     HIM_EMAIL_DELIVERY_ENABLED=True,
     DEFAULT_FROM_EMAIL="no-reply@example.invalid",
     HIM_NOTIFICATION_EMAIL="mission-internal@example.invalid",
@@ -114,21 +115,27 @@ class NonprofitEndToEndAcceptanceTests(TestCase):
         self.assertEqual(lead.mail_handoff_status, "accepted")
         return lead, payload
 
-    def test_three_public_forms_to_private_response_and_reports(self):
+    @patch("mission.views.send_mail", return_value=1)
+    def test_three_public_forms_to_private_response_and_reports(self, send_mock):
         received = [
             self._submit_real_form("contact", "/contact/", 1),
             self._submit_real_form("volunteer", "/volunteer/", 2),
             self._submit_real_form("partnership", "/partner-with-us/", 3),
         ]
         self.assertEqual(Enquiry.objects.count(), 3)
-        # The only outbound notifications go to Django's in-memory backend.
-        self.assertEqual(len(mail.outbox), 3)
-        for notification in mail.outbox:
-            self.assertEqual(notification.to, ["mission-internal@example.invalid"])
-            self.assertIn("Review it in Wagtail CMS", notification.body)
+        # The configured SMTP backend is *never contacted*. Patch the
+        # outgoing boundary to simulate three accepted handoffs; this is
+        # not proof of an actual email reaching any inbox.
+        self.assertEqual(send_mock.call_count, 3)
+        for call in send_mock.call_args_list:
+            kwargs = call.kwargs
+            self.assertEqual(
+                kwargs["recipient_list"], ["mission-internal@example.invalid"]
+            )
+            self.assertIn("Review it in Wagtail CMS", kwargs["message"])
             for _, visitor_data in received:
-                self.assertNotIn(visitor_data["email"], notification.body)
-                self.assertNotIn(visitor_data["name"], notification.body)
+                self.assertNotIn(visitor_data["email"], kwargs["message"])
+                self.assertNotIn(visitor_data["name"], kwargs["message"])
 
         # Growth is private. An ordinary staff handler cannot inspect
         # all enquiries before ownership is assigned.
@@ -146,7 +153,7 @@ class NonprofitEndToEndAcceptanceTests(TestCase):
         self.assertEqual(
             dashboard.context["production_handover"]["approved_giving_channel_count"], 0,
         )
-        self.assertEqual(len(mail.outbox), 3)
+        self.assertEqual(send_mock.call_count, 3)
 
         # Owner claims one genuine (synthetic only in test DB) record.
         first = received[0][0]
