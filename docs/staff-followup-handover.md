@@ -62,3 +62,41 @@ The dedicated desk does not replace the full Wagtail enquiry snippet
 for an authorised administrator, and its list is deliberately limited to
 the first 100 assigned open enquiries. Role approval, MFA and human
 end-to-end acceptance remain mandatory.
+
+
+## Integrated no-production-data acceptance regression
+
+`mission/end_to_end_acceptance_tests.py` now exercises the actual system
+components together against an **isolated Django test database**:
+
+1. A visitor opens the contact, volunteer and partnership forms with CSRF
+   protection, then submits one synthetic request through each real endpoint.
+2. Durable `Enquiry` records receive the correct kind, follow-up date and
+   email handoff state. Mail goes exclusively to Django's in-memory test
+   backend; notifications omit private submitted names, addresses and text.
+3. An unauthenticated visitor and a non-superuser handler cannot enter the
+   private Growth & Impact dashboard.
+4. A superuser claims a synthetic case, producing a private audit entry.
+   Attempting to mark contact complete without an explicit attestation fails.
+5. A role-scoped handler sees only the synthetic enquiry assigned to that
+   account, schedules a next action with CSRF, and cannot act on a guessed
+   ID for somebody else's case.
+6. The monthly management CSV includes aggregated enquiry counts but not
+   the synthetic visitors' names, emails or message text. No verified gifts
+   are fabricated.
+7. A draft Wagtail page is not public or linked in a custom header menu.
+   The superuser can open it in the editor, publish a real Wagtail revision,
+   then see it publicly. Applying a login restriction hides it again.
+
+**The integrated regression must never run against production settings.**
+Use the locked virtual environment with
+`DJANGO_SETTINGS_MODULE=himsite.settings.test` and
+`python manage.py test mission.end_to_end_acceptance_tests --noinput`.
+It runs automatically in `scripts/verify_release.sh` before promotion.
+
+This automated proof reduces integration risk but is **not a substitute for
+human acceptance**. An owner must still log in on the real site, review the
+two existing unassigned genuine enquiries, approve named handler accounts,
+confirm an actual contact, verify mailbox delivery, preview/publish owned
+content and confirm genuine giving destinations. Never mark an invented
+visitor or test email as a real success.
