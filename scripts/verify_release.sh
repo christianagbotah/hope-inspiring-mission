@@ -60,6 +60,7 @@ python manage.py test \
   mission.growth_followup_tests \
   mission.grouped_navigation_tests \
   mission.production_handover_tests \
+  mission.end_to_end_acceptance_tests \
   mission.growth_tests \
   mission.giving_approval_tests \
   mission.impact_tests \
