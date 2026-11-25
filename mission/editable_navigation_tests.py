@@ -69,16 +69,6 @@ class EditablePublicNavigationTests(TestCase):
             ("Explore", [self.pages["events"], self.pages["news"]]),
             ("Make a Difference", [self.pages["partner-with-us"], self.pages["volunteer"]])
         )
-        saved = PublicNavigationSettings.objects.get(site=self.site)
-        print("NAV_DEBUG_RAW", repr(saved.menu_groups.raw_data), flush=True)
-        print("NAV_DEBUG_BLOCKS", [
-            (b.block_type, repr(b.value), type(b.value).__name__)
-            for b in saved.menu_groups
-        ], flush=True)
-        print("NAV_DEBUG_PAGES", [
-            [(type(x).__name__, repr(x)) for x in b.value.get("pages", [])]
-            for b in saved.menu_groups
-        ], flush=True)
         groups, html = self.public_menu("/events/")
         self.assertEqual(
             [g["label"] for g in groups],
