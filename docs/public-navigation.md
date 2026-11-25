@@ -88,3 +88,16 @@ blank (unconfigured) menu safely restores the default groups.
 `PUBLIC_NAV_GROUPS` in `mission/context.py` remains the fallback, not the
 owner's required workflow. Do not change page slugs, the Wagtail page tree,
 donation approval flags or privacy restrictions merely to rename a menu.
+
+## Create new programme content without navigating the page tree
+
+The **Editorial Workspace** has permission-aware shortcuts for News, Events,
+Projects & Programmes, Campaigns, Team profiles, Galleries and Impact stories.
+Each shortcut targets the section's appropriate Wagtail page type. An editor
+without permission to add pages under a given section never receives a link
+for that section. The normal Wagtail editor handles drafts, preview, review
+and publishing; clicking a shortcut never publishes anything itself.
+
+The page directory also has an optional status filter for Published, Draft,
+or Unpublished edits, alongside the existing title search. All filters run
+only after the site's page permissions are checked.

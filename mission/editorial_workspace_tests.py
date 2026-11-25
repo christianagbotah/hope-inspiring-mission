@@ -1,12 +1,12 @@
 """Permission, site scope and privacy checks for Wagtail editorial onboarding."""
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
+from django.contrib.auth.models import Group, Permission
 from django.test import TestCase
 from django.urls import reverse
-from wagtail.models import Page, Site
+from wagtail.models import GroupPagePermission, Page, Site
 
 from home.models import HomePage
-from mission.models import StandardPage
+from mission.models import SectionIndexPage, StandardPage
 
 
 class EditorialWorkspaceTests(TestCase):
@@ -23,11 +23,23 @@ class EditorialWorkspaceTests(TestCase):
         ))
         self.draft.live = False
         self.draft.save(update_fields=["live"])
+        self.news_section = self.home.add_child(instance=SectionIndexPage(
+            title="News", slug="news", section_kind="news",
+        ))
+        self.events_section = self.home.add_child(instance=SectionIndexPage(
+            title="Events", slug="events", section_kind="events",
+        ))
+        self.news_item = self.news_section.add_child(instance=StandardPage(
+            title="News older post", slug="older-post",
+        ))
         other_home = root.add_child(instance=HomePage(
             title="Second Site Confidential", slug="second-site-confidential",
         ))
         other_home.add_child(instance=StandardPage(
             title="Another Organisation Secrets", slug="organisation-secrets",
+        ))
+        self.other_news_section = other_home.add_child(instance=SectionIndexPage(
+            title="Other Organisation News", slug="other-news", section_kind="news",
         ))
         self.site = Site.objects.get(is_default_site=True)
         self.site.root_page = self.home
@@ -98,6 +110,80 @@ class EditorialWorkspaceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Edit website navigation")
         self.assertNotContains(response, "Private Preview Draft")
+
+    def test_owner_gets_typed_create_actions_for_this_site_only(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.url, **self.opts)
+        self.assertEqual(response.status_code, 200)
+        actions = response.context["create_actions"]
+        urls = {action["url"] for action in actions}
+        news_url = f"/admin/pages/add/mission/articlepage/{self.news_section.pk}/"
+        event_url = f"/admin/pages/add/mission/eventpage/{self.events_section.pk}/"
+        self.assertEqual(urls, {news_url, event_url})
+        self.assertContains(response, "Write news update")
+        self.assertContains(response, "Add event")
+        self.assertNotContains(response, f"/admin/pages/add/mission/articlepage/{self.other_news_section.pk}/")
+        # The shortcut opens Wagtail's editor; it never creates a live page.
+        before = Page.objects.count()
+        editor = self.client.get(news_url, **self.opts)
+        self.assertEqual(editor.status_code, 200)
+        self.assertEqual(Page.objects.count(), before)
+
+    def test_staff_without_add_permissions_never_sees_creation_links(self):
+        staff = get_user_model().objects.create_user(
+            username="limited-editor", password="test-only-password", is_staff=True,
+        )
+        staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label="wagtailadmin", codename="access_admin",
+        ))
+        self.client.force_login(staff)
+        response = self.client.get(self.url, **self.opts)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["create_actions"], [])
+        self.assertNotContains(response, "/admin/pages/add/mission/")
+        self.assertContains(response, "No content-creation shortcuts")
+
+    def test_staff_with_news_add_permission_sees_news_not_events(self):
+        staff = get_user_model().objects.create_user(
+            username="news-only-editor", password="test-only-password", is_staff=True,
+        )
+        staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label="wagtailadmin", codename="access_admin",
+        ))
+        group = Group.objects.create(name="news-contributors-qa")
+        GroupPagePermission.objects.create(
+            group=group, page=self.news_section,
+            permission=Permission.objects.get(
+                content_type__app_label="wagtailcore", codename="add_page",
+            ),
+        )
+        staff.groups.add(group)
+        self.client.force_login(staff)
+        response = self.client.get(self.url, **self.opts)
+        self.assertEqual(response.status_code, 200)
+        actions = response.context["create_actions"]
+        self.assertEqual(len(actions), 1)
+        self.assertEqual(actions[0]["label"], "Write news update")
+        self.assertEqual(actions[0]["url"], f"/admin/pages/add/mission/articlepage/{self.news_section.pk}/")
+        self.assertNotContains(response, "Add event")
+
+    def test_status_filters_apply_after_page_permissions(self):
+        self.draft.has_unpublished_changes = False
+        self.draft.save(update_fields=["has_unpublished_changes"])
+        self.story.has_unpublished_changes = True
+        self.story.save(update_fields=["has_unpublished_changes"])
+        self.client.force_login(self.owner)
+        published = self.client.get(self.url, {"status": "published"}, **self.opts)
+        self.assertEqual(published.status_code, 200)
+        self.assertNotIn(self.draft.pk, [p["id"] for p in published.context["pages"]])
+        draft = self.client.get(self.url, {"status": "draft"}, **self.opts)
+        self.assertEqual([p["id"] for p in draft.context["pages"]], [self.draft.pk])
+        changed = self.client.get(self.url, {"status": "changes", "q": "Mission Story"}, **self.opts)
+        self.assertEqual([p["id"] for p in changed.context["pages"]], [self.story.pk])
+        self.assertContains(changed, "Unpublished edits")
+        bad = self.client.get(self.url, {"status": "not-a-valid-status"}, **self.opts)
+        self.assertEqual(bad.context["status"], "all")
+        self.assertNotContains(bad, "Another Organisation Secrets")
 
     def test_draft_never_has_a_public_view_link(self):
         self.client.force_login(self.owner)
