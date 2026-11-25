@@ -8,6 +8,7 @@ import re
 from datetime import date, timedelta
 
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import user_passes_test
 from django.db import transaction
 from django.http import HttpResponse
@@ -30,6 +31,27 @@ def _owner_return_url(request):
     return reverse("mission_growth_dashboard") + "#follow-up-queue"
 
 
+def eligible_for_delegation(user):
+    """Only active staff allowed to handle Hope enquiries may receive them."""
+    return bool(
+        user.is_active and user.is_staff
+        and (user.is_superuser or (
+            user.has_perm("mission.handle_assigned_enquiries")
+            and user.has_perm("wagtailadmin.access_admin")
+        ))
+    )
+
+
+def eligible_delegate_users(exclude_id=None):
+    """Selectable staff identities; never an arbitrary user/email recipient."""
+    candidates = get_user_model().objects.filter(
+        is_active=True, is_staff=True,
+    ).order_by("username", "pk")
+    if exclude_id is not None:
+        candidates = candidates.exclude(pk=exclude_id)
+    return [user for user in candidates if eligible_for_delegation(user)]
+
+
 def _next_date(value, today):
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value or ""):
         raise ValueError("Choose a valid follow-up date (YYYY-MM-DD).")
@@ -46,7 +68,7 @@ def _next_date(value, today):
 @require_POST
 def update_enquiry_followup(request, enquiry_id):
     action = request.POST.get("action")
-    if action not in ("claim", "schedule", "contacted"):
+    if action not in ("claim", "delegate", "schedule", "contacted"):
         return HttpResponse("Unknown follow-up action.", status=400)
     today = timezone.localdate()
     next_date = None
@@ -57,6 +79,18 @@ def update_enquiry_followup(request, enquiry_id):
             return HttpResponse(str(exc), status=400)
     if action == "contacted" and request.POST.get("contact_confirm") != "yes":
         return HttpResponse("Confirm that actual contact occurred before recording it.", status=400)
+    target = None
+    if action == "delegate":
+        staff_id = request.POST.get("assigned_to_id", "")
+        if (not staff_id.isascii() or not staff_id.isdecimal()
+                or len(staff_id) > 12 or staff_id == "0"):
+            return HttpResponse("Choose a valid staff member.", status=400)
+        if request.POST.get("delegation_confirm") != "yes":
+            return HttpResponse("Confirm the staff delegation first.", status=400)
+        target = get_user_model().objects.filter(pk=int(staff_id)).first()
+        if (target is None or target.pk == request.user.pk
+                or not eligible_for_delegation(target)):
+            return HttpResponse("Choose another authorised and active staff member.", status=400)
 
     with transaction.atomic():
         enquiry = get_object_or_404(
@@ -75,6 +109,18 @@ def update_enquiry_followup(request, enquiry_id):
             else:
                 messages.info(request, "This enquiry is already assigned to you.")
                 return redirect(_owner_return_url(request))
+        elif action == "delegate":
+            # Do not silently displace an existing owner, even another admin.
+            if enquiry.assigned_to_id is not None:
+                return HttpResponse("This enquiry already has an owner.", status=409)
+            # Revalidate inside the write transaction before assigning.
+            # A fresh instance avoids using cached Django permissions from
+            # pre-validation if access changed before the lock was acquired.
+            target = get_user_model().objects.get(pk=target.pk)
+            if not eligible_for_delegation(target):
+                return HttpResponse("Staff member is no longer eligible.", status=409)
+            enquiry.assigned_to = target
+            enquiry.save(update_fields=["assigned_to"])
         elif action == "schedule":
             if enquiry.follow_up_on == next_date:
                 messages.info(request, "The existing follow-up date is unchanged.")
@@ -92,11 +138,13 @@ def update_enquiry_followup(request, enquiry_id):
             ])
         EnquiryStaffAction.objects.create(
             enquiry=enquiry, actor=request.user, action=action,
+            delegated_to=target,
             previous_follow_up_on=previous_date,
             new_follow_up_on=enquiry.follow_up_on,
         )
     messages.success(request, {
         "claim": "Enquiry assigned to you. Arrange the actual follow-up.",
+        "delegate": "Enquiry delegated to the selected staff member. No message was sent.",
         "schedule": "Follow-up date updated. No message has been sent.",
         "contacted": "Contact recorded with the next follow-up date.",
     }[action])

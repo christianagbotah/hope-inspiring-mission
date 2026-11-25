@@ -674,6 +674,7 @@ class EnquiryStaffAction(models.Model):
     """
     ACTION_CHOICES = [
         ("claim", "Assigned to staff member"),
+        ("delegate", "Delegated to approved staff member"),
         ("schedule", "Follow-up date changed"),
         ("contacted", "Staff confirmed actual contact"),
     ]
@@ -685,6 +686,11 @@ class EnquiryStaffAction(models.Model):
         related_name="hope_enquiry_actions",
     )
     action = models.CharField(max_length=16, choices=ACTION_CHOICES)
+    delegated_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="hope_received_delegations",
+        help_text="Staff assignee selected for an audited delegation; no visitor details.",
+    )
     previous_follow_up_on = models.DateField(null=True, blank=True)
     new_follow_up_on = models.DateField(null=True, blank=True)
     occurred_at = models.DateTimeField(auto_now_add=True, db_index=True)

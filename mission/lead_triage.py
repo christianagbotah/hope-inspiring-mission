@@ -12,7 +12,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
-from .lead_actions import _superuser
+from .lead_actions import _superuser, eligible_delegate_users
 from .models import Enquiry
 
 
@@ -63,6 +63,7 @@ def lead_triage(request):
         "today": today,
         "follow_up_max_date": today + timedelta(days=180),
         "triage": True,
+        "delegate_users": eligible_delegate_users(exclude_id=request.user.pk),
     })
     response["Cache-Control"] = "private, no-store"
     response["X-Robots-Tag"] = "noindex, nofollow"

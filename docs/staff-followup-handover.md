@@ -118,3 +118,18 @@ All other scheduling and contact-attestation safeguards remain unchanged.
 The triage dashboard does **not** send email/SMS or certify contact occurred.
 The existing `Growth & Impact` page links prominently to this screen when
 open requests need attention.
+
+### Delegating an enquiry to a colleague
+
+The owner-only **Lead Triage** page lists only active staff with the
+`mission.handle_assigned_enquiries` and Wagtail `access_admin` permissions
+(or other superusers). Under
+a currently unassigned request, expand **Assign another staff member**,
+choose a colleague and tick explicit confirmation. The server validates
+the target and locks the enquiry, refuses already-assigned and closed
+requests, and records the actor and the delegated assignee in the private
+`EnquiryStaffAction` audit. The recipient can see the record in their
+**My Follow-ups** desk only if their access permission remains active.
+There is no automatic message, email, SMS, reallocation of assigned leads,
+or claim that the colleague has contacted the visitor. Only authorised
+admins can assign. Enabling staff access is a separate owner-controlled step.
