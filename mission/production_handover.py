@@ -116,7 +116,7 @@ def production_handover_for_site(site):
                 f"{unscheduled_count} without a follow-up date"
             ),
             "action": "Open response desk",
-            "href": "/admin/growth/#enquiry-response-desk",
+            "href": "/admin/growth/#follow-up-queue",
             "guidance": (
                 "Review genuine enquiries, assign staff and record real "
                 "contact evidence. Do not manufacture test responses."
