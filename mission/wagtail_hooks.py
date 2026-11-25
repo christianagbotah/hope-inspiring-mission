@@ -4,6 +4,7 @@ from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 from .growth_views import growth_dashboard, download_growth_report
 from .lead_actions import update_enquiry_followup
+from .lead_triage import lead_triage
 from .outreach_views import outreach_toolkit
 from .report_views import monthly_management_report
 from .editorial_workspace import editorial_workspace
@@ -32,6 +33,7 @@ def growth_admin_urls():
         path("my-followups/", my_followups, name="mission_my_followups"),
         path("my-followups/<int:enquiry_id>/action/", update_my_followup,
              name="mission_my_followup_action"),
+        path("lead-triage/", lead_triage, name="mission_lead_triage"),
         path("growth/", growth_dashboard, name="mission_growth_dashboard"),
         path("growth/export.csv", download_growth_report, name="mission_growth_export"),
         path("growth/report/", monthly_management_report, name="mission_monthly_management_report"),
@@ -39,6 +41,14 @@ def growth_admin_urls():
              name="mission_enquiry_action"),
         path("outreach/", outreach_toolkit, name="mission_outreach_toolkit"),
     ]
+
+
+@hooks.register("register_admin_menu_item")
+def lead_triage_menu_item():
+    return GrowthMenuItem(
+        "Lead Triage", reverse("mission_lead_triage"),
+        icon_name="user", order=372,
+    )
 
 
 @hooks.register("register_admin_menu_item")

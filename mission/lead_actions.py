@@ -23,6 +23,13 @@ def _superuser(user):
     return user.is_active and user.is_superuser
 
 
+def _owner_return_url(request):
+    # Never accept an arbitrary URL or Referer as an action redirect.
+    if request.POST.get("return_to") == "triage":
+        return reverse("mission_lead_triage") + "?filter=unassigned"
+    return reverse("mission_growth_dashboard") + "#follow-up-queue"
+
+
 def _next_date(value, today):
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value or ""):
         raise ValueError("Choose a valid follow-up date (YYYY-MM-DD).")
@@ -67,11 +74,11 @@ def update_enquiry_followup(request, enquiry_id):
                 enquiry.save(update_fields=["assigned_to"])
             else:
                 messages.info(request, "This enquiry is already assigned to you.")
-                return redirect(reverse("mission_growth_dashboard") + "#follow-up-queue")
+                return redirect(_owner_return_url(request))
         elif action == "schedule":
             if enquiry.follow_up_on == next_date:
                 messages.info(request, "The existing follow-up date is unchanged.")
-                return redirect(reverse("mission_growth_dashboard") + "#follow-up-queue")
+                return redirect(_owner_return_url(request))
             enquiry.follow_up_on = next_date
             enquiry.save(update_fields=["follow_up_on"])
         else:
@@ -93,4 +100,4 @@ def update_enquiry_followup(request, enquiry_id):
         "schedule": "Follow-up date updated. No message has been sent.",
         "contacted": "Contact recorded with the next follow-up date.",
     }[action])
-    return redirect(reverse("mission_growth_dashboard") + "#follow-up-queue")
+    return redirect(_owner_return_url(request))

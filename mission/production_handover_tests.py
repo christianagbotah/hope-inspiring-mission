@@ -61,7 +61,7 @@ class OwnerHandoverTests(TestCase):
             "No real giving destination approved",
         )
         self.assertIn("1 unassigned", rows["Enquiry follow-up"]["status"])
-        self.assertEqual(rows["Enquiry follow-up"]["href"], "/admin/growth/#follow-up-queue")
+        self.assertEqual(rows["Enquiry follow-up"]["href"], "/admin/lead-triage/")
         self.assertEqual(rows["Organisational email"]["href"], "#email-notification-readiness")
         text = repr(info)
         self.assertNotIn("private-contact@example.invalid", text)
