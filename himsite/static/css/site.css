@@ -355,3 +355,16 @@ button{cursor:pointer}
   .nav-list .sub-menu a{min-height:44px;display:flex;align-items:center;font-size:14px;padding:10px 13px}
   .nav-list .sub-menu a[aria-current]{padding-left:10px}
 }
+
+/* Desktop primary links need breathing room; reserve compact spacing at
+   tablet-like widths so the header, Search and Donate remain on one line.
+   The mobile menu keeps full-width stacked rows. */
+@media (min-width:981px) {
+  .nav-list{gap:18px}
+}
+@media (min-width:981px) and (max-width:1100px) {
+  .nav-list{gap:14px}
+}
+@media (min-width:1351px) {
+  .nav-list{gap:28px}
+}
