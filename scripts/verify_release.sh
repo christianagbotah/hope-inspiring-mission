@@ -66,6 +66,7 @@ python manage.py test \
   mission.impact_tests \
   mission.lead_ops_tests \
   mission.lead_triage_tests \
+  mission.lead_delegation_tests \
   mission.release_info_tests \
   mission.mail_readiness_tests \
   mission.mail_smoke_tests \

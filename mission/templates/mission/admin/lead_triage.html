@@ -28,7 +28,7 @@
  <div style="max-width:1250px;margin:0 auto;padding:20px 0 65px">
   <p style="font-size:13px;color:#246b60;font-weight:750;letter-spacing:.08em">HOPE INSPIRING MISSION · PRIVATE OWNER WORKSPACE</p>
   <h1 style="margin:10px 0">Lead Triage</h1>
-  <p style="max-width:850px">Review genuine contact, partnership and volunteer requests. Claim enquiries you can personally follow up, or open the full enquiry to assign a different staff member. A saved request is not proof of a response.</p>
+  <p style="max-width:850px">Review genuine contact, partnership and volunteer requests. Claim enquiries personally or delegate directly to a staff member authorised to manage enquiries. A saved request is not proof of a response.</p>
   <p style="padding:13px 17px;border:1px solid #dbe9e2;border-radius:8px;background:#f6faf8"><strong>Important:</strong> The website does not send messages when you assign, schedule or record a follow-up. Only select <strong>Record contact</strong> after actual communication. Daily internal email digests are not proof of inbox receipt.</p>
   <nav class="him-triage-tabs" aria-label="Filter open enquiries">
    <a href="?filter=unassigned"{% if active_filter == "unassigned" %} aria-current="page"{% endif %}>Unassigned ({{ counts.unassigned }})</a>
@@ -49,7 +49,30 @@
       <td data-label="Request"><strong>{{ lead.get_kind_display }}</strong><div>{{ lead.get_stage_display }}</div><small>Received {{ lead.received_at|date:"j M Y, H:i" }}</small>{% if lead.subject %}<div>{{ lead.subject|truncatechars:100 }}</div>{% endif %}</td>
       <td data-label="Next follow-up">{% if lead.follow_up_on %}<strong>{{ lead.follow_up_on|date:"j M Y" }}</strong>{% else %}Not scheduled{% endif %}{% if lead.contacted_at %}<div><small>Contact last recorded {{ lead.contacted_at|date:"j M Y" }}</small></div>{% endif %}</td>
       <td data-label="Assigned owner">{% if lead.assigned_to %}{{ lead.assigned_to.get_username }}{% else %}<strong>Unassigned</strong>{% endif %}</td>
-      <td data-label="Actions">{% include "mission/admin/_lead_actions.html" with enquiry=lead %}</td>
+      <td data-label="Actions">
+       {% include "mission/admin/_lead_actions.html" with enquiry=lead %}
+       {% if not lead.assigned_to_id and delegate_users %}
+       <details style="margin-top:10px">
+        <summary style="cursor:pointer;font-weight:700">Assign another staff member</summary>
+        <form method="post" action="{% url 'mission_enquiry_action' lead.pk %}" style="display:grid;gap:8px;margin-top:10px">
+         {% csrf_token %}
+         <input type="hidden" name="action" value="delegate">
+         <input type="hidden" name="return_to" value="triage">
+         <label for="delegate-{{ lead.pk }}">Choose responsible staff</label>
+         <select id="delegate-{{ lead.pk }}" name="assigned_to_id" required style="min-height:44px;max-width:100%;padding:9px">
+          <option value="">Select staff</option>
+          {% for staff in delegate_users %}<option value="{{ staff.pk }}">{{ staff.get_username }}</option>{% endfor %}
+         </select>
+         <label style="display:flex;align-items:center;gap:8px;line-height:1.45">
+          <input type="checkbox" name="delegation_confirm" value="yes" required style="width:21px;height:21px;flex:none">
+          Confirm I am assigning this enquiry to the chosen staff member
+         </label>
+         <button class="button button-secondary" type="submit">Assign to staff</button>
+         <small>This records an internal assignment only; no message is sent.</small>
+        </form>
+       </details>
+       {% endif %}
+      </td>
      </tr>
     {% empty %}
      <tr><td colspan="5">No open enquiries match this filter. Use another category above, or check the complete enquiry archive under <a href="/admin/snippets/mission/enquiry/">Enquiries</a>.</td></tr>
