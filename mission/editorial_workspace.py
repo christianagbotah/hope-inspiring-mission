@@ -50,6 +50,12 @@ def editorial_workspace(request):
         "site_hostname": site.hostname,
         "query": query,
         "available_page_count": available_count,
+        # Wagtail settings are protected separately from page editing. Never
+        # advertise a settings action to an editor who cannot change it.
+        "can_manage_public_navigation": (
+            request.user.is_superuser
+            or request.user.has_perm("mission.change_publicnavigationsettings")
+        ),
     })
     response["Cache-Control"] = "private, no-store"
     response["X-Robots-Tag"] = "noindex, nofollow"

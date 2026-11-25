@@ -62,6 +62,7 @@ class EditorialWorkspaceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Editable Mission Story")
         self.assertNotContains(response, "Private Preview Draft")
+        self.assertNotContains(response, "Edit website navigation")
         self.assertIn("no-store", response["Cache-Control"])
 
     def test_owner_sees_only_site_pages_with_edit_actions(self):
@@ -69,6 +70,9 @@ class EditorialWorkspaceTests(TestCase):
         response = self.client.get(self.url, **self.opts)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Editorial Workspace")
+        self.assertContains(response, "Edit website navigation")
+        self.assertContains(response, "/admin/settings/mission/publicnavigationsettings/")
+        self.assertContains(response, "Changes to menu links do not move")
         self.assertContains(response, "Editable Mission Story")
         self.assertContains(response, "Private Preview Draft")
         self.assertContains(response, f"/admin/pages/{self.story.pk}/edit/")
@@ -76,6 +80,24 @@ class EditorialWorkspaceTests(TestCase):
         self.assertNotContains(response, "Second Site Confidential")
         self.assertIn("no-store", response["Cache-Control"])
         self.assertIn("noindex", response["X-Robots-Tag"])
+
+    def test_staff_with_navigation_settings_permission_gets_shortcut(self):
+        editor = get_user_model().objects.create_user(
+            username="menu-settings-editor", password="test-only-password",
+            is_staff=True,
+        )
+        for label, codename in (
+            ("wagtailadmin", "access_admin"),
+            ("mission", "change_publicnavigationsettings"),
+        ):
+            editor.user_permissions.add(Permission.objects.get(
+                content_type__app_label=label, codename=codename,
+            ))
+        self.client.force_login(editor)
+        response = self.client.get(self.url, **self.opts)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Edit website navigation")
+        self.assertNotContains(response, "Private Preview Draft")
 
     def test_draft_never_has_a_public_view_link(self):
         self.client.force_login(self.owner)
