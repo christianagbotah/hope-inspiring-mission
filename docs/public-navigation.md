@@ -60,7 +60,8 @@ header improvement.
 
 ## Change menus graphically in Wagtail
 
-Authorised owners can open **Settings → Public navigation** at
+Authorised owners can select **Editorial Workspace → Edit website navigation**
+or open **Settings → Public navigation** at
 `/admin/settings/mission/publicnavigationsettings/` and manage the header
 without modifying code or moving any actual pages. The new setting is
 site-specific, so changing it does not affect an unrelated Wagtail site.

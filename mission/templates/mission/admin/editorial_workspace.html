@@ -15,8 +15,15 @@
       <a class="button button-primary" href="/admin/pages/">Open page tree</a>
       <a class="button button-secondary" href="/admin/images/">Manage images</a>
       <a class="button button-secondary" href="/admin/snippets/">Manage shared content</a>
+      {% if can_manage_public_navigation %}<a class="button button-secondary" href="/admin/settings/mission/publicnavigationsettings/">Edit website navigation</a>{% endif %}
       <a class="button button-secondary" href="/admin/">CMS settings menu</a>
     </div>
+    {% if can_manage_public_navigation %}
+    <p style="padding:13px 17px;border:1px solid #d8e7e1;border-radius:8px;background:#f3f9f6">
+      <strong>Need to rearrange header menus?</strong> Choose <strong>Edit website navigation</strong>, add or reorder dropdown groups, select published pages with Wagtail's page chooser, then Save.
+      Changes to menu links do not move or rename the pages themselves. Check the live desktop and mobile menu after saving.
+    </p>
+    {% endif %}
     <h2 style="margin:28px 0 13px">Publish content in three steps</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
       <section style="border:1px solid #dce8e4;border-radius:10px;padding:18px;background:white">
