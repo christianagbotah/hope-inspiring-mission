@@ -223,7 +223,7 @@ class NonprofitEndToEndAcceptanceTests(TestCase):
         for _, visitor_data in received:
             self.assertNotIn(visitor_data["name"], content)
             self.assertNotIn(visitor_data["email"], content)
-        self.assertEqual(len(mail.outbox), 3)
+        self.assertEqual(send_mock.call_count, 3)
         from mission.models import VerifiedGift
         self.assertEqual(VerifiedGift.objects.count(), 0)
 
