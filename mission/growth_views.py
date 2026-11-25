@@ -17,6 +17,7 @@ def growth_dashboard(request):
     from .models import SiteIdentity
     from .editorial_health import editorial_health_for_site
     from .mail_readiness import email_readiness_for_site
+    from .production_handover import production_handover_for_site
     from .outreach_measurement import campaign_response_summary
     from .first_response_metrics import first_response_summary
     site = Site.find_for_request(request) or Site.objects.get(is_default_site=True)
@@ -135,6 +136,7 @@ def growth_dashboard(request):
         "unscheduled_followups": unscheduled_followups,
         "follow_up_max_date": now.date() + timedelta(days=180),
         "mail_readiness": email_readiness_for_site(site.hostname),
+        "production_handover": production_handover_for_site(site),
         "mail_handoff_counts": mail_handoff_counts,
         "mail_handoff_attention": mail_handoff_attention,
         "recent_followup_actions": EnquiryStaffAction.objects.select_related(
