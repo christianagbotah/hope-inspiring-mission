@@ -10,7 +10,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.utils import timezone
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
-from wagtail.blocks import CharBlock, RichTextBlock, BlockQuoteBlock, StructBlock, TextBlock
+from wagtail.blocks import CharBlock, RichTextBlock, BlockQuoteBlock, StructBlock, TextBlock, ListBlock, PageChooserBlock
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageBlock
@@ -493,6 +493,57 @@ class SiteIdentity(BaseSiteSetting):
             FieldPanel("zelle_email"), FieldPanel("zelle_approved"),
         ], heading="External donation channels — ownership approval required"),
     ]
+
+
+@register_setting
+class PublicNavigationSettings(BaseSiteSetting):
+    """Owner-editable header menu, without changing the public page tree.
+
+    An empty menu is treated as the reviewed four-group default. When a
+    custom menu exists, only published, unrestricted direct children of this
+    Wagtail site's home can be shown; the runtime checks every selected page.
+    """
+    menu_groups = StreamField(
+        [
+            ("group", StructBlock(
+                [
+                    ("label", CharBlock(
+                        max_length=24, required=True,
+                        help_text="Brief parent title, e.g. Our Work.",
+                    )),
+                    ("pages", ListBlock(
+                        PageChooserBlock(required=True),
+                        min_num=1, max_num=7,
+                        help_text="Choose up to seven published public pages.",
+                    )),
+                ],
+                label="Dropdown group", icon="list-ul",
+            )),
+        ],
+        blank=True, default=list, use_json_field=True,
+        help_text=(
+            "Optional custom header menu. Add up to four dropdown groups, "
+            "choose pages using Wagtail's graphical page chooser, and drag "
+            "to reorder. Keep this empty to use the safe default. Home, "
+            "Contact, Search and Donate remain direct links. Only published, "
+            "unrestricted pages directly under this site's home appear."
+        ),
+    )
+
+    panels = [FieldPanel("menu_groups")]
+
+    class Meta:
+        verbose_name = "Public navigation"
+        verbose_name_plural = "Public navigation"
+
+    def clean(self):
+        super().clean()
+        if len(self.menu_groups) > 4:
+            raise ValidationError({
+                "menu_groups": (
+                    "Use at most four dropdown groups to keep the header readable."
+                ),
+            })
 
 
 @register_snippet

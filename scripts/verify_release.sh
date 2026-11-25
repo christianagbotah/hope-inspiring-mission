@@ -47,6 +47,7 @@ python manage.py test \
   mission.admin_login_guard_tests \
   mission.brand_tests \
   mission.campaign_conversion_tests \
+  mission.editable_navigation_tests \
   mission.editorial_health_tests \
   mission.editorial_workspace_tests \
   mission.enquiry_mail_handoff_tests \
