@@ -77,6 +77,10 @@ class NonprofitEndToEndAcceptanceTests(TestCase):
         self.common = {
             "HTTP_HOST": self.site.hostname,
             "HTTP_X_FORWARDED_PROTO": "https",
+            # A genuine HTTPS browser submits a same-origin Origin header.
+            # Django's strict HTTPS CSRF middleware rejects a bare POST
+            # token without either trusted Origin or Referer.
+            "HTTP_ORIGIN": f"https://{self.site.hostname}",
         }
         self.visitor = Client(enforce_csrf_checks=True)
         self.owner_browser = Client(enforce_csrf_checks=True)
