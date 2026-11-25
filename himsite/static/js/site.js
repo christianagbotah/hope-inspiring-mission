@@ -4,6 +4,11 @@
   var nav=document.getElementById('main-navigation');
   if(toggle&&nav){
     var dropdowns=Array.prototype.slice.call(nav.querySelectorAll('details.nav-dropdown'));
+    // Only a true desktop mouse/trackpad opens menus by hover. Touch and
+    // coarse-pointer devices keep their native tap-to-expand <details>.
+    var desktopHover=window.matchMedia
+      ? window.matchMedia('(min-width: 981px) and (hover: hover) and (pointer: fine)')
+      : null;
     function closeDropdowns(except){
       dropdowns.forEach(function(dropdown){
         if(dropdown!==except){dropdown.open=false;}
@@ -26,6 +31,35 @@
       dropdown.addEventListener('toggle',function(){
         if(dropdown.open){closeDropdowns(dropdown);}
       });
+      if(desktopHover){
+        // A disclosure's submenu lives inside the <details>, so moving
+        // from the parent label into its links will not close the menu.
+        dropdown.addEventListener('pointerenter',function(event){
+          if(!desktopHover.matches || event.pointerType!=='mouse'){return;}
+          closeDropdowns(dropdown);
+          dropdown.open=true;
+        });
+        dropdown.addEventListener('pointerleave',function(event){
+          if(!desktopHover.matches || event.pointerType!=='mouse'){return;}
+          dropdown.open=false;
+        });
+        // Hover already opened the menu; a mouse click on the summary must
+        // not toggle it closed. Keyboard Enter/Space still uses native details.
+        var clickedByMouse=false;
+        var summary=dropdown.querySelector('summary');
+        if(summary){
+          summary.addEventListener('pointerdown',function(event){
+            clickedByMouse=desktopHover.matches && event.pointerType==='mouse';
+          });
+          summary.addEventListener('click',function(event){
+            if(clickedByMouse && desktopHover.matches){
+              event.preventDefault();
+              dropdown.open=true;
+            }
+            clickedByMouse=false;
+          });
+        }
+      }
     });
     nav.querySelectorAll('a').forEach(function(a){
       a.addEventListener('click',function(){
