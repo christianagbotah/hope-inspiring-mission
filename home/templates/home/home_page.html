@@ -2,7 +2,7 @@
 {% load wagtailcore_tags wagtailimages_tags static %}
 {% block extra_head %}
 <meta property="og:type" content="website">
-{% with first_slide=page.hero_slides.first %}
+{% with first_slide=first_hero_slide %}
 {% if first_slide and first_slide.image %}
 {% image first_slide.image fill-1680x940 as hero_desktop %}
 {% image first_slide.image fill-900x1080 as hero_mobile %}
@@ -15,8 +15,8 @@
 <main id="main">
 <section class="hero hero-carousel" aria-label="Hope Inspiring Mission features" aria-roledescription="carousel" data-him-hero data-autoplay="{{ page.autoplay_slider|yesno:'true,false' }}" data-interval="{{ page.slide_interval }}000">
 <div class="hero-stage">
-{% for slide in page.hero_slides.all %}
-<div class="hero-slide{% if forloop.first %} is-active{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ page.hero_slides.count }}: {{ slide.heading }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}" {% if not forloop.first %}inert{% endif %} data-slide-index="{{ forloop.counter0 }}">
+{% for slide in hero_slides %}
+<div class="hero-slide{% if forloop.first %} is-active{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ hero_slides|length }}: {{ slide.heading }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}" {% if not forloop.first %}inert{% endif %} data-slide-index="{{ forloop.counter0 }}">
   {% image slide.image fill-1680x940 as picture %}
   {% image slide.image fill-900x1080 as mobile_picture %}
   <div class="hero-photo" role="img" aria-label="{{ slide.image_alt|default:slide.image.title }}">
@@ -44,12 +44,12 @@
  <div class="container hero-layout"><div class="hero-copy"><span class="hero-kicker">HOPE IN ACTION</span><h1>Empowering people. Transforming communities.</h1><p>Do not just motivate. Empower.</p></div></div>
 </div>
 {% endfor %}
-{% if page.hero_slides.count > 1 %}
+{% if hero_slides|length > 1 %}
 <div class="hero-slider-controls" aria-label="Slider controls">
  <div class="hero-pagination" role="group" aria-label="Select slide">
- {% for slide in page.hero_slides.all %}<button class="hero-dot{% if forloop.first %} is-current{% endif %}" type="button" data-him-dot="{{ forloop.counter0 }}" aria-label="Show slide {{ forloop.counter }}: {{ slide.heading }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"><span></span></button>{% endfor %}
+ {% for slide in hero_slides %}<button class="hero-dot{% if forloop.first %} is-current{% endif %}" type="button" data-him-dot="{{ forloop.counter0 }}" aria-label="Show slide {{ forloop.counter }}: {{ slide.heading }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"><span></span></button>{% endfor %}
  </div>
- <span class="hero-slide-count" aria-hidden="true">01 / {{ page.hero_slides.count|stringformat:"02d" }}</span>
+ <span class="hero-slide-count" aria-hidden="true">01 / {{ hero_slides|length|stringformat:"02d" }}</span>
  <button class="hero-control hero-prev" type="button" data-him-prev aria-label="Previous slide">←</button>
  <button class="hero-control hero-next" type="button" data-him-next aria-label="Next slide">→</button>
  <button class="hero-control hero-play-pause" type="button" data-him-toggle aria-label="{% if page.autoplay_slider %}Pause{% else %}Play{% endif %} slideshow" aria-pressed="{% if page.autoplay_slider %}false{% else %}true{% endif %}">{% if page.autoplay_slider %}Ⅱ{% else %}▶{% endif %}</button>
@@ -68,7 +68,7 @@
 <section class="section about-preview"><div class="container about-grid">
 <div class="about-visual">
 {% if page.about_image %}{% image page.about_image fill-740x770 as aboutpic %}<div class="image-frame"><img src="{{ aboutpic.url }}" alt="{{ page.about_image.title }}" width="{{ aboutpic.width }}" height="{{ aboutpic.height }}" loading="lazy"></div>{% else %}
-{% with page.hero_slides.first as first_slide %}{% if first_slide.image %}{% image first_slide.image fill-740x770 as aboutpic %}<div class="image-frame"><img src="{{ aboutpic.url }}" alt="{{ first_slide.image.title }}" loading="lazy"></div>{% endif %}{% endwith %}
+{% with first_hero_slide as first_slide %}{% if first_slide.image %}{% image first_slide.image fill-740x770 as aboutpic %}<div class="image-frame"><img src="{{ aboutpic.url }}" alt="{{ first_slide.image.title }}" loading="lazy"></div>{% endif %}{% endwith %}
 {% endif %}
 <div class="about-badge"><span>2018</span><small>OUR JOURNEY BEGAN</small></div></div>
 <div class="about-copy"><span class="eyebrow">WHO WE ARE</span><h2>{{ page.about_heading }}</h2><p>{{ page.about_text }}</p><div class="about-quote">“Do not just motivate, empower.”</div><div class="mission-summary"><span class="summary-icon">✳</span><div><strong>Our purpose</strong><p>Empowerment to the individual and to the world.</p></div></div><a class="button button-dark" href="/about-us/">Discover our story ↗</a></div>
@@ -84,7 +84,7 @@
 <section class="section"><div class="container"><div class="section-top"><div class="section-heading"><span class="eyebrow">SUPPORT OUR CAUSES</span><h2>Every gift has a purpose.</h2><p>Connect your compassion to causes at the heart of our mission.</p></div><a class="section-more" href="/causes/">All causes ↗</a></div><div class="card-grid">{% for item in campaigns %}{% include "mission/partials/card.html" with item=item %}{% endfor %}</div></div></section>
 {% endif %}
 <section class="volunteer-feature"><div class="container volunteer-feature-inner"><div><span class="eyebrow light">A PLACE FOR YOU</span><h2>{{ page.volunteer_heading }}</h2><p>{{ page.volunteer_intro|default:"Join a community committed to education, discipleship and practical action." }}</p><div class="hero-actions"><a class="button button-primary" href="/volunteer/">Volunteer with us ↗</a><a class="button button-outline-light" href="/contact/">Contact our team ↗</a></div></div>
-<div class="volunteer-feature-photo">{% if page.volunteer_image %}{% image page.volunteer_image fill-640x490 as vimage %}<img src="{{ vimage.url }}" alt="{{ page.volunteer_image.title }}" loading="lazy">{% else %}{% with page.hero_slides.last as last_slide %}{% if last_slide.image %}{% image last_slide.image fill-640x490 as vimage %}<img src="{{ vimage.url }}" alt="{{ last_slide.image.title }}" loading="lazy">{% endif %}{% endwith %}{% endif %}</div></div></section>
+<div class="volunteer-feature-photo">{% if page.volunteer_image %}{% image page.volunteer_image fill-640x490 as vimage %}<img src="{{ vimage.url }}" alt="{{ page.volunteer_image.title }}" loading="lazy">{% else %}{% with last_hero_slide as last_slide %}{% if last_slide.image %}{% image last_slide.image fill-640x490 as vimage %}<img src="{{ vimage.url }}" alt="{{ last_slide.image.title }}" loading="lazy">{% endif %}{% endwith %}{% endif %}</div></div></section>
 {% if team %}<section class="section team-preview"><div class="container"><div class="section-top"><div class="section-heading"><span class="eyebrow">THE PEOPLE</span><h2>Meet the hearts behind the mission.</h2><p>People who believe every life deserves care and opportunity.</p></div><a class="section-more" href="/team/">Meet the team ↗</a></div><div class="team-grid">{% for person in team %}<a class="person-card" href="{% pageurl person %}"><div class="person-image">{% if person.cover_image %}{% image person.cover_image fill-440x470 as picture %}<img src="{{ picture.url }}" alt="{{ person.cover_image.title }}" loading="lazy">{% endif %}</div><div class="person-name"><h3>{{ person.title }}</h3><span>{{ person.role }}</span></div></a>{% endfor %}</div></div></section>{% endif %}
 {% if news %}<section class="section muted-section"><div class="container"><div class="section-top"><div class="section-heading"><span class="eyebrow">STORIES &amp; UPDATES</span><h2>Latest from our community.</h2></div><a class="section-more" href="/news/">View articles ↗</a></div><div class="card-grid">{% for item in news %}{% include "mission/partials/card.html" with item=item %}{% endfor %}</div></div></section>{% endif %}
 <section class="newsletter-feature"><div class="container newsletter-grid"><div><span class="eyebrow light">STAY CONNECTED</span><h2>Good things grow when we stay connected.</h2><p>Hear about programmes, stories and ways to get involved.</p></div><div class="newsletter-box">
