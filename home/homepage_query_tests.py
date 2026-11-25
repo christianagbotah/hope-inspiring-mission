@@ -73,6 +73,21 @@ class HomepageQueryTests(TestCase):
             )
         self.assertEqual(len(extra), 0, "hero image access must not cause N+1s")
 
+    def test_full_hero_render_keeps_all_slides_preloads_and_controls(self):
+        response = self.client.get(
+            "/", secure=True, HTTP_HOST=self.request.site.hostname
+        )
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn("Slide 1", html)
+        self.assertIn("Slide 2", html)
+        self.assertIn("Slide 3", html)
+        self.assertIn('aria-label="1 of 3: Slide 1"', html)
+        self.assertIn("01 / 03", html)
+        self.assertIn("hero-pagination", html)
+        self.assertIn("fetchpriority", html)
+        self.assertIn("fill-900x1080", html)
+
     def test_featured_card_images_are_loaded_without_extra_queries(self):
         context = self.home.get_context(self.request)
         cards = list(context["projects"])
