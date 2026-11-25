@@ -19,6 +19,18 @@ Only existing, **published and unrestricted** Wagtail site-root pages appear.
 A missing, unpublished or password-/login-restricted child is not linked. A
 group with no public children disappears; there are no broken placeholder links.
 
+## Desktop mouse-hover behavior
+
+On desktop with a mouse or trackpad, move the pointer over **About**,
+**Our Work**, **News & Events**, or **Get Involved** to open the dropdown.
+Moving to a sibling group switches menus, and moving outside a menu closes it.
+The header links have modestly increased breathing room at desktop sizes
+without reducing available width for Search or Donate.
+
+Touchscreens and mobile layouts retain tap-to-open behavior. Keyboard users
+can continue to press Enter or Space on a parent summary, navigate links,
+and press Escape to close the menu.
+
 ## Visitor and accessibility behavior
 
 - Parents use native HTML `<details><summary>` disclosure controls.
