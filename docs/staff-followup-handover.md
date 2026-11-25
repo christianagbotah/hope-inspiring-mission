@@ -72,8 +72,9 @@ components together against an **isolated Django test database**:
 1. A visitor opens the contact, volunteer and partnership forms with CSRF
    protection, then submits one synthetic request through each real endpoint.
 2. Durable `Enquiry` records receive the correct kind, follow-up date and
-   email handoff state. Mail goes exclusively to Django's in-memory test
-   backend; notifications omit private submitted names, addresses and text.
+   email handoff state. The real SMTP sender is patched at the call boundary:
+   no external connection is opened and no message is sent. Mock-accepted
+   notifications omit private submitted names, addresses and text.
 3. An unauthenticated visitor and a non-superuser handler cannot enter the
    private Growth & Impact dashboard.
 4. A superuser claims a synthetic case, producing a private audit entry.
