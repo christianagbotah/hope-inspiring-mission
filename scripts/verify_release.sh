@@ -20,6 +20,9 @@ python -m unittest discover -s scripts -p 'test_mail_dns.py' -v
 echo "== Atomic backup integrity regression (offline) =="
 python -m unittest discover -s scripts -p 'test_backup.py' -v
 
+echo "== Workflow deployment-order regression (offline) =="
+python -m unittest discover -s scripts -p 'test_public_site_workflow.py' -v
+
 echo "== Read-only release parity regression (offline) =="
 python -m unittest discover -s scripts -p 'test_release_parity.py' -v
 
