@@ -87,6 +87,7 @@ python manage.py test \
   mission.sponsor_brief_tests \
   search.tests \
   home.homepage_query_tests \
+  home.homepage_events_tests \
   home.tests \
   --noinput --verbosity=1
 
