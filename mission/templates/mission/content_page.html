@@ -1,4 +1,7 @@
-{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags event_schema %}
+{% block extra_head %}
+{% if page.content_type.model == "eventpage" %}{% event_structured_data %}{% endif %}
+{% endblock %}
 {% block main %}
 <main id="main"><section class="page-hero"><div class="container page-hero-inner"><div class="breadcrumb"><a href="/">HOME</a><span>/</span><a href="{{ page.get_parent.url }}">{{ page.get_parent.title|upper }}</a></div><h1>{{ page.title }}</h1><p>{{ page.summary }}</p></div></section>
 <section class="inner-section"><div class="container two-column">
@@ -7,8 +10,8 @@
  {% for block in page.body %}<div class="content-block">{% include_block block %}</div>{% endfor %}
  {% if page.content_type.model == "campaignpage" or page.content_type.model == "programpage" or page.content_type.model == "articlepage" or page.content_type.model == "impactstorypage" or page.content_type.model == "eventpage" %}
  <div class="hope-share" aria-label="Share this mission page">
-  <h2>Help others discover this work</h2>
-  <p>Share this page with someone who may be interested in supporting or learning about Hope Inspiring Mission.</p>
+  <h2>{% if page.content_type.model == "eventpage" %}Share this mission event{% else %}Help others discover this work{% endif %}</h2>
+  <p>{% if page.content_type.model == "eventpage" %}Pass along the published event details. Dates and attendance arrangements should be confirmed with the mission.{% else %}Share this page with someone who may be interested in supporting or learning about Hope Inspiring Mission.{% endif %}</p>
   <div class="hope-share-links">
    <a href="https://wa.me/?text={{ page.title|urlencode }}%20{{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a>
    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on LinkedIn ↗</a>
