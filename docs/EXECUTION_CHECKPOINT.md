@@ -6,8 +6,9 @@
   `30c780fc1c57f2c32b44981b1a4576f6a641a0a6` at the start of this
   work session. Three Hope services were active. Do not assume this has not
   been changed independently by another release or scheduled workflow.
-- **Current branch/PR:** `feat/event-discovery-schema-20261126`, PR #40,
-  commit `cecabe62750939b5415465d553dd566ef0bbfe66`. Proposed event
+- **Current branch/PR:** `feat/event-discovery-schema-20261126`, PR #40.
+  Feature/test code includes commit `cecabe62750939b5415465d553dd566ef0bbfe66`;
+  resolve the latest branch head from GitHub before acting. Proposed event
   JSON-LD and authentic share-preview enhancements are NOT on production.
 - **Local evidence:** isolated `mission.event_schema_tests`,
   `mission.event_interest_tests`, and `mission.ngo_schema_tests` passed
