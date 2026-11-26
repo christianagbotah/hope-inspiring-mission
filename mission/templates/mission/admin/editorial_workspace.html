@@ -60,6 +60,11 @@
       <p style="padding:14px 17px;border:1px solid #dce8e4;border-radius:8px">No content-creation shortcuts are available for this account. An administrator can grant page-add permissions under the appropriate website section.</p>
     {% endif %}
     <h2 style="margin:29px 0 11px">Editable pages</h2>
+    <p style="margin:7px 0 16px;padding:13px 17px;border:1px solid #dce8e4;border-radius:8px;background:#f4faf7">
+      <strong>{{ needs_attention_count }} published editorial page{{ needs_attention_count|pluralize }}</strong> in your editable areas may benefit from a search description, clearer summary or cover photograph.
+      <a href="?status=attention" style="margin-left:8px;font-weight:700">Review suggested improvements</a>.
+      These are optional editorial prompts, not SEO errors, and do not publish or change content automatically.
+    </p>
     <form method="get" action="/admin/editorial/" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px">
       <label for="editorial-search" style="display:grid;gap:6px;min-width:min(320px,100%);flex:1">
         Search page titles
@@ -74,6 +79,7 @@
           <option value="published"{% if status == "published" %} selected{% endif %}>Published</option>
           <option value="draft"{% if status == "draft" %} selected{% endif %}>Draft / not public</option>
           <option value="changes"{% if status == "changes" %} selected{% endif %}>Unpublished edits</option>
+          <option value="attention"{% if status == "attention" %} selected{% endif %}>Needs attention ({{ needs_attention_count }})</option>
         </select>
       </label>
       <button class="button button-primary" type="submit">Apply filters</button>
@@ -83,7 +89,7 @@
     <div style="overflow-x:auto;border:1px solid #dce8e4;border-radius:10px">
       <table style="width:100%;border-collapse:collapse">
         <thead style="background:#f0f6f4">
-          <tr><th align="left" style="padding:13px">Page title</th><th align="left" style="padding:13px">Type</th><th align="left" style="padding:13px">Status</th><th align="left" style="padding:13px">Actions</th></tr>
+          <tr><th align="left" style="padding:13px">Page title</th><th align="left" style="padding:13px">Type</th><th align="left" style="padding:13px">Status</th><th align="left" style="padding:13px">Suggested improvements</th><th align="left" style="padding:13px">Actions</th></tr>
         </thead>
         <tbody>
           {% for item in pages %}
@@ -94,13 +100,18 @@
                 {% if item.is_live %}Published{% else %}Draft / not public{% endif %}
                 {% if item.has_unpublished_changes %}<span style="display:block;font-size:12px;color:#825800">New edits awaiting publication</span>{% endif %}
               </td>
+              <td style="padding:13px;min-width:210px">
+                {% for recommendation in item.recommendations %}
+                  <div style="font-size:13px;line-height:1.55">{{ recommendation }}</div>
+                {% empty %}<span style="color:#536b6e">No suggestions</span>{% endfor %}
+              </td>
               <td style="padding:13px;white-space:nowrap">
                 <a href="{{ item.edit_url }}">Edit</a>
                 {% if item.public_url %} · <a href="{{ item.public_url }}" target="_blank" rel="noopener noreferrer">View public page</a>{% endif %}
               </td>
             </tr>
           {% empty %}
-            <tr><td style="padding:18px" colspan="4">No pages match this search, or your account does not have page-edit permissions. Contact the site administrator if you need access.</td></tr>
+            <tr><td style="padding:18px" colspan="5">No pages match this search or filter, or your account does not have page-edit permissions. Contact the site administrator if you need access.</td></tr>
           {% endfor %}
         </tbody>
       </table>

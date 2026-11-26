@@ -52,6 +52,7 @@ python manage.py test \
   mission.campaign_conversion_tests \
   mission.editable_navigation_tests \
   mission.editorial_health_tests \
+  mission.editorial_priority_tests \
   mission.editorial_workspace_tests \
   mission.enquiry_mail_handoff_tests \
   mission.event_interest_tests \
