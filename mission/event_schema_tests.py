@@ -99,7 +99,8 @@ class EventSchemaTests(TestCase):
         scripts, html = self.event_scripts(response)
         self.assertEqual(len(scripts), 1)
         self.assertEqual(scripts[0]["name"], attack)
-        self.assertEqual(scripts[0]["location"]["name"], attack)
+        # Django trims trailing Unicode separator characters in venue text.
+        self.assertEqual(scripts[0]["location"]["name"], attack.strip())
         self.assertIn(r"\u003C/script\u003E", html)
         self.assertIn(r"\u0026", html)
         self.assertNotIn('</script><script>alert(', html)
