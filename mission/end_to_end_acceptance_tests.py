@@ -190,7 +190,9 @@ class NonprofitEndToEndAcceptanceTests(TestCase):
         self.assertNotContains(handler_queue, received[2][1]["name"])
         self.assertNotContains(handler_queue, received[2][1]["email"])
         handler_token = self.handler_browser.cookies["csrftoken"].value
-        due = timezone.localdate() + timedelta(days=4)
+        # Move beyond the initial two-working-day target, regardless of weekday.
+        # A no-op date change correctly produces no extra audit event.
+        due = second.follow_up_on + timedelta(days=7)
         scoped_action = self.handler_browser.post(
             f"/admin/my-followups/{second.pk}/action/",
             {"action": "schedule", "follow_up_on": due.isoformat()},
