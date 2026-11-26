@@ -774,3 +774,17 @@ and editorial review. Status text is deliberately conservative:
 Use this panel when the mission owner signs off each operational item; never
 mark final sign-off automatically because automated tests pass. The
 `mission.production_handover_tests` suite safeguards these distinctions.
+
+
+## Editorial content-improvement queue
+
+The private `/admin/editorial/` **Editable pages** section supports a
+**Needs attention** filter, showing only *published editorial page types*
+which the logged-in user may edit in the current Wagtail Site and which
+may benefit from a custom search description, a summary of at least 50
+characters or a suitable cover photo. It uses the same suggestions as the
+owner-only Growth dashboard, but never discloses pages an editor cannot
+change. The list is ordered by editorial priority for a practical work queue.
+Selecting **Edit** opens Wagtail's normal editor; no text, images, factual
+claims or publication states are changed automatically. These recommendations
+are not claims about search ranking, indexing or image licensing.

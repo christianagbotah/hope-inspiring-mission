@@ -22,6 +22,24 @@ PRIORITY = {
 }
 
 
+def editorial_recommendations(page):
+    """Optional improvements for an already-published, authorised page.
+
+    Never infer that the content is false, unindexed or lacking permission:
+    these are editor suggestions only and must not become automatic edits.
+    """
+    if not page.live or not isinstance(page, EDITORIAL_TYPES):
+        return []
+    actions = []
+    if not (page.search_description or "").strip():
+        actions.append("Write a custom search description")
+    if len((page.summary or "").strip()) < 50:
+        actions.append("Strengthen the public summary")
+    if not page.cover_image_id:
+        actions.append("Choose a suitable cover photograph")
+    return actions
+
+
 def editorial_health_for_site(site, *, today=None):
     """Inspect only live editorial pages beneath this Wagtail site's root."""
     today = today or timezone.localdate()
@@ -38,16 +56,10 @@ def editorial_health_for_site(site, *, today=None):
     opportunities = []
 
     for page in pages:
-        reasons = []
-        if not (page.search_description or "").strip():
-            missing_description += 1
-            reasons.append("Write a custom search description")
-        if len((page.summary or "").strip()) < 50:
-            missing_summary += 1
-            reasons.append("Strengthen the public summary")
-        if not page.cover_image_id:
-            missing_cover += 1
-            reasons.append("Choose a suitable cover photograph")
+        reasons = editorial_recommendations(page)
+        missing_description += "Write a custom search description" in reasons
+        missing_summary += "Strengthen the public summary" in reasons
+        missing_cover += "Choose a suitable cover photograph" in reasons
 
         if isinstance(page, ArticlePage) and page.published_date:
             if cutoff <= page.published_date <= today:

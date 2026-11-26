@@ -10,6 +10,8 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET
 from wagtail.models import Page, Site
 
+from .editorial_health import editorial_recommendations, PRIORITY
+
 from .models import (
     ArticlePage, CampaignPage, EventPage, ImpactStoryPage,
     AlbumPage, ProgramPage, SectionIndexPage, TeamMemberPage,
@@ -43,11 +45,12 @@ def editorial_workspace(request):
     # is shared. A staff member sees only pages they are allowed to edit.
     query = request.GET.get("q", "").strip()[:80]
     status = request.GET.get("status", "all")
-    if status not in ("all", "published", "draft", "changes"):
+    if status not in ("all", "published", "draft", "changes", "attention"):
         status = "all"
     pages = []
     create_actions = []
     available_count = 0
+    needs_attention_count = 0
     for page in Page.objects.descendant_of(
         site.root_page, inclusive=True
     ).specific().order_by("path"):
@@ -67,6 +70,9 @@ def editorial_workspace(request):
         if not access.can_edit():
             continue
         available_count += 1
+        recommendations = editorial_recommendations(page)
+        if recommendations:
+            needs_attention_count += 1
         if query and query.casefold() not in page.title.casefold():
             continue
         if status == "published" and not page.live:
@@ -74,6 +80,8 @@ def editorial_workspace(request):
         if status == "draft" and page.live:
             continue
         if status == "changes" and not page.has_unpublished_changes:
+            continue
+        if status == "attention" and not recommendations:
             continue
         public_url = page.get_url(request=request) if page.live else None
         pages.append({
@@ -85,7 +93,11 @@ def editorial_workspace(request):
             "public_url": public_url,
             "edit_url": f"/admin/pages/{page.pk}/edit/",
             "last_published_at": page.last_published_at,
+            "recommendations": recommendations,
+            "priority": PRIORITY.get(type(page), 1) + len(recommendations) if recommendations else 0,
         })
+    if status == "attention":
+        pages.sort(key=lambda item: (-item["priority"], item["title"].casefold()))
 
     response = render(request, "mission/admin/editorial_workspace.html", {
         "pages": pages,
@@ -94,6 +106,7 @@ def editorial_workspace(request):
         "status": status,
         "create_actions": create_actions,
         "available_page_count": available_count,
+        "needs_attention_count": needs_attention_count,
         # Wagtail settings are protected separately from page editing. Never
         # advertise a settings action to an editor who cannot change it.
         "can_manage_public_navigation": (
