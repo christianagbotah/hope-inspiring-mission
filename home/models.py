@@ -49,7 +49,11 @@ class HomePage(Page):
     ]
 
     def get_context(self, request, *args, **kwargs):
-        from mission.models import Partner, Testimonial, ProgramPage, CampaignPage, ArticlePage, TeamMemberPage
+        from django.utils import timezone
+        from mission.models import (
+            Partner, Testimonial, ProgramPage, CampaignPage, ArticlePage,
+            TeamMemberPage, EventPage, SectionIndexPage,
+        )
         context=super().get_context(request,*args,**kwargs)
         # Preload the hero and its images once. The template reuses this list
         # for preloads, slides, controls and fallback imagery, without stale
@@ -65,6 +69,14 @@ class HomePage(Page):
         context["campaigns"]=CampaignPage.objects.live().public().filter(path__startswith=self.path).select_related("cover_image", "content_type").order_by("path")[:3]
         context["team"]=TeamMemberPage.objects.live().public().filter(path__startswith=self.path).select_related("cover_image", "content_type").order_by("path")[:3]
         context["news"]=ArticlePage.objects.live().public().filter(path__startswith=self.path).select_related("cover_image", "content_type").order_by("-published_date")[:3]
+        # Promote only published and unrestricted future events within this
+        # website. Empty schedules never invent an event or imply attendance.
+        context["events_index"] = SectionIndexPage.objects.live().public().filter(
+            path__startswith=self.path, section_kind="events",
+        ).order_by("path").first()
+        context["upcoming_events"] = EventPage.objects.live().public().filter(
+            path__startswith=self.path, start_date__gte=timezone.now(),
+        ).select_related("cover_image", "content_type").order_by("start_date", "path")[:3]
         context["partners"]=Partner.objects.select_related("logo")[:12]
         context["testimonials"]=Testimonial.objects.filter(approved=True)[:4]
         return context

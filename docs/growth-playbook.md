@@ -788,3 +788,15 @@ change. The list is ordered by editorial priority for a practical work queue.
 Selecting **Edit** opens Wagtail's normal editor; no text, images, factual
 claims or publication states are changed automatically. These recommendations
 are not claims about search ranking, indexing or image licensing.
+
+## Public homepage event discovery
+
+When the current website has a published, unrestricted Events section, the
+homepage shows up to three published, unrestricted **future-dated** events in
+chronological order. It reuses the existing event card and links to the live
+event detail pages; visitor attendance is not claimed or auto-registered. If
+no future-dated events are published, it invites visitors to the real Events
+section without inventing events or dates. Draft, restricted, expired, and
+other-site event records are not promoted. Publishers can edit event records
+in Wagtail's Editorial Workspace; public changes still require the usual
+editorial approval and publication steps.
