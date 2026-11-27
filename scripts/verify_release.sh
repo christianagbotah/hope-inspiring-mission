@@ -56,6 +56,7 @@ python manage.py test \
   mission.editorial_workspace_tests \
   mission.enquiry_mail_handoff_tests \
   mission.event_interest_tests \
+  mission.event_schema_tests \
   mission.first_response_metrics_tests \
   mission.form_recovery_tests \
   mission.growth_followup_tests \

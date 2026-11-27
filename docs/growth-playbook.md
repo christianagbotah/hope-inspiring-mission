@@ -800,3 +800,20 @@ section without inventing events or dates. Draft, restricted, expired, and
 other-site event records are not promoted. Publishers can edit event records
 in Wagtail's Editorial Workspace; public changes still require the usual
 editorial approval and publication steps.
+
+## Event discovery in search and social previews
+
+A published, unrestricted event's detail page can emit `Event` JSON-LD when
+its real start date is still ahead and a venue name is populated in the CMS.
+The schema includes only the title, canonical URL, start date and approved
+venue name, plus a real description/cover image when available. It omits
+unknown end times, tickets, event status, organiser, attendance mode and
+booking promises, and it never infers these from a registration link. If the
+start date is missing/expired, the venue is blank, or the page is restricted
+or outside the requested Wagtail site, no Event schema is emitted. An event
+with no physical address may not qualify for Google's event rich results;
+structured data is not a guarantee of indexing or search placement. Editors
+should verify dates, venue details, image rights and any external registration
+link before publishing. Event social previews favour the actual published
+summary instead of an unrelated generic organisation description. No event
+records or real registrations are changed as part of this feature.

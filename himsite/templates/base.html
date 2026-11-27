@@ -14,13 +14,13 @@
 <meta name="description" content="{% if page.search_description %}{{ page.search_description }}{% elif page.summary %}{{ page.summary|striptags|truncatechars:155 }}{% else %}Hope Inspiring Mission empowers individuals and communities through education, discipleship and compassionate support.{% endif %}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{% if page %}{{ page.seo_title|default:page.title }}{% else %}Hope Inspiring Mission{% endif %}">
-<meta property="og:description" content="{{ page.search_description|default:'Hope Inspiring Mission helps communities through education, discipleship and empowerment.'|truncatechars:155 }}">
+<meta property="og:description" content="{% if page.content_type.model == 'eventpage' and page.summary %}{{ page.search_description|default:page.summary|striptags|truncatechars:155 }}{% else %}{{ page.search_description|default:'Hope Inspiring Mission helps communities through education, discipleship and empowerment.'|truncatechars:155 }}{% endif %}">
 <meta property="og:site_name" content="Hope Inspiring Mission">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="{{ canonical_url }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{% if page %}{{ page.seo_title|default:page.title }}{% else %}Hope Inspiring Mission{% endif %}">
-<meta name="twitter:description" content="{{ page.search_description|default:'Empowering people through education, discipleship and community support.'|truncatechars:155 }}">
+<meta name="twitter:description" content="{% if page.content_type.model == 'eventpage' and page.summary %}{{ page.search_description|default:page.summary|striptags|truncatechars:155 }}{% else %}{{ page.search_description|default:'Empowering people through education, discipleship and community support.'|truncatechars:155 }}{% endif %}">
 {% if page.cover_image %}
   {% image page.cover_image fill-1200x630 format-webp as share_image %}
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ share_image.url }}">
