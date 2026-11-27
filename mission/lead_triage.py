@@ -12,13 +12,10 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
-from .lead_actions import _superuser, eligible_delegate_users
+from .lead_actions import _superuser, eligible_delegate_users, TRIAGE_FILTERS
 from .models import Enquiry
 
 
-TRIAGE_FILTERS = frozenset({
-    "unassigned", "overdue", "today", "upcoming", "unscheduled", "all",
-})
 PAGE_SIZE = 25
 
 

@@ -130,6 +130,107 @@ class OwnerTriageTests(TestCase):
         self.assertFalse(first_ids & second_ids)
         self.assertNotIn(self.closed.pk, first_ids | second_ids)
 
+    def test_action_forms_keep_the_effective_filter_and_page(self):
+        # Enough overdue items to reach a second page without relying on
+        # real visitors, the current weekday, or mutable production records.
+        for i in range(29):
+            Enquiry.objects.create(
+                kind="contact", name=f"Overdue synthetic lead {i}",
+                email=f"overdue-qa-{i}@example.invalid", message="Test only",
+                follow_up_on=self.today - timedelta(days=1),
+            )
+        self.client.force_login(self.owner)
+        second = self.client.get(self.url, {"filter": "overdue", "page": "2"})
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(second.context["page_obj"].number, 2)
+        self.assertContains(second, 'name="return_filter" value="overdue"')
+        self.assertContains(second, 'name="return_page" value="2"')
+        self.assertContains(second, 'name="return_to" value="triage"')
+        lead = second.context["rows"][0]
+        action = reverse("mission_enquiry_action", args=[lead.pk])
+        accepted = self.client.post(action, {
+            "action": "claim", "return_to": "triage",
+            "return_filter": "overdue", "return_page": "2",
+        })
+        self.assertRedirects(
+            accepted, self.url + "?filter=overdue&page=2",
+            fetch_redirect_response=False,
+        )
+        lead.refresh_from_db()
+        self.assertEqual(lead.assigned_to_id, self.owner.pk)
+        self.assertEqual(EnquiryStaffAction.objects.count(), 1)
+        # Repeated action is idempotent and retains the same navigation.
+        unchanged = self.client.post(action, {
+            "action": "claim", "return_to": "triage",
+            "return_filter": "overdue", "return_page": "2",
+        })
+        self.assertRedirects(
+            unchanged, self.url + "?filter=overdue&page=2",
+            fetch_redirect_response=False,
+        )
+        self.assertEqual(EnquiryStaffAction.objects.count(), 1)
+
+    def test_scheduling_and_attested_contact_keep_whitelisted_queue(self):
+        self.client.force_login(self.owner)
+        action = reverse("mission_enquiry_action", args=[self.past.pk])
+        updated = self.client.post(action, {
+            "action": "schedule",
+            "follow_up_on": (self.today + timedelta(days=5)).isoformat(),
+            "return_to": "triage", "return_filter": "overdue", "return_page": "3",
+        })
+        self.assertRedirects(
+            updated, self.url + "?filter=overdue&page=3",
+            fetch_redirect_response=False,
+        )
+        # The lead may leave the overdue list, but the destination is still
+        # the user's chosen queue; the GET view clamps obsolete page numbers.
+        result = self.client.get(updated["Location"])
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.context["active_filter"], "overdue")
+        self.assertEqual(result.context["page_obj"].number, 1)
+        contacted = self.client.post(action, {
+            "action": "contacted", "contact_confirm": "yes",
+            "follow_up_on": (self.today + timedelta(days=6)).isoformat(),
+            "return_to": "triage", "return_filter": "upcoming", "return_page": "2",
+        })
+        self.assertRedirects(
+            contacted, self.url + "?filter=upcoming&page=2",
+            fetch_redirect_response=False,
+        )
+        self.past.refresh_from_db()
+        self.assertEqual(self.past.stage, "contacted")
+        self.assertIsNotNone(self.past.contacted_at)
+        self.assertEqual(EnquiryStaffAction.objects.count(), 2)
+
+    def test_return_context_rejects_untrusted_filter_and_page_values(self):
+        cases = (
+            ("https://evil.example.invalid/", "2"),
+            ("overdue&redirect=//evil.example.invalid", "2"),
+            ("overdue", "2&next=//evil.example.invalid"),
+            ("overdue", "-2"),
+            ("overdue", "２"),
+            ("overdue", "9" * 100),
+            ("<script>alert(1)</script>", "0"),
+        )
+        self.past.assigned_to = self.owner
+        self.past.save(update_fields=["assigned_to"])
+        self.client.force_login(self.owner)
+        for filter_name, page_number in cases:
+            with self.subTest(filter=filter_name, page=page_number):
+                result = self.client.post(
+                    reverse("mission_enquiry_action", args=[self.past.pk]),
+                    {"action": "claim", "return_to": "triage",
+                     "return_filter": filter_name,
+                     "return_page": page_number},
+                )
+                self.assertEqual(result.status_code, 302)
+                self.assertTrue(result["Location"].startswith(self.url + "?filter="))
+                self.assertNotIn("evil.example.invalid", result["Location"])
+                self.assertNotIn("<script>", result["Location"])
+                self.assertNotIn("&next=", result["Location"])
+                self.assertNotIn("page=9", result["Location"])
+        self.assertFalse(EnquiryStaffAction.objects.exists())
+
     def test_csrf_required_for_triage_claim(self):
         client = Client(enforce_csrf_checks=True)
         client.force_login(self.owner)

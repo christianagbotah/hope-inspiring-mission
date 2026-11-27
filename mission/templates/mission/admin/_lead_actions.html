@@ -4,7 +4,7 @@
 {% if not enquiry.assigned_to_id %}
 <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:8px 0">
   {% csrf_token %}
-  {% if triage %}<input type="hidden" name="return_to" value="triage">{% endif %}
+  {% if triage %}<input type="hidden" name="return_to" value="triage"><input type="hidden" name="return_filter" value="{{ active_filter }}"><input type="hidden" name="return_page" value="{{ page_obj.number }}">{% endif %}
   <input type="hidden" name="action" value="claim">
   <button type="submit" class="button button-small">Assign to me</button>
 </form>
@@ -18,7 +18,7 @@
   <summary style="cursor:pointer">Quick follow-up</summary>
   <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
     {% csrf_token %}
-    {% if triage %}<input type="hidden" name="return_to" value="triage">{% endif %}
+    {% if triage %}<input type="hidden" name="return_to" value="triage"><input type="hidden" name="return_filter" value="{{ active_filter }}"><input type="hidden" name="return_page" value="{{ page_obj.number }}">{% endif %}
     <input type="hidden" name="action" value="schedule">
     <label for="schedule-{{ enquiry.pk }}">Next contact date</label>
     <input id="schedule-{{ enquiry.pk }}" type="date" name="follow_up_on"
@@ -29,7 +29,7 @@
   </form>
   <form action="/admin/growth/enquiries/{{ enquiry.pk }}/action/" method="post" style="margin:10px 0">
     {% csrf_token %}
-    {% if triage %}<input type="hidden" name="return_to" value="triage">{% endif %}
+    {% if triage %}<input type="hidden" name="return_to" value="triage"><input type="hidden" name="return_filter" value="{{ active_filter }}"><input type="hidden" name="return_page" value="{{ page_obj.number }}">{% endif %}
     <input type="hidden" name="action" value="contacted">
     <label for="contact-{{ enquiry.pk }}">Next contact after speaking</label>
     <input id="contact-{{ enquiry.pk }}" type="date" name="follow_up_on"

@@ -41,6 +41,28 @@ class LeadDelegationTests(TestCase):
         self.assertEqual(desk.status_code, 200)
         self.assertContains(desk, 'Synthetic lead')
 
+    @patch('mission.views.send_mail')
+    def test_delegation_preserves_owner_queue_without_sending(self, send_mail):
+        from datetime import timedelta
+        from django.utils import timezone
+        self.lead.follow_up_on = timezone.localdate() - timedelta(days=1)
+        self.lead.save(update_fields=['follow_up_on'])
+        queue = self.client.get(reverse('mission_lead_triage'), {'filter': 'overdue'})
+        self.assertEqual(queue.status_code, 200)
+        self.assertContains(queue, 'name="return_filter" value="overdue"')
+        self.assertContains(queue, 'name="return_page" value="1"')
+        result = self.client.post(self.url, {
+            'action': 'delegate', 'assigned_to_id': str(self.handler.pk),
+            'delegation_confirm': 'yes', 'return_to': 'triage',
+            'return_filter': 'overdue', 'return_page': '2',
+        })
+        self.assertEqual(result.status_code, 302)
+        self.assertEqual(result['Location'], reverse('mission_lead_triage') + '?filter=overdue&page=2')
+        self.lead.refresh_from_db()
+        self.assertEqual(self.lead.assigned_to_id, self.handler.pk)
+        self.assertEqual(EnquiryStaffAction.objects.get().action, 'delegate')
+        send_mail.assert_not_called()
+
     def test_rejects_unapproved_target_missing_confirmation_and_invalid_id(self):
         for data in (
             {'action':'delegate','assigned_to_id':str(self.other.pk),'delegation_confirm':'yes'},
