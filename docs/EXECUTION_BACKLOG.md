@@ -32,7 +32,8 @@ revision. Never assume this document's historic status is current.
   repository visibility or spending limits without explicit authorization.
   **Acceptance:** a real, successful quality-gate run with executed steps for
   the reviewed head commit. Retrying a job without resolving the billing
-  restriction is not a passing check.
+  restriction is not a passing check. PR #41 is blocked by the same account
+  billing restriction (Actions run `45976523475` never started).
 - [ ] **SEC-01 Owner MFA rollout.** Verify authentic owner enrollment,
   recovery/second-factor acceptance and documented break-glass procedures
   before mandating MFA. Keep alternate admin paths guarded.
@@ -60,6 +61,13 @@ revision. Never assume this document's historic status is current.
 - [x] **LEADS-01 Private response desk.** Owner triage, audited claim,
   scheduling, confirmed contact and guarded delegation released through
   PRs #36 and #37. Delegation is not proof of communication.
+- [ ] **LEADS-02 Owner triage return-context — PR #41.** Preserve the
+  selected triage filter and effective page after claim, delegation, schedule
+  and attested contact with a strict allowlist; preserve idempotent audit
+  behaviour. The implementation and **23 isolated regression tests passed**
+  November 27, 2026. **Blocked by GATE-01**; not merged or deployed.
+  Acceptance: successful executed GitHub quality gate, verified merge,
+  guarded deployment and authenticated owner UI acceptance.
 - [x] **EVENTS-01 Homepage discovery.** Real, published upcoming events only;
   truthful empty state, site scope and event privacy safeguards delivered
   through PR #39.
