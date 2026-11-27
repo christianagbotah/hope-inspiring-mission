@@ -58,6 +58,8 @@
          {% csrf_token %}
          <input type="hidden" name="action" value="delegate">
          <input type="hidden" name="return_to" value="triage">
+         <input type="hidden" name="return_filter" value="{{ active_filter }}">
+         <input type="hidden" name="return_page" value="{{ page_obj.number }}">
          <label for="delegate-{{ lead.pk }}">Choose responsible staff</label>
          <select id="delegate-{{ lead.pk }}" name="assigned_to_id" required style="min-height:44px;max-width:100%;padding:9px">
           <option value="">Select staff</option>

@@ -133,3 +133,15 @@ requests, and records the actor and the delegated assignee in the private
 There is no automatic message, email, SMS, reallocation of assigned leads,
 or claim that the colleague has contacted the visitor. Only authorised
 admins can assign. Enabling staff access is a separate owner-controlled step.
+
+### Staying in your triage queue
+
+The private Lead Triage page remembers the selected tab (Unassigned, Overdue,
+Due today, Upcoming, Unscheduled or All open) and page number after an
+owner records an assignment, schedule or actual contact. Delegation behaves
+the same way. If the action changes which records match that filter, the
+resulting list may have fewer rows or automatically show the last remaining
+page. The return context is strictly validated against the known filters
+and positive page numbers; other URLs are never accepted. The Growth & Impact
+follow-up form continues returning to its existing Growth dashboard. No
+message is sent and no contact is inferred by this navigation improvement.

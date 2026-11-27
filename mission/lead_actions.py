@@ -5,6 +5,7 @@ staff attestation. Admin-only, CSRF-protected POSTs; no visitor content in
 audit events or logs.
 """
 import re
+from urllib.parse import urlencode
 from datetime import date, timedelta
 
 from django.contrib import messages
@@ -20,14 +21,36 @@ from django.views.decorators.http import require_POST
 from .models import Enquiry, EnquiryStaffAction
 
 
+# Shared allowlist for the owner-only triage view and return navigation.
+# No caller-supplied URL, fragment or arbitrary query parameter is trusted.
+TRIAGE_FILTERS = frozenset({
+    "unassigned", "overdue", "today", "upcoming", "unscheduled", "all",
+})
+
+
 def _superuser(user):
     return user.is_active and user.is_superuser
 
 
 def _owner_return_url(request):
-    # Never accept an arbitrary URL or Referer as an action redirect.
+    """Return to the same owner queue tab/page without open redirects.
+
+    Only server-known filters and short positive page numbers are allowed;
+    the rendered form supplies the effective paginator page, not raw input.
+    If the action removes the last row, Paginator.get_page safely clamps it.
+    """
     if request.POST.get("return_to") == "triage":
-        return reverse("mission_lead_triage") + "?filter=unassigned"
+        selected = request.POST.get("return_filter", "unassigned")
+        if selected not in TRIAGE_FILTERS:
+            selected = "unassigned"
+        params = {"filter": selected}
+        page_value = request.POST.get("return_page", "")
+        if (isinstance(page_value, str) and len(page_value) <= 6
+                and page_value.isascii() and page_value.isdecimal()):
+            page_number = int(page_value)
+            if page_number > 1:
+                params["page"] = page_number
+        return reverse("mission_lead_triage") + "?" + urlencode(params)
     return reverse("mission_growth_dashboard") + "#follow-up-queue"
 
 
